@@ -1,7 +1,7 @@
 -- Phase 6: medications, appointments, daily summary, notification prefs (§3).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(23);
 
 create or replace function pg_temp.login(p_user uuid) returns void language plpgsql as $$
 begin
@@ -37,7 +37,8 @@ select lives_ok(format($$ insert into public.medications (circle_id, name, times
 select ok((select count(*) from public.medication_day(:circle, (select day from d))) >= 1, 'medication_day returns the day''s doses');
 select is((select count(*)::int from public.medication_day(:circle, (select day from d)) where name = 'Testtablette'), 1, 'and is idempotent (one dose, however often called)');
 select is((select state from public.medication_day(:circle, (select day from d)) where name = 'Testtablette'), 'missed', 'unconfirmed after 60 minutes: missed');
-select ok((select text from public.daily_summary(:circle, (select day from d))) like '%nicht bestätigt%', 'the family summary shows a missed medication');
+select ok((select text from public.daily_summary(:circle, (select day from d))) like '%nicht bestätigt.%', 'the family summary shows a missed medication');
+select ok((select text from public.daily_summary(:circle, (select day from d))) not like '%(e)%', 'natural plural forms');
 select lives_ok(format($$ select public.set_mood(%L, 'ruhig') $$, :circle), 'family enters the mood');
 select throws_ok(format($$ select public.set_mood(%L, 'depressiv') $$, :circle), '23514', null, 'mood only from the fixed list (no clinical terms)');
 
