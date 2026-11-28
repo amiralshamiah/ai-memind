@@ -75,7 +75,13 @@
     "people": "Menschen",
     "peopleDesc": "Wer der Person wichtig ist",
     "patient": "Erinnerungsmodus",
-    "patientDesc": "Wartezeit zwischen Hinweisen, Vorlesen"
+    "patientDesc": "Wartezeit zwischen Hinweisen, Vorlesen",
+    "notifications": "Benachrichtigungen",
+    "notificationsDesc": "Was Memind Ihnen meldet",
+    "appointments": "Termine",
+    "appointmentsDesc": "Besuche und Arzttermine",
+    "medications": "Medikamente",
+    "medicationsDesc": "Einnahmezeiten und Bestätigungen"
   },
   "circleForm": {
     "title": "Kreis",
@@ -307,7 +313,15 @@
       "hint_requests.error": "Hinweis nicht möglich",
       "self_messages.insert": "Selbstnachricht aufgenommen",
       "self_messages.update": "Selbstnachricht geändert",
-      "self_messages.delete": "Selbstnachricht gelöscht"
+      "self_messages.delete": "Selbstnachricht gelöscht",
+      "medications.insert": "Medikament eingetragen",
+      "medications.update": "Medikament geändert",
+      "medications.delete": "Medikament gelöscht",
+      "medication_events.confirmed": "Einnahme bestätigt",
+      "appointments.insert": "Termin eingetragen",
+      "appointments.update": "Termin geändert",
+      "appointments.delete": "Termin gelöscht",
+      "daily_summaries.mood_set": "Stimmung eingetragen"
     },
     "onBehalf": "im Auftrag"
   },

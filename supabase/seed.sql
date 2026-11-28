@@ -99,3 +99,13 @@ insert into public.patient_settings (circle_id) values ('00000000-0000-4000-b000
 -- Peter allowed AI processing in the demo (fictitious); needed for questions in patient mode.
 insert into public.consent_events (circle_id, key, granted, actor_user_id) values
   ('00000000-0000-4000-b000-000000000001', 'ai_processing', true, '00000000-0000-4000-a000-000000000001');
+
+-- Phase 6: medications and a visit (fictitious).
+insert into public.medications (circle_id, name, dose, times, notes) values
+  ('00000000-0000-4000-b000-000000000001', 'Blutdrucktablette', '1 Tablette', array['08:00'::time, '20:00'::time], 'Zum Frühstück und Abendessen'),
+  ('00000000-0000-4000-b000-000000000001', 'Vitamin D', '1 Tropfen', array['08:00'::time], null);
+insert into public.appointments (circle_id, title, kind, person_id, starts_at, notes, created_by) values
+  ('00000000-0000-4000-b000-000000000001', 'Julia kommt zum Kaffee', 'visit', '00000000-0000-4000-c000-000000000002',
+   date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin' + interval '1 day 15 hours', 'Bringt Kuchen mit', '00000000-0000-4000-a000-000000000002'),
+  ('00000000-0000-4000-b000-000000000001', 'Termin bei Dr. Keller', 'doctor', null,
+   date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin' + interval '3 days 10 hours', null, '00000000-0000-4000-a000-000000000002');

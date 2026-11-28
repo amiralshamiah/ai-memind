@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, Mic, Moon, Sun, Users, X } from 'lucide-react'
+import { CalendarHeart, Mic, Moon, Pill, Sun, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useCircle } from '@/features/circles/circleContext'
@@ -15,6 +15,8 @@ import { Avatar } from '@/features/people/Avatar'
 import { usePhotoUrls } from '@/features/people/photo'
 import { callFunction } from '@/lib/functions'
 import { HintLadder } from '@/features/hints/HintLadder'
+import { useDoses } from '@/features/family/useDoses'
+import { dayLabel, relativeDay, timeLabel } from '@/features/family/time'
 import type { HintView } from '@/features/hints/types'
 
 /**
@@ -105,13 +107,8 @@ export function PatientToday() {
         {t('helpMeRemember')}
       </Button>
 
-      <section className="flex flex-col gap-3 rounded-card bg-card p-6 shadow-sm">
-        <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-          <CalendarHeart className="size-7 text-primary" aria-hidden />
-          {t('nextVisit')}
-        </h2>
-        <p className="text-muted-foreground">{t('noVisit')}</p>
-      </section>
+      <NextVisit />
+      <DueMedication />
 
       <FacesGrid />
     </>
@@ -330,6 +327,83 @@ function FacesGrid() {
             </li>
           ))}
         </ul>
+      )}
+    </section>
+  )
+}
+
+interface Visit {
+  id: string
+  title: string
+  starts_at: string
+  person_name: string | null
+  person_relation: string | null
+  photo_path: string | null
+}
+
+/** Next visit card with photo (§11, §12 phase 6). */
+function NextVisit() {
+  const { t } = useTranslation('patient')
+  const { circle_id } = useCircle()
+  const [visit, setVisit] = useState<Visit | null | undefined>(undefined)
+  const urls = usePhotoUrls([visit?.photo_path])
+  useEffect(() => {
+    void supabase.rpc('next_visit', { p_circle_id: circle_id }).then(({ data }) => setVisit(((data ?? []) as Visit[])[0] ?? null))
+  }, [circle_id])
+  if (visit === undefined) return null
+  const rel = visit ? relativeDay(visit.starts_at) : null
+  const day = rel === 'today' ? t('today_word') : rel === 'tomorrow' ? t('tomorrow_word') : visit ? dayLabel(visit.starts_at) : ''
+  return (
+    <section className="flex flex-col gap-3 rounded-card bg-card p-6 shadow-sm" data-testid="next-visit">
+      <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+        <CalendarHeart className="size-7 text-primary" aria-hidden />
+        {t('nextVisit')}
+      </h2>
+      {visit ? (
+        <div className="flex items-center gap-4">
+          {visit.person_name && <Avatar name={visit.person_name} url={visit.photo_path ? urls[visit.photo_path] : undefined} className="size-24 text-2xl" />}
+          <div className="flex flex-col">
+            <span className="text-2xl font-extrabold">{t('visitAt', { day, time: timeLabel(visit.starts_at) })}</span>
+            {visit.person_name && (
+              <span className="text-xl">
+                {visit.person_relation ? t('visitWho', { name: visit.person_name.split(' ')[0], relation: visit.person_relation }) : visit.person_name.split(' ')[0]}
+              </span>
+            )}
+            <span className="text-lg text-muted-foreground">{visit.title}</span>
+          </div>
+        </div>
+      ) : (
+        <p className="text-muted-foreground">{t('noVisit')}</p>
+      )}
+    </section>
+  )
+}
+
+/** The next dose that is due (or was missed) today, with one button (§12 phase 6). Calm, no red. */
+function DueMedication() {
+  const { t } = useTranslation('patient')
+  const { circle_id } = useCircle()
+  const { doses, confirm } = useDoses(circle_id)
+  const [thanks, setThanks] = useState(false)
+  const next = doses.find((d) => d.state === 'due' || d.state === 'missed')
+  if (!next && !thanks) return null
+  return (
+    <section className="flex flex-col gap-3 rounded-card bg-card p-6 shadow-sm" data-testid="due-medication">
+      <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+        <Pill className="size-7 text-primary" aria-hidden />
+        {t('medTitle')}
+      </h2>
+      {next ? (
+        <>
+          <p className="text-xl">
+            {timeLabel(next.due_at)} · {next.dose ? t('medDue', { name: next.name, dose: next.dose }) : next.name}
+          </p>
+          <Button size="patient" variant="outline" className="justify-center text-center" onClick={() => void confirm(next.event_id).then(() => setThanks(true))}>
+            {t('medTaken')}
+          </Button>
+        </>
+      ) : (
+        <p className="text-xl" role="status">{t('medThanks')}</p>
       )}
     </section>
   )

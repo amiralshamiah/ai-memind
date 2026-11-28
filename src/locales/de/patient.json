@@ -45,5 +45,13 @@
     "newQuestion": "Neue Frage",
     "back": "Zurück",
     "whoIsThis": "Wer ist das?"
-  }
+  },
+  "visitAt": "{{day}} um {{time}} Uhr",
+  "visitWho": "{{name}}, {{relation}}",
+  "today_word": "Heute",
+  "tomorrow_word": "Morgen",
+  "medTitle": "Deine Tabletten",
+  "medDue": "{{name}}, {{dose}}",
+  "medTaken": "Genommen",
+  "medThanks": "Danke, ist notiert."
 }

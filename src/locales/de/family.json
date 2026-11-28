@@ -9,8 +9,34 @@
   },
   "overview": {
     "title": "Kreis von {{name}}",
-    "emptyTitle": "Noch keine Tageszusammenfassung",
-    "emptyBody": "Hier sehen Sie jeden Tag, welche Hinweise genutzt wurden und wer zu Besuch war."
+    "today": "Heute",
+    "summaryNote": "Beschreibt die Nutzung von Memind, keine Gesundheit.",
+    "missedTitle": "Nicht bestätigte Medikamente",
+    "missedItem": "{{name}} ({{time}} Uhr)",
+    "toMedications": "Zu den Medikamenten",
+    "nextVisit": "Nächster Besuch",
+    "noVisit": "Kein Besuch eingetragen.",
+    "moodTitle": "Wie geht es {{name}} heute?",
+    "moodNote": "Nur was Sie eintragen. Memind erkennt keine Gefühle.",
+    "moodBy": "eingetragen von {{name}}",
+    "moods": {
+      "gut": "gut",
+      "ruhig": "ruhig",
+      "unruhig": "unruhig",
+      "traurig": "traurig",
+      "muede": "müde"
+    },
+    "missingTitle": "Was noch fehlt",
+    "missingIntro": "Kleine Schritte, die Memind hilfreicher machen.",
+    "missing": {
+      "person_photo": "Ein Foto von {{label}} hinzufügen",
+      "person_consent": "{{label}} hat noch nicht geantwortet: neuen Zustimmungslink schicken",
+      "life_area": "Noch keine Erinnerung zum Bereich „{{area}}“",
+      "no_pin": "Eine PIN für den Erinnerungsmodus festlegen",
+      "no_guardian": "Eine Vertrauensperson wählen",
+      "no_visit": "Den nächsten Besuch eintragen"
+    },
+    "nothingMissing": "Alles Wichtige ist eingetragen."
   },
   "memories": {
     "emptyTitle": "Noch keine Erinnerungen",
@@ -18,10 +44,59 @@
   },
   "appointments": {
     "emptyTitle": "Keine Termine",
-    "emptyBody": "Tragen Sie Besuche und Arzttermine ein. Der nächste Besuch erscheint auf dem Startbildschirm."
+    "emptyBody": "Tragen Sie Besuche und Arzttermine ein. Der nächste Besuch erscheint auf dem Startbildschirm.",
+    "add": "Termin eintragen",
+    "title": "Was?",
+    "titlePlaceholder": "zum Beispiel: Julia kommt zum Kaffee",
+    "kind": "Art",
+    "kinds": {
+      "visit": "Besuch",
+      "doctor": "Arzttermin",
+      "other": "Sonstiges"
+    },
+    "person": "Wer kommt? (optional)",
+    "none": "niemand Bestimmtes",
+    "when": "Wann?",
+    "notes": "Notiz (optional)",
+    "save": "Speichern",
+    "delete": "Löschen",
+    "upcoming": "Kommende Termine",
+    "past": "Vergangen"
   },
   "medications": {
     "emptyTitle": "Keine Medikamente",
-    "emptyBody": "Hier können Sie Medikamente mit Einnahmezeiten eintragen."
+    "emptyBody": "Hier können Sie Medikamente mit Einnahmezeiten eintragen.",
+    "today": "Heute",
+    "noneToday": "Heute sind keine Einnahmen geplant.",
+    "states": {
+      "confirmed": "bestätigt",
+      "missed": "nicht bestätigt",
+      "due": "jetzt fällig",
+      "later": "später"
+    },
+    "confirm": "Als genommen bestätigen",
+    "by": "von {{name}}",
+    "list": "Alle Medikamente",
+    "add": "Medikament eintragen",
+    "name": "Name",
+    "dose": "Dosis (optional)",
+    "times": "Einnahmezeiten",
+    "addTime": "Zeit hinzufügen",
+    "removeTime": "Zeit entfernen",
+    "notes": "Hinweis (optional)",
+    "active": "aktiv",
+    "inactive": "pausiert",
+    "save": "Speichern",
+    "edit": "Bearbeiten",
+    "delete": "Löschen",
+    "note": "Memind erinnert und hält fest, ob eine Einnahme bestätigt wurde. Es gibt keine medizinischen Empfehlungen."
+  },
+  "notifications": {
+    "title": "Benachrichtigungen",
+    "intro": "Was soll Memind Ihnen melden? Derzeit erscheinen Meldungen hier in der App; E-Mail folgt später.",
+    "missed_medication": "Nicht bestätigte Medikamente",
+    "daily_summary": "Tageszusammenfassung",
+    "visit_reminder": "Erinnerung an Besuche",
+    "saved": "Gespeichert"
   }
 }

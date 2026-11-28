@@ -45,6 +45,9 @@ const PinPage = lazy(() => manage().then((m) => ({ default: m.PinPage })))
 const CirclePage = lazy(() => manage().then((m) => ({ default: m.CirclePage })))
 const HubPage = lazy(() => manage().then((m) => ({ default: m.HubPage })))
 const PatientSettingsPage = lazy(() => manage().then((m) => ({ default: m.PatientSettingsPage })))
+const AppointmentsPage = lazy(() => manage().then((m) => ({ default: m.AppointmentsPage })))
+const MedicationsPage = lazy(() => manage().then((m) => ({ default: m.MedicationsPage })))
+const NotificationsPage = lazy(() => manage().then((m) => ({ default: m.NotificationsPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
 const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
 const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
@@ -94,6 +97,9 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       <Route path="audit" element={page(AuditPage)} />
       <Route path="data" element={page(DataPage)} />
       {segment !== 'doctor' && <Route path="patient" element={page(PatientSettingsPage)} />}
+      {segment !== 'doctor' && <Route path="notifications" element={page(NotificationsPage)} />}
+      {segment === 'me' && <Route path="appointments" element={page(AppointmentsPage)} />}
+      {segment === 'me' && <Route path="medications" element={page(MedicationsPage)} />}
       {segment === 'family' && (
         <Route path="people">
           <Route index element={<People segment={segment} sub={`${hub}/people`} backTo />} />

@@ -31,7 +31,7 @@ Deno.serve(
 
     const a = ctx.admin
     const byCircle = (table: string, columns = '*') => a.from(table).select(columns).eq('circle_id', circle_id)
-    const [circle, members, invites, consents, guardianship, topics, audit, people, interviews, turns, memories, memoryPeople, selfMessages] = await Promise.all([
+    const [circle, members, invites, consents, guardianship, topics, audit, people, interviews, turns, memories, memoryPeople, selfMessages, hints, reviews, meds, medEvents, appts, summaries] = await Promise.all([
       a.from('circles').select('id, created_at, subject_name, nickname, birth_year, disease_stage, is_demo').eq('id', circle_id).single(),
       byCircle('circle_members', 'user_id, role, is_guardian, joined_at, created_at'),
       byCircle('invites', 'id, role, email, created_at, expires_at, accepted_at'),
@@ -45,6 +45,12 @@ Deno.serve(
       byCircle('memories', 'id, title, summary, quote, place, when_text, life_area, feeling, intensity, source, trust_tag, hidden_from_family, pinned, created_at'),
       byCircle('memory_people', 'memory_id, person_id'),
       byCircle('self_messages', 'id, title, audio_path, transcript, hidden_from_family, created_at'),
+      byCircle('hint_requests', 'id, kind, question_text, memory_id, person_id, level, max_level, status, remembered_at_level, created_at, closed_at'),
+      byCircle('review_queue', 'memory_id, person_id, due_at, interval_days'),
+      byCircle('medications', 'id, name, dose, times, notes, active, created_at'),
+      byCircle('medication_events', 'medication_id, due_at, confirmed_at, confirmed_by'),
+      byCircle('appointments', 'id, title, kind, person_id, starts_at, notes, created_at'),
+      byCircle('daily_summaries', 'day, people_met, hints_used, mood, mood_entered_by, text'),
     ])
     const userIds = (members.data ?? []).map((r: { user_id: string }) => r.user_id)
     const { data: profiles } = await a.from('profiles').select('user_id, display_name').in('user_id', userIds)
@@ -71,6 +77,12 @@ Deno.serve(
         memories: memories.data,
         memory_people: memoryPeople.data,
         self_messages: selfMessages.data,
+        hint_requests: hints.data,
+        review_queue: reviews.data,
+        medications: meds.data,
+        medication_events: medEvents.data,
+        appointments: appts.data,
+        daily_summaries: summaries.data,
         audit_log: audit.data,
         media_files: media, // media zip follows with phase 2/3 when there are files
       },

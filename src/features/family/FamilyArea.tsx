@@ -1,7 +1,5 @@
-import { useTranslation } from 'react-i18next'
 import { BookHeart, CalendarDays, Home, Menu, Pill } from 'lucide-react'
 import { AppShell, type NavItem } from '@/features/shell/AppShell'
-import { SectionPage } from '@/features/shell/SectionPage'
 import { canManage, useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
 
@@ -26,23 +24,5 @@ export function FamilyLayout() {
   )
 }
 
-export function FamilyOverview() {
-  const { t } = useTranslation('family')
-  const circle = useCircle()
-  return (
-    <SectionPage
-      title={t('overview.title', { name: circle.subject_name })}
-      icon={Home}
-      emptyTitle={t('overview.emptyTitle')}
-      emptyBody={t('overview.emptyBody')}
-    />
-  )
-}
-export function FamilyAppointments() {
-  const { t } = useTranslation('family')
-  return <SectionPage title={t('nav.appointments')} icon={CalendarDays} emptyTitle={t('appointments.emptyTitle')} emptyBody={t('appointments.emptyBody')} />
-}
-export function FamilyMedications() {
-  const { t } = useTranslation('family')
-  return <SectionPage title={t('nav.medications')} icon={Pill} emptyTitle={t('medications.emptyTitle')} emptyBody={t('medications.emptyBody')} />
-}
+
+export { FamilyOverview, AppointmentsPage as FamilyAppointments, MedicationsPage as FamilyMedications } from './FamilyPages'

@@ -92,4 +92,5 @@ docs/                SPEC.md, processors.md
 - [x] Phase 3 — biography interviews (rules-based test mode until an EU AI provider is chosen)
 - [x] Phase 4 — memory library (search: test-mode embeddings until an embedding provider is chosen)
 - [x] Phase 5 — patient mode and hint ladder (questions typed until speech-to-text is chosen)
-- [ ] Phase 6 — family area
+- [x] Phase 6 — family area (notifications in-app; email/push need a provider)
+- [ ] Phase 7 — personality constitution
