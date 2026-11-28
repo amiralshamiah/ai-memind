@@ -22,11 +22,9 @@ const manage = () => import('@/features/manage')
 
 const SubjectLayout = area(subject, 'SubjectLayout')
 const SubjectOverview = area(subject, 'SubjectOverview')
-const SubjectMemories = area(subject, 'SubjectMemories')
 const SubjectInterview = area(subject, 'SubjectInterview')
 const FamilyLayout = area(family, 'FamilyLayout')
 const FamilyOverview = area(family, 'FamilyOverview')
-const FamilyMemories = area(family, 'FamilyMemories')
 const FamilyAppointments = area(family, 'FamilyAppointments')
 const FamilyMedications = area(family, 'FamilyMedications')
 const DoctorLayout = area(doctor, 'DoctorLayout')
@@ -46,6 +44,8 @@ const PinPage = lazy(() => manage().then((m) => ({ default: m.PinPage })))
 const CirclePage = lazy(() => manage().then((m) => ({ default: m.CirclePage })))
 const HubPage = lazy(() => manage().then((m) => ({ default: m.HubPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
+const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
+const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
 const PersonPage = lazy(() => manage().then((m) => ({ default: m.PersonPage })))
 const PersonConsentPage = lazy(() => import('@/features/people/PersonConsentPage').then((m) => ({ default: m.PersonConsentPage })))
 const CreateCirclePage = lazy(() => import('@/features/onboarding/CreateCirclePage').then((m) => ({ default: m.CreateCirclePage })))
@@ -64,6 +64,12 @@ function People({ segment, sub, backTo, detail }: { segment: HubSegment; sub: st
   const base = `/c/${c.circle_id}/${segment}/${sub}`
   if (detail) return <PersonPage base={base} />
   return <PeoplePage base={base} backTo={backTo ? base.replace(/\/people$/, '') : undefined} />
+}
+
+function Library({ segment, detail }: { segment: 'me' | 'family'; detail?: boolean }) {
+  const c = useCircle()
+  const base = `/c/${c.circle_id}/${segment}/memories`
+  return detail ? <MemoryPage base={base} /> : <LibraryPage base={base} />
 }
 
 function Back({ segment, hub, page: Page }: { segment: HubSegment; hub: string; page: React.ComponentType<{ backTo?: string }> }) {
@@ -126,7 +132,11 @@ export function App() {
             <Route path="c/:circleId/me" element={<AreaGate area="subject" />}>
               <Route element={<SubjectLayout />}>
                 <Route index element={<SubjectOverview />} />
-                <Route path="memories" element={<SubjectMemories />} />
+                <Route path="memories">
+                  <Route index element={<Library segment="me" />} />
+                  <Route path="new" element={<Library segment="me" detail />} />
+                  <Route path=":memoryId" element={<Library segment="me" detail />} />
+                </Route>
                 <Route path="interview" element={<SubjectInterview />} />
                 <Route path="people">
                   <Route index element={<People segment="me" sub="people" />} />
@@ -141,7 +151,11 @@ export function App() {
             <Route path="c/:circleId/family" element={<AreaGate area="family" />}>
               <Route element={<FamilyLayout />}>
                 <Route index element={<FamilyOverview />} />
-                <Route path="memories" element={<FamilyMemories />} />
+                <Route path="memories">
+                  <Route index element={<Library segment="family" />} />
+                  <Route path="new" element={<Library segment="family" detail />} />
+                  <Route path=":memoryId" element={<Library segment="family" detail />} />
+                </Route>
                 <Route path="appointments" element={<FamilyAppointments />} />
                 <Route path="medications" element={<FamilyMedications />} />
                 {hubRoutes('family', 'more', { consents: true })}

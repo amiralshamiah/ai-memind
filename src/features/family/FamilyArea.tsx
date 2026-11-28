@@ -38,10 +38,6 @@ export function FamilyOverview() {
     />
   )
 }
-export function FamilyMemories() {
-  const { t } = useTranslation('family')
-  return <SectionPage title={t('nav.memories')} icon={BookHeart} emptyTitle={t('memories.emptyTitle')} emptyBody={t('memories.emptyBody')} />
-}
 export function FamilyAppointments() {
   const { t } = useTranslation('family')
   return <SectionPage title={t('nav.appointments')} icon={CalendarDays} emptyTitle={t('appointments.emptyTitle')} emptyBody={t('appointments.emptyBody')} />

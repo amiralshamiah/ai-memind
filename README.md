@@ -90,4 +90,5 @@ docs/                SPEC.md, processors.md
 - [x] Phase 1 — circle, roles, consents, audit (AI provider: mock until an EU provider is chosen)
 - [x] Phase 2 — close people (consent links incl. minors via parent, late people without link)
 - [x] Phase 3 — biography interviews (rules-based test mode until an EU AI provider is chosen)
-- [ ] Phase 4 — memory library
+- [x] Phase 4 — memory library (search: test-mode embeddings until an embedding provider is chosen)
+- [ ] Phase 5 — patient mode and hint ladder

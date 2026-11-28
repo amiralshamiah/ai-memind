@@ -125,6 +125,9 @@ test.describe.serial('demo circle', () => {
     await expect(fam.getByText('Nicht erteilt').first()).toBeVisible()
     await fam.getByText(/^Verlauf/).click()
     await expect(fam.getByRole('listitem').first()).toContainText('im Auftrag')
+    // and back on, so later tests see the family view as seeded
+    await fam.getByRole('button', { name: 'Erteilen' }).click()
+    await expect(fam.getByText('Erteilt', { exact: true }).first()).toBeVisible()
 
     // the subject can still read, but no longer change
     await page.evaluate(() => localStorage.clear())

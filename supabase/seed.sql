@@ -82,3 +82,12 @@ insert into public.memories (id, circle_id, title, summary, quote, place, when_t
    'interview', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-d000-000000000001', 'remember');
 insert into public.memory_people (memory_id, person_id, circle_id) values
   ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-c000-000000000005', '00000000-0000-4000-b000-000000000001');
+
+-- Phase 4: more of Peter's memories (fictitious) for the library, one hidden from family, one self-message.
+insert into public.memories (circle_id, title, summary, quote, place, when_text, life_area, feeling, intensity, source, source_user_id, trust_tag, hidden_from_family, pinned) values
+  ('00000000-0000-4000-b000-000000000001', 'Hochzeit mit Anna', 'Peter und Anna heirateten im Mai 1972 in der Stephanikirche in Bremen.', 'Anna trug ein Kleid, das ihre Mutter genäht hatte.', 'Bremen', '1972', 'family', 'glücklich', 0.9, 'subject', '00000000-0000-4000-a000-000000000001', 'remember', false, true),
+  ('00000000-0000-4000-b000-000000000001', 'Erste Stelle bei der Werft', 'Mit 17 begann Peter eine Lehre als Schiffbauer bei der Werft in Vegesack.', 'Der Lärm in der Halle war ohrenbetäubend.', 'Vegesack', '1965', 'work', 'stolz', 0.7, 'subject', '00000000-0000-4000-a000-000000000001', 'remember', false, false),
+  ('00000000-0000-4000-b000-000000000001', 'Sonntagsbraten bei Oma', 'Jeden Sonntag gab es bei der Großmutter Braten mit Rotkohl.', null, null, '1950er', 'taste', 'geborgen', 0.6, 'family', '00000000-0000-4000-a000-000000000002', 'told', false, false),
+  ('00000000-0000-4000-b000-000000000001', 'Schulden nach dem Hausbau', 'Nach dem Hausbau hatte Peter Schulden und sprach mit niemandem darüber.', null, null, '1980', 'decisions', 'besorgt', 0.6, 'subject', '00000000-0000-4000-a000-000000000001', 'remember', true, false);
+insert into public.self_messages (circle_id, title, transcript, hidden_from_family) values
+  ('00000000-0000-4000-b000-000000000001', 'Für schwere Tage', 'Peter, du hast schon so viel geschafft. Atme ruhig und ruf Julia an.', true);

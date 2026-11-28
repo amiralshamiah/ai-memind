@@ -15,12 +15,30 @@ function hash(s: string): number {
   return h >>> 0
 }
 
+const STOPWORDS = new Set(
+  'der die das den dem des ein eine einen einem einer und oder aber mit mich mir mein meine meinem meinen ich du er sie es wir ihr ist war waren hat hatte haben bei von vom zum zur zu im in an am auf aus für wie was wer wo wann als auch noch nicht nur sehr dann denn dass so da hier immer jeden jede jedes sich uns unser unsere'.split(' '),
+)
+
+/**
+ * Words plus character trigrams, hashed into EMBEDDING_DIM buckets and normalised.
+ * Trigrams make inflections and compounds meet ("Schule" ~ "Volksschule", "Hochzeit" ~ "Hochzeitstag").
+ * Lexical, not semantic: synonyms without shared letters do not match until a real provider is chosen.
+ */
 export function mockEmbedding(text: string): number[] {
   const v = new Array<number>(EMBEDDING_DIM).fill(0)
-  const words = text.toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean)
+  const add = (token: string, weight: number) => {
+    const h = hash(token)
+    v[h % EMBEDDING_DIM]! += (h & 1) === 0 ? weight : -weight
+  }
+  const words = text
+    .toLowerCase()
+    .normalize('NFC')
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w.length >= 3 && !STOPWORDS.has(w))
   for (const w of words) {
-    const h = hash(w)
-    v[h % EMBEDDING_DIM]! += (h & 1) === 0 ? 1 : -1
+    add(`w:${w}`, 1)
+    const padded = `^${w}$`
+    for (let i = 0; i + 3 <= padded.length; i++) add(`t:${padded.slice(i, i + 3)}`, 0.5)
   }
   const norm = Math.sqrt(v.reduce((s, x) => s + x * x, 0)) || 1
   return v.map((x) => x / norm)

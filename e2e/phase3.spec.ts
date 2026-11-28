@@ -61,8 +61,8 @@ test('without ai_processing the interview cannot start; a typed interview create
   await expect(page.getByText('Hinzugefügt')).toBeVisible()
 
   await page.getByRole('link', { name: 'Zu deinen Erinnerungen' }).click()
-  await expect(page.getByTestId('memories-list')).toContainText('Rinderrouladen')
-  await expect(page.getByTestId('memories-list')).toContainText('Ich erinnere mich')
+  await expect(page.getByTestId('library')).toContainText('Rinderrouladen')
+  await expect(page.getByTestId('library')).toContainText('Ich erinnere mich')
   await page.getByRole('link', { name: 'Menschen' }).first().click()
   await expect(page.getByTestId('group-friends')).toContainText('Heinz')
   await expect(page.getByTestId('group-friends')).toContainText('Zustimmung offen')

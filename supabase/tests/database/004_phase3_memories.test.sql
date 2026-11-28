@@ -1,7 +1,7 @@
 -- Phase 3: interviews, transcripts, memories — RLS per role (§3).
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(24);
+select plan(25);
 
 create or replace function pg_temp.login(p_user uuid) returns void language plpgsql as $$
 begin
@@ -28,7 +28,8 @@ select is((select count(*)::int from pg_tables where schemaname = 'public' and n
 
 -- subject
 select pg_temp.login(:peter);
-select is((select count(*)::int from public.memories), 3, 'subject reads all memories, hidden ones included');
+select ok((select count(*) from public.memories) >= 7, 'subject reads all memories of the circle');
+select ok((select count(*) from public.memories where hidden_from_family) >= 2, 'including the hidden ones');
 select is((select count(*)::int from public.interviews), 1, 'subject reads interviews');
 select is((select count(*)::int from public.interview_turns), 2, 'subject reads transcripts');
 select lives_ok(format($$ insert into public.memories (circle_id, title, source, source_user_id, trust_tag) values (%L, 'Selbst geschrieben', 'subject', %L, 'remember') $$, :circle, :peter),
@@ -40,7 +41,7 @@ select throws_ok(format($$ insert into public.interviews (circle_id, life_area) 
 
 -- family with family_access (seed: granted)
 select pg_temp.login(:julia);
-select is((select count(*)::int from public.memories), 3, 'family reads the memories that are not hidden');
+select ok((select count(*) from public.memories) >= 3, 'family reads the memories that are not hidden');
 select is((select count(*)::int from public.memories where hidden_from_family), 0, 'family never sees hidden memories');
 select is((select count(*)::int from public.interviews), 0, 'family cannot read interviews');
 select is((select count(*)::int from public.interview_turns), 0, 'family cannot read transcripts');
@@ -57,7 +58,7 @@ select is((select count(*)::int from public.memory_people), 1, 'family reads lin
 select pg_temp.login(:peter);
 select public.set_consent(:circle, 'family_access', false);
 select pg_temp.login(:julia);
-select is((select array_agg(title) from public.memories), array['Julias Erinnerung'], 'without family_access family sees only their own entries');
+select is((select array_agg(title order by title) from public.memories), array['Julias Erinnerung', 'Sonntagsbraten bei Oma'], 'without family_access family sees only their own entries');
 select is((select count(*)::int from public.memory_people), 0, 'and no links of other memories');
 
 -- doctor

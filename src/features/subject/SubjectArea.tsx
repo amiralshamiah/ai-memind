@@ -54,5 +54,4 @@ export function SubjectOverview() {
   )
 }
 
-export { MemoriesList as SubjectMemories } from '@/features/interview/MemoriesList'
 export { InterviewPage as SubjectInterview } from '@/features/interview/InterviewPage'
