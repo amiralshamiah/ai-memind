@@ -35,7 +35,9 @@
     "cannot_remove_subject": "Die Person selbst kann nicht entfernt werden.",
     "confirm_name_mismatch": "Der Name stimmt nicht überein.",
     "rate_limited": "Zu viele Anfragen. Bitte warten Sie eine Minute.",
-    "reauth_required": "Bitte bestätigen Sie zuerst Ihre Anmeldung."
+    "reauth_required": "Bitte bestätigen Sie zuerst Ihre Anmeldung.",
+    "not_required": "Für verstorbene Menschen braucht es keine Zustimmung.",
+    "declined_no_photo": "Diese Person hat abgelehnt. Ein Foto kann nicht gespeichert werden."
   },
   "reauth": {
     "title": "Anmeldung bestätigen",
@@ -69,7 +71,9 @@
     "data": "Daten exportieren oder löschen",
     "dataDesc": "Alle Daten als Datei, oder alles endgültig löschen",
     "privacy": "Datenschutz",
-    "privacyDesc": "Dienstleister, Speicherorte und Zweck"
+    "privacyDesc": "Dienstleister, Speicherorte und Zweck",
+    "people": "Menschen",
+    "peopleDesc": "Wer der Person wichtig ist"
   },
   "circleForm": {
     "title": "Kreis",

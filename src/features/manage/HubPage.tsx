@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { ChevronRight, Database, FileClock, KeyRound, Lock, ShieldAlert, ShieldCheck, UserCog, Users, type LucideIcon } from 'lucide-react'
+import { ChevronRight, Database, HeartHandshake, FileClock, KeyRound, Lock, ShieldAlert, ShieldCheck, UserCog, Users, type LucideIcon } from 'lucide-react'
 import { canManage, register, useCircle } from '@/features/circles/circleContext'
 import { PageHeader } from './PageHeader'
 
@@ -17,6 +17,7 @@ export function HubPage({ base }: { base: string }) {
   const manager = canManage(circle)
   const items: Item[] = []
   if (circle.role === 'subject') items.push({ to: `${base}/circle`, icon: UserCog, key: 'circle' })
+  if (circle.role === 'family') items.push({ to: `${base}/people`, icon: HeartHandshake, key: 'people' })
   if (circle.role !== 'doctor') items.push({ to: `${base}/members`, icon: Users, key: 'members' })
   if (circle.role !== 'subject') {
     if (circle.role === 'family') items.push({ to: `${base}/consents`, icon: ShieldCheck, key: 'consents' })

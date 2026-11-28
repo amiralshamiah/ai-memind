@@ -31,7 +31,7 @@ Deno.serve(
 
     const a = ctx.admin
     const byCircle = (table: string, columns = '*') => a.from(table).select(columns).eq('circle_id', circle_id)
-    const [circle, members, invites, consents, guardianship, topics, audit] = await Promise.all([
+    const [circle, members, invites, consents, guardianship, topics, audit, people] = await Promise.all([
       a.from('circles').select('id, created_at, subject_name, nickname, birth_year, disease_stage, is_demo').eq('id', circle_id).single(),
       byCircle('circle_members', 'user_id, role, is_guardian, joined_at, created_at'),
       byCircle('invites', 'id, role, email, created_at, expires_at, accepted_at'),
@@ -39,6 +39,7 @@ Deno.serve(
       byCircle('guardianship', 'guardian_user_id, active, activated_at, doctor_confirmed_at, family_confirmed_at'),
       byCircle('sensitive_topics', 'id, topic, mode, gentle_reply, created_by, created_at'),
       byCircle('audit_log', 'action, actor_user_id, target_table, target_id, details, at'),
+      byCircle('close_people', 'id, name, relation, relation_group, life_status, is_minor, photo_path, consent_status, consent_at, consent_decider_name, notes, created_at'),
     ])
     const userIds = (members.data ?? []).map((r: { user_id: string }) => r.user_id)
     const { data: profiles } = await a.from('profiles').select('user_id, display_name').in('user_id', userIds)
@@ -59,6 +60,7 @@ Deno.serve(
         consent_events: consents.data,
         guardianship: guardianship.data,
         sensitive_topics: topics.data,
+        close_people: people.data,
         audit_log: audit.data,
         media_files: media, // media zip follows with phase 2/3 when there are files
       },

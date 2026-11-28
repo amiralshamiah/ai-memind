@@ -61,7 +61,3 @@ export function SubjectMemories() {
   const { t } = useTranslation('subject')
   return <SectionPage title={t('nav.memories')} icon={BookHeart} emptyTitle={t('memories.emptyTitle')} emptyBody={t('memories.emptyBody')} />
 }
-export function SubjectPeople() {
-  const { t } = useTranslation('subject')
-  return <SectionPage title={t('nav.people')} icon={Users} emptyTitle={t('people.emptyTitle')} emptyBody={t('people.emptyBody')} />
-}

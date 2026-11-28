@@ -19,7 +19,7 @@ export async function callFunction<T>(name: string, body: unknown): Promise<T> {
     res = await fetch(url, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${data.session?.access_token ?? ''}`,
+        ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
         apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
         'Content-Type': 'application/json',
       },

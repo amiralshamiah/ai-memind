@@ -452,6 +452,13 @@
     }
   },
 
+  // Edge Functions reached without a login: the link token is the credential (validated inside).
+  "functions": {
+    "person-consent": {
+      "verify_jwt": false
+    }
+  },
+
   "edge_runtime": {
     "enabled": true,
     // Memind: AI provider for local dev and tests. Only "mock" until an EU provider is approved.

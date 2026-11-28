@@ -10,6 +10,9 @@ import { clearPatientLock, setPatientLock } from './patientLock'
 import { areaPath } from '@/features/circles/routing'
 import { dayPart, formatPatientDate } from './greeting'
 import { DualBrain } from '@/features/voice/DualBrain'
+import { supabase } from '@/lib/supabase'
+import { Avatar } from '@/features/people/Avatar'
+import { usePhotoUrls } from '@/features/people/photo'
 import { useMicLevels } from '@/features/voice/useMicLevels'
 
 /**
@@ -106,13 +109,7 @@ export function PatientToday() {
         <p className="text-muted-foreground">{t('noVisit')}</p>
       </section>
 
-      <section className="flex flex-col gap-3">
-        <h2 className="flex items-center gap-2 text-2xl font-extrabold">
-          <Users className="size-7 text-primary" aria-hidden />
-          {t('faces')}
-        </h2>
-        <p className="text-muted-foreground">{t('noFaces')}</p>
-      </section>
+      <FacesGrid />
     </>
   )
 }
@@ -179,6 +176,51 @@ export function PatientEvening() {
     <section className="flex flex-col gap-4 pt-6">
       <h1 className="text-4xl font-extrabold">{t('evening.title')}</h1>
       <p>{t('evening.body')}</p>
+    </section>
+  )
+}
+
+interface PatientPerson {
+  id: string
+  name: string
+  relation: string | null
+  life_status: 'living' | 'deceased'
+  photo_path: string | null
+}
+
+/** Faces of living people who agreed (§11 patient home). Only via patient_people(): never pending or declined. */
+function FacesGrid() {
+  const { t } = useTranslation('patient')
+  const { circle_id } = useCircle()
+  const [people, setPeople] = useState<PatientPerson[]>([])
+  const urls = usePhotoUrls(people.map((p) => p.photo_path))
+
+  useEffect(() => {
+    void supabase.rpc('patient_people', { p_circle_id: circle_id }).then(({ data }) => {
+      // no lists longer than 6 in patient mode (§11)
+      setPeople(((data ?? []) as PatientPerson[]).filter((p) => p.life_status === 'living').slice(0, 6))
+    })
+  }, [circle_id])
+
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+        <Users className="size-7 text-primary" aria-hidden />
+        {t('faces')}
+      </h2>
+      {people.length === 0 ? (
+        <p className="text-muted-foreground">{t('noFaces')}</p>
+      ) : (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3" data-testid="faces-grid">
+          {people.map((p) => (
+            <li key={p.id} className="flex flex-col items-center gap-2 text-center">
+              <Avatar name={p.name} url={p.photo_path ? urls[p.photo_path] : undefined} className="size-28 text-3xl" />
+              <span className="text-xl font-extrabold leading-tight">{p.name.split(' ')[0]}</span>
+              {p.relation && <span className="text-base text-muted-foreground">{p.relation}</span>}
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   )
 }

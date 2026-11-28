@@ -23,7 +23,6 @@ const manage = () => import('@/features/manage')
 const SubjectLayout = area(subject, 'SubjectLayout')
 const SubjectOverview = area(subject, 'SubjectOverview')
 const SubjectMemories = area(subject, 'SubjectMemories')
-const SubjectPeople = area(subject, 'SubjectPeople')
 const FamilyLayout = area(family, 'FamilyLayout')
 const FamilyOverview = area(family, 'FamilyOverview')
 const FamilyMemories = area(family, 'FamilyMemories')
@@ -45,6 +44,9 @@ const DataPage = lazy(() => manage().then((m) => ({ default: m.DataPage })))
 const PinPage = lazy(() => manage().then((m) => ({ default: m.PinPage })))
 const CirclePage = lazy(() => manage().then((m) => ({ default: m.CirclePage })))
 const HubPage = lazy(() => manage().then((m) => ({ default: m.HubPage })))
+const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
+const PersonPage = lazy(() => manage().then((m) => ({ default: m.PersonPage })))
+const PersonConsentPage = lazy(() => import('@/features/people/PersonConsentPage').then((m) => ({ default: m.PersonConsentPage })))
 const CreateCirclePage = lazy(() => import('@/features/onboarding/CreateCirclePage').then((m) => ({ default: m.CreateCirclePage })))
 const InvitePage = lazy(() => import('@/features/invites/InvitePage').then((m) => ({ default: m.InvitePage })))
 const PrivacyPage = lazy(() => import('@/features/privacy/PrivacyPage').then((m) => ({ default: m.PrivacyPage })))
@@ -54,6 +56,13 @@ type HubSegment = 'me' | 'family' | 'doctor'
 function Hub({ segment, hub }: { segment: HubSegment; hub: string }) {
   const c = useCircle()
   return <HubPage base={`/c/${c.circle_id}/${segment}/${hub}`} />
+}
+
+function People({ segment, sub, backTo, detail }: { segment: HubSegment; sub: string; backTo?: boolean; detail?: boolean }) {
+  const c = useCircle()
+  const base = `/c/${c.circle_id}/${segment}/${sub}`
+  if (detail) return <PersonPage base={base} />
+  return <PeoplePage base={base} backTo={backTo ? base.replace(/\/people$/, '') : undefined} />
 }
 
 function Back({ segment, hub, page: Page }: { segment: HubSegment; hub: string; page: React.ComponentType<{ backTo?: string }> }) {
@@ -75,6 +84,13 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       <Route path="topics" element={page(TopicsPage)} />
       <Route path="audit" element={page(AuditPage)} />
       <Route path="data" element={page(DataPage)} />
+      {segment === 'family' && (
+        <Route path="people">
+          <Route index element={<People segment={segment} sub={`${hub}/people`} backTo />} />
+          <Route path="new" element={<People segment={segment} sub={`${hub}/people`} detail />} />
+          <Route path=":personId" element={<People segment={segment} sub={`${hub}/people`} detail />} />
+        </Route>
+      )}
     </Route>
   )
 }
@@ -91,6 +107,7 @@ export function App() {
         <Route path="/auth/callback" element={<AuthCallbackPage />} />
         <Route path="/datenschutz" element={<PrivacyPage />} />
         <Route path="/einladung/:token" element={<InvitePage />} />
+        <Route path="/zustimmung/:token" element={<PersonConsentPage />} />
 
         <Route element={<RequireAuth />}>
           <Route path="c/:circleId/patient" element={<AreaGate area="patient" />}>
@@ -109,7 +126,11 @@ export function App() {
               <Route element={<SubjectLayout />}>
                 <Route index element={<SubjectOverview />} />
                 <Route path="memories" element={<SubjectMemories />} />
-                <Route path="people" element={<SubjectPeople />} />
+                <Route path="people">
+                  <Route index element={<People segment="me" sub="people" />} />
+                  <Route path="new" element={<People segment="me" sub="people" detail />} />
+                  <Route path=":personId" element={<People segment="me" sub="people" detail />} />
+                </Route>
                 <Route path="consents" element={<SubjectConsents />} />
                 {hubRoutes('me', 'settings', { consents: false })}
               </Route>

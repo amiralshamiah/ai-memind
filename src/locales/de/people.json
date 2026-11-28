@@ -1,0 +1,133 @@
+{
+  "title": "Menschen",
+  "intro_du": "Die Menschen, die dir wichtig sind. Ihr Foto zeigt Memind dir später erst, wenn sie zugestimmt haben.",
+  "intro_sie": "Die Menschen, die der Person wichtig sind. Fotos werden im Erinnerungsmodus erst gezeigt, wenn die Person zugestimmt hat.",
+  "add": "Person hinzufügen",
+  "empty_du": "Noch niemand eingetragen. Fang mit den Menschen an, die du am häufigsten siehst.",
+  "empty_sie": "Noch niemand eingetragen.",
+  "groups": {
+    "partner": "Partnerschaft",
+    "family": "Familie",
+    "friends": "Freundschaften",
+    "neighbours": "Nachbarschaft",
+    "care": "Pflege und Betreuung",
+    "other": "Weitere"
+  },
+  "suggestions": {
+    "partner": [
+      "Ehefrau",
+      "Ehemann",
+      "Partnerin",
+      "Partner"
+    ],
+    "family": [
+      "Tochter",
+      "Sohn",
+      "Enkelin",
+      "Enkel",
+      "Schwester",
+      "Bruder",
+      "Mutter",
+      "Vater",
+      "Nichte",
+      "Neffe",
+      "Schwiegertochter",
+      "Schwiegersohn"
+    ],
+    "friends": [
+      "Freundin",
+      "Freund",
+      "Schulfreundin",
+      "Schulfreund",
+      "Kollegin",
+      "Kollege"
+    ],
+    "neighbours": [
+      "Nachbarin",
+      "Nachbar"
+    ],
+    "care": [
+      "Pflegekraft",
+      "Hausärztin",
+      "Hausarzt",
+      "Betreuerin",
+      "Betreuer"
+    ],
+    "other": []
+  },
+  "status": {
+    "pending": "Zustimmung offen",
+    "granted": "Zugestimmt",
+    "declined": "Abgelehnt",
+    "not_required": "Verstorben"
+  },
+  "minorBadge": "minderjährig",
+  "form": {
+    "titleNew": "Person hinzufügen",
+    "titleEdit": "Person bearbeiten",
+    "name": "Name",
+    "group": "Beziehung",
+    "relation": "Genauer (optional)",
+    "relationPlaceholder": "zum Beispiel: Tochter",
+    "life": "Lebt die Person noch?",
+    "living": "Ja",
+    "deceased": "Nein, verstorben",
+    "deceasedHint": "Für verstorbene Menschen braucht es keine Zustimmung. Ob ihr Foto gezeigt wird, entscheiden die Person selbst und die Familie.",
+    "minor": "Die Person ist unter 18 Jahre alt",
+    "minorHint": "Dann entscheidet ein Elternteil oder eine sorgeberechtigte Person über den Zustimmungslink.",
+    "notes": "Notizen (optional)",
+    "notesPlaceholder": "Was hilft beim Erinnern? Zum Beispiel: Saß jeden Morgen neben Peter.",
+    "photo": "Foto",
+    "photoAdd": "Foto auswählen",
+    "photoChange": "Foto ändern",
+    "photoRemove": "Foto entfernen",
+    "photoHint": "Das Foto wird verkleinert und ohne Ortsangaben gespeichert. Im Erinnerungsmodus erscheint es erst nach Zustimmung.",
+    "photoDeclined": "Diese Person hat abgelehnt. Ein Foto kann nicht gespeichert werden.",
+    "save": "Speichern",
+    "delete": "Person löschen",
+    "deleteConfirm": "{{name}} mit Foto und Notizen löschen?",
+    "invalidName": "Bitte einen Namen eingeben."
+  },
+  "consent": {
+    "title": "Zustimmung",
+    "explain": "Lebende Menschen entscheiden selbst, ob Memind ihr Foto zeigen darf. Schicken Sie ihnen dafür einen persönlichen Link.",
+    "explainMinor": "Bei Kindern entscheidet ein Elternteil oder eine sorgeberechtigte Person. Schicken Sie den Link an diese Person.",
+    "createLink": "Zustimmungslink erstellen",
+    "newLink": "Neuen Link erstellen",
+    "linkHint": "Der Link gilt 30 Tage und für eine Entscheidung. Mit einem neuen Link kann die Person ihre Entscheidung später ändern.",
+    "decidedAt": "Entschieden am {{date}}",
+    "decidedBy": "durch {{name}}",
+    "notRequired": "Keine Zustimmung nötig, weil die Person verstorben ist."
+  },
+  "public": {
+    "title": "{{subject}} möchte sich mit Memind an Sie erinnern",
+    "titleMinor": "Es geht um {{person}}: Darf Memind das Foto zeigen?",
+    "intro": "Memind hilft {{subject}} im Alltag, sich an wichtige Menschen zu erinnern. Die Familie hat Sie als „{{relation}}“ eingetragen.",
+    "introMinor": "Memind hilft {{subject}} im Alltag, sich an wichtige Menschen zu erinnern. Die Familie hat {{person}} als „{{relation}}“ eingetragen. Sie entscheiden als Elternteil oder sorgeberechtigte Person.",
+    "storedTitle": "Was gespeichert wird",
+    "stored": "Name, Beziehung und kurze Notizen der Familie.",
+    "storedPhoto": "Name, Beziehung, ein Foto und kurze Notizen der Familie.",
+    "whereTitle": "Wo und wer es sieht",
+    "where": "Bei Supabase in einem Rechenzentrum in Frankfurt (EU). Sehen können es {{subject}} und die Familienmitglieder im Kreis. Keine Werbung, keine Weitergabe.",
+    "decisionTitle": "Was Ihre Entscheidung bewirkt",
+    "decision": "Stimmen Sie zu, darf Memind {{subject}} das Foto zeigen und beim Erinnern helfen. Lehnen Sie ab, wird ein Foto sofort gelöscht und nicht mehr gezeigt. Der Name bleibt, damit die Familie Ihre Entscheidung kennt. Sie können später umentscheiden: Bitten Sie die Familie um einen neuen Link.",
+    "guardianName": "Ihr Name",
+    "guardianConfirm": "Ich bin für {{person}} sorgeberechtigt.",
+    "guardianRequired": "Bitte Ihren Namen eintragen und bestätigen, dass Sie sorgeberechtigt sind.",
+    "agree": "Ich stimme zu",
+    "decline": "Ich stimme nicht zu",
+    "current": "Bisherige Entscheidung: {{status}}",
+    "doneGranted": "Danke. Ihre Zustimmung ist gespeichert.",
+    "doneDeclined": "Ihre Ablehnung ist gespeichert. Ein Foto wurde gelöscht.",
+    "doneBody": "Sie können diese Seite schließen.",
+    "invalidTitle": "Dieser Link gilt nicht mehr",
+    "invalidBody": "Er ist abgelaufen oder wurde schon benutzt. Bitten Sie die Familie um einen neuen Link.",
+    "errors": {
+      "guardian_name_required": "Bitte Ihren Namen eintragen.",
+      "link_not_found": "Dieser Link gilt nicht mehr.",
+      "link_expired": "Dieser Link ist abgelaufen.",
+      "rate_limited": "Zu viele Versuche. Bitte warten Sie eine Minute.",
+      "generic": "Das hat nicht geklappt. Bitte versuchen Sie es noch einmal."
+    }
+  }
+}

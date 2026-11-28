@@ -75,4 +75,5 @@ docs/                SPEC.md, processors.md
 
 - [x] Phase 0 — project setup (local Supabase; hosted EU project still to be created)
 - [x] Phase 1 — circle, roles, consents, audit (AI provider: mock until an EU provider is chosen)
-- [ ] Phase 2 — close people
+- [x] Phase 2 — close people (consent links incl. minors via parent, late people without link)
+- [ ] Phase 3 — biography interviews

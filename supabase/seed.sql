@@ -54,3 +54,17 @@ insert into public.sensitive_topics (circle_id, topic, mode, gentle_reply, creat
 -- Demo PIN for leaving patient mode on Peter's device: 2468 (fictitious, local only).
 update public.circles set patient_pin_hash = extensions.crypt('2468', extensions.gen_salt('bf', 8))
 where id = '00000000-0000-4000-b000-000000000001';
+
+-- Phase 2: Peter's close people (fictitious). Photos are added in the app; none are seeded.
+insert into public.close_people (id, circle_id, name, relation, relation_group, life_status, is_minor, notes, created_by) values
+  ('00000000-0000-4000-c000-000000000001', '00000000-0000-4000-b000-000000000001', 'Anna Brandt',   'Ehefrau',      'partner',    'deceased', false, 'Verheiratet 1972. Liebte Rosen.', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000002', '00000000-0000-4000-b000-000000000001', 'Julia Brandt',  'Tochter',      'family',     'living',   false, null, '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000003', '00000000-0000-4000-b000-000000000001', 'Thomas Brandt', 'Sohn',         'family',     'living',   false, null, '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000004', '00000000-0000-4000-b000-000000000001', 'Lena Brandt',   'Enkelin',      'family',     'living',   true,  'Tochter von Julia.', '00000000-0000-4000-a000-000000000002'),
+  ('00000000-0000-4000-c000-000000000005', '00000000-0000-4000-b000-000000000001', 'Michael Weber', 'Schulfreund',  'friends',    'living',   false, 'Saß jeden Morgen neben Peter.', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-c000-000000000006', '00000000-0000-4000-b000-000000000001', 'Ayşe Demir',    'Nachbarin',    'neighbours', 'living',   false, null, '00000000-0000-4000-a000-000000000003');
+-- Julia and Thomas agreed (as if via their links); Ayşe declined; Michael and Lena (her parent) have not answered yet.
+update public.close_people set consent_status = 'granted', consent_at = now()
+  where id in ('00000000-0000-4000-c000-000000000002', '00000000-0000-4000-c000-000000000003');
+update public.close_people set consent_status = 'declined', consent_at = now()
+  where id = '00000000-0000-4000-c000-000000000006';
