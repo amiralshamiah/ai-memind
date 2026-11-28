@@ -18,11 +18,10 @@
   --ring: #0f6b4f;
   --radius: 16px;
   --radius-card: 24px;
-  /* Voice orb */
-  --orb-deep: #0f6b4f;
-  --orb-mid: #2e9c76;
-  --orb-light: #8fdcbc;
-  --orb-line: #ffffff;
+  /* Dual brain (human ↔ digital) */
+  --brain-human: #ee7650;
+  --brain-digital: #12a86a;
+  --brain-spark: #ffffff;
   color-scheme: light;
 }
 
@@ -41,10 +40,9 @@
     --destructive: #f08a80;
     --border: #2c3b35;
     --ring: #6fcfa8;
-    --orb-deep: #1d7a5a;
-    --orb-mid: #3fb088;
-    --orb-light: #a6ecd0;
-    --orb-line: #0f1a16;
+    --brain-human: #ff8a63;
+    --brain-digital: #3fe39b;
+    --brain-spark: #eafff4;
     color-scheme: dark;
   }
 }

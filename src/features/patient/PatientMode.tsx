@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
 import { dayPart, formatPatientDate } from './greeting'
-import { VoiceOrb } from '@/features/voice/VoiceOrb'
+import { DualBrain } from '@/features/voice/DualBrain'
 import { useMicLevels } from '@/features/voice/useMicLevels'
 
 /**
@@ -128,7 +128,7 @@ export function PatientRemember() {
   return (
     <section className="flex flex-1 flex-col items-center gap-6 pt-2 text-center">
       <h1 className="self-start text-4xl font-extrabold">{t('remember.title')}</h1>
-      <VoiceOrb state={listening ? 'listening' : 'idle'} levelsRef={levelsRef} className="mx-auto" />
+      <DualBrain state={listening ? 'listening' : 'idle'} levelsRef={levelsRef} className="-mx-3 my-4 w-[calc(100%+1.5rem)] max-w-none" />
       <p role="status" aria-live="polite" className="min-h-[3.5rem] text-2xl font-semibold leading-snug">
         {message}
       </p>

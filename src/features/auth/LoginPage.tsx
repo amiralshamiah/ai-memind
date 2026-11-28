@@ -10,6 +10,7 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase'
 import { useAuth } from './authContext'
 import { isValidEmail } from './email'
 import { Logo } from '@/features/shell/Logo'
+import { DualBrain } from '@/features/voice/DualBrain'
 
 type Status = 'idle' | 'sending' | 'sent' | 'error'
 
@@ -48,6 +49,8 @@ export function LoginPage() {
         <Logo className="size-12" />
         <span className="text-3xl font-extrabold tracking-tight">{t('common:appName')}</span>
       </div>
+
+      <DualBrain state="idle" className="-my-2" />
 
       {!isSupabaseConfigured && (
         <p role="alert" className="rounded-md border-2 border-warning p-4 text-warning">

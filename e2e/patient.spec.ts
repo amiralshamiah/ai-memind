@@ -30,13 +30,14 @@ test('patient mode is usable on a 360px phone', async ({ page }) => {
   await help.tap()
   await expect(page).toHaveURL(new RegExp(`/c/${DEMO_CIRCLE}/patient/remember$`))
 
-  // The help button starts listening right away; the orb reacts to the (fake) microphone.
-  const orb = page.getByTestId('voice-orb')
+  // The help button starts listening right away; the dual brain reacts to the (fake) microphone.
+  const orb = page.getByTestId('dual-brain')
   await expect(orb).toHaveAttribute('data-state', 'listening')
   await expect(page.getByRole('status')).toHaveText('Ich höre dir zu.')
-  const frameA = await orb.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const frame = () => orb.locator('canvas').last().evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const frameA = await frame()
   await page.waitForTimeout(300)
-  const frameB = await orb.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  const frameB = await frame()
   expect(frameA).not.toBe(frameB) // animating
   const orbBox = await orb.boundingBox()
   expect((orbBox?.x ?? 0) + (orbBox?.width ?? 0)).toBeLessThanOrEqual(360)
