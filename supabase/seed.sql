@@ -68,3 +68,17 @@ update public.close_people set consent_status = 'granted', consent_at = now()
   where id in ('00000000-0000-4000-c000-000000000002', '00000000-0000-4000-c000-000000000003');
 update public.close_people set consent_status = 'declined', consent_at = now()
   where id = '00000000-0000-4000-c000-000000000006';
+
+-- Phase 3: one earlier interview with memories (fictitious), so the coverage view and the library are not empty.
+insert into public.interviews (id, circle_id, life_area, started_at, ended_at) values
+  ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-b000-000000000001', 'school', now() - interval '2 days', now() - interval '2 days' + interval '11 minutes');
+insert into public.interview_turns (interview_id, circle_id, speaker, text, life_area) values
+  ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-b000-000000000001', 'ai', 'Woran erinnerst du dich, wenn du an deine Schulzeit denkst?', 'school'),
+  ('00000000-0000-4000-d000-000000000001', '00000000-0000-4000-b000-000000000001', 'subject', 'An die Volksschule in Bremen. Michael saß jeden Morgen neben mir und hat mir sein Butterbrot geschenkt.', 'school');
+insert into public.memories (id, circle_id, title, summary, quote, place, when_text, life_area, feeling, intensity, source, source_user_id, interview_id, trust_tag) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-b000-000000000001', 'Michael und das Butterbrot',
+   'In der Volksschule in Bremen saß Michael jeden Morgen neben Peter und schenkte ihm sein Butterbrot.',
+   'Michael saß jeden Morgen neben mir und hat mir sein Butterbrot geschenkt.', 'Bremen', '1950er', 'school', 'dankbar', 0.6,
+   'interview', '00000000-0000-4000-a000-000000000001', '00000000-0000-4000-d000-000000000001', 'remember');
+insert into public.memory_people (memory_id, person_id, circle_id) values
+  ('00000000-0000-4000-e000-000000000001', '00000000-0000-4000-c000-000000000005', '00000000-0000-4000-b000-000000000001');

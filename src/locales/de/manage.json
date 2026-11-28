@@ -283,7 +283,21 @@
       "circles.update": "Kreis geändert",
       "circles.pin_set": "PIN für den Erinnerungsmodus festgelegt",
       "circle.export": "Daten exportiert",
-      "ai.call": "KI-Aufruf: {{purpose}} ({{provider}})"
+      "ai.call": "KI-Aufruf: {{purpose}} ({{provider}})",
+      "memories.insert": "Erinnerung gespeichert",
+      "memories.update": "Erinnerung geändert",
+      "memories.delete": "Erinnerung gelöscht",
+      "audio.purged": "Aufnahmen gelöscht",
+      "close_people.insert": "Person hinzugefügt",
+      "close_people.update": "Person geändert",
+      "close_people.delete": "Person gelöscht",
+      "close_people.consent_granted": "Person hat zugestimmt",
+      "close_people.consent_declined": "Person hat abgelehnt",
+      "close_people.consent_pending": "Zustimmung einer Person neu angefragt",
+      "close_people.consent_not_required": "Person als verstorben markiert",
+      "close_people.photo_set": "Foto einer Person gespeichert",
+      "close_people.photo_removed": "Foto einer Person entfernt",
+      "close_people.consent_link_created": "Zustimmungslink erstellt"
     },
     "onBehalf": "im Auftrag"
   },

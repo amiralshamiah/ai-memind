@@ -4,7 +4,7 @@ import { ChevronDown, ShieldCheck, ShieldOff } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
-import { errorCode } from '@/lib/functions'
+import { callFunction, errorCode } from '@/lib/functions'
 import { register, useCircleCtx } from '@/features/circles/circleContext'
 import { ReauthPanel } from '@/features/auth/ReauthPanel'
 import { ErrorText, PageHeader, Section } from '@/features/manage/PageHeader'
@@ -55,6 +55,8 @@ export function ConsentsPage({ backTo }: { backTo?: string }) {
       else setError(t(`errors.${code}`, { defaultValue: t('errors.generic') }))
       return
     }
+    // Revoking audio_keep deletes kept interview audio right away (§6.1).
+    if (key === 'audio_keep' && !granted) await callFunction('purge-audio', { circle_id: circle.circle_id }).catch(() => undefined)
     await Promise.all([load(), reload()])
   }
 

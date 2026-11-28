@@ -16,7 +16,7 @@ function lookup(ns: string, key: string): string | Tree | undefined {
 
 /** A key exists as a string, as a "du"/"Sie" context variant, or as an object used with returnObjects. */
 function has(ns: string, key: string): boolean {
-  return [key, `${key}_du`, `${key}_sie`].some((k) => lookup(ns, k) !== undefined)
+  return [key, `${key}_du`, `${key}_sie`, `${key}_one`].some((k) => lookup(ns, k) !== undefined)
 }
 
 function sourceFiles(dir: string): string[] {

@@ -1,0 +1,87 @@
+{
+  "areas": {
+    "childhood": "Kindheit",
+    "family": "Familie",
+    "school": "Schule",
+    "work": "Arbeit",
+    "friendships": "Freundschaften",
+    "homes": "Wohnorte",
+    "decisions": "Entscheidungen",
+    "values": "Werte und Glaube",
+    "habits": "Gewohnheiten",
+    "taste": "Geschmack"
+  },
+  "coverage": {
+    "title": "Deine Lebensbereiche",
+    "intro": "So viel hast du schon erzählt. Memind fragt zuerst nach den Bereichen mit den wenigsten Erinnerungen.",
+    "count_one": "{{count}} Erinnerung",
+    "count_other": "{{count}} Erinnerungen"
+  },
+  "card": {
+    "title": "Heutiges Gespräch",
+    "body": "Etwa zehn Minuten. Du erzählst, Memind fragt kurz nach und schreibt danach deine Erinnerungen auf.",
+    "start": "Gespräch beginnen",
+    "continue": "Gespräch fortsetzen",
+    "needAi": "Für Gespräche braucht Memind deine Einwilligung zur KI-Verarbeitung.",
+    "toConsents": "Zu den Einwilligungen"
+  },
+  "session": {
+    "title": "Gespräch",
+    "area": "Thema: {{area}}",
+    "you": "Du",
+    "answerLabel": "Deine Antwort",
+    "answerPlaceholder": "Erzähl einfach los …",
+    "send": "Antworten",
+    "speak": "Sprechen",
+    "stopSpeaking": "Fertig gesprochen",
+    "listening": "Ich höre zu.",
+    "processing": "Einen Moment …",
+    "voiceHint": "Sprechen ist möglich, wenn du „Gespräche mit Sprache“ erlaubst.",
+    "voiceNotUnderstood": "Ich konnte die Aufnahme nicht in Text umwandeln. Magst du es tippen?",
+    "micDenied": "Das Mikrofon ist nicht erlaubt. Du kannst deine Antwort tippen.",
+    "changeTopic": "Über etwas anderes sprechen",
+    "addTopic": "Als Schutzthema merken",
+    "topicLabel": "Welches Thema soll Memind behutsam behandeln?",
+    "topicSave": "Merken",
+    "topicSaved": "Gemerkt. Memind spricht das nur noch behutsam an.",
+    "sadNote": "Erkannt am Text, nicht an der Stimme.",
+    "enough": "Du hast heute schon viel erzählt. Wir können gern aufhören.",
+    "end": "Gespräch beenden",
+    "ending": "Ich schreibe deine Erinnerungen auf …",
+    "doneToday": "Für heute ist dein Gespräch schon fertig.",
+    "doneTodayBody": "Morgen gibt es ein neues Thema. Wenn du magst, können wir trotzdem weiter erzählen.",
+    "again": "Trotzdem noch ein Gespräch",
+    "aiNotice": "Die Fragen stellt eine KI.",
+    "mock": "Testmodus: Fragen und Auswertung folgen einfachen Regeln, bis ein KI-Anbieter gewählt ist."
+  },
+  "result": {
+    "title": "Danke für das Gespräch",
+    "found_one": "Daraus ist {{count}} Erinnerung entstanden.",
+    "found_other": "Daraus sind {{count}} Erinnerungen entstanden.",
+    "none": "Diesmal ist keine Erinnerung entstanden. Längere Antworten helfen.",
+    "proposedTitle": "Neue Menschen in deiner Geschichte",
+    "proposedIntro": "Diese Namen hast du erwähnt. Sollen sie zu deinen Menschen?",
+    "add": "Hinzufügen",
+    "dismiss": "Nein",
+    "added": "Hinzugefügt",
+    "toMemories": "Zu deinen Erinnerungen",
+    "toOverview": "Zur Übersicht"
+  },
+  "memories": {
+    "title": "Erinnerungen",
+    "intro": "Was du erzählt hast. In Phase 4 kannst du hier suchen, bearbeiten und verbergen.",
+    "empty": "Noch keine Erinnerungen. Sie entstehen aus deinen Gesprächen.",
+    "hidden": "für Familie verborgen",
+    "trust": {
+      "remember": "Ich erinnere mich",
+      "told": "Man hat mir erzählt",
+      "guess": "Vermutung",
+      "unknown": "Unklar"
+    }
+  },
+  "errors": {
+    "consent_required": "Dafür fehlt eine Einwilligung.",
+    "interview_ended": "Dieses Gespräch ist schon beendet.",
+    "generic": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+  }
+}

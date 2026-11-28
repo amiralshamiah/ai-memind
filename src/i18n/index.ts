@@ -10,9 +10,10 @@ import patient from '@/locales/de/patient.json'
 import manage from '@/locales/de/manage.json'
 import privacy from '@/locales/de/privacy.json'
 import people from '@/locales/de/people.json'
+import interview from '@/locales/de/interview.json'
 
 export const resources = {
-  de: { common, auth, circles, subject, family, doctor, patient, manage, privacy, people },
+  de: { common, auth, circles, subject, family, doctor, patient, manage, privacy, people, interview },
 } as const
 
 export const namespaces = Object.keys(resources.de) as (keyof typeof resources.de)[]

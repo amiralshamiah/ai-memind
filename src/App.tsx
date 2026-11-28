@@ -23,6 +23,7 @@ const manage = () => import('@/features/manage')
 const SubjectLayout = area(subject, 'SubjectLayout')
 const SubjectOverview = area(subject, 'SubjectOverview')
 const SubjectMemories = area(subject, 'SubjectMemories')
+const SubjectInterview = area(subject, 'SubjectInterview')
 const FamilyLayout = area(family, 'FamilyLayout')
 const FamilyOverview = area(family, 'FamilyOverview')
 const FamilyMemories = area(family, 'FamilyMemories')
@@ -126,6 +127,7 @@ export function App() {
               <Route element={<SubjectLayout />}>
                 <Route index element={<SubjectOverview />} />
                 <Route path="memories" element={<SubjectMemories />} />
+                <Route path="interview" element={<SubjectInterview />} />
                 <Route path="people">
                   <Route index element={<People segment="me" sub="people" />} />
                   <Route path="new" element={<People segment="me" sub="people" detail />} />

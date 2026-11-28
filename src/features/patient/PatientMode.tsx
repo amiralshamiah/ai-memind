@@ -25,7 +25,9 @@ export function PatientLayout() {
   const navigate = useNavigate()
   const [unlocking, setUnlocking] = useState(false)
   // Reloading or opening any other page keeps the device in patient mode.
-  useEffect(() => setPatientLock(circle_id), [circle_id])
+  useEffect(() => {
+    setPatientLock(circle_id)
+  }, [circle_id])
   const base = areaPath(circle_id, 'patient')
   const tabs = [
     { to: base, label: t('tabs.today'), icon: Sun, end: true },

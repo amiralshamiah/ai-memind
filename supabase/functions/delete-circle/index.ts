@@ -54,7 +54,7 @@ Deno.serve(
     counts.provider_voices = 0
 
     // 3. rows (every table references circles with on delete cascade, the audit log included)
-    for (const t of ['circle_members', 'consent_events', 'sensitive_topics', 'close_people', 'audit_log', 'invites']) {
+    for (const t of ['circle_members', 'consent_events', 'sensitive_topics', 'close_people', 'interviews', 'memories', 'audit_log', 'invites']) {
       const { count } = await a.from(t).select('*', { count: 'exact', head: true }).eq('circle_id', circle_id)
       counts[t] = count ?? 0
     }

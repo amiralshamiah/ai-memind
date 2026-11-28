@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { BookHeart, Home, Settings, ShieldCheck, Smartphone, Users } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { AppShell, type NavItem } from '@/features/shell/AppShell'
-import { SectionPage } from '@/features/shell/SectionPage'
+import { PageHeader } from '@/features/manage/PageHeader'
+import { InterviewOverview } from '@/features/interview/CoverageCard'
 import { useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
 
@@ -31,13 +32,8 @@ export function SubjectOverview() {
   const { t } = useTranslation(['subject', 'circles', 'manage'])
   const circle = useCircle()
   return (
-    <SectionPage
-      title={t('subject:overview.title', { name: circle.nickname ?? circle.subject_name })}
-      intro={t('subject:overview.body')}
-      icon={BookHeart}
-      emptyTitle={t('subject:overview.emptyTitle')}
-      emptyBody={t('subject:overview.emptyBody')}
-    >
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t('subject:overview.title', { name: circle.nickname ?? circle.subject_name })} intro={t('subject:overview.body')} />
       {circle.has_patient_pin ? (
         <Button asChild variant="outline" size="lg" className="self-start">
           <Link to={areaPath(circle.circle_id, 'patient')}>
@@ -53,11 +49,10 @@ export function SubjectOverview() {
           </Button>
         </div>
       )}
-    </SectionPage>
+      <InterviewOverview />
+    </div>
   )
 }
 
-export function SubjectMemories() {
-  const { t } = useTranslation('subject')
-  return <SectionPage title={t('nav.memories')} icon={BookHeart} emptyTitle={t('memories.emptyTitle')} emptyBody={t('memories.emptyBody')} />
-}
+export { MemoriesList as SubjectMemories } from '@/features/interview/MemoriesList'
+export { InterviewPage as SubjectInterview } from '@/features/interview/InterviewPage'
