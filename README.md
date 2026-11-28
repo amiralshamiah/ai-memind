@@ -94,3 +94,4 @@ docs/                SPEC.md, processors.md
 - [x] Phase 5 — patient mode and hint ladder (questions typed until speech-to-text is chosen)
 - [x] Phase 6 — family area (notifications in-app; email/push need a provider)
 - [x] Phase 7 — personality constitution (proposals with evidence, weekly review, the twin reads confirmed rules only)
+- [x] Phase 8 — voice and digital twin (ElevenLabs behind one interface, mock locally; twin answers always labelled)

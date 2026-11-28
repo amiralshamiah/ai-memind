@@ -1,0 +1,63 @@
+{
+  "title_du": "Meine Stimme",
+  "title_sie": "Stimme der Person",
+  "intro_du": "Aus ein paar Sätzen, die du vorliest, kann Memind eine KI-Kopie deiner Stimme erstellen. Später kann sie dir Hinweise vorlesen. Das ist freiwillig, und du kannst die Stimme jederzeit löschen.",
+  "intro_sie": "Hier sehen Sie, ob es eine KI-Kopie der Stimme gibt. Als Vertrauensperson können Sie die Nutzung beenden oder die Stimme löschen.",
+  "aiNotice": "KI-Stimme: Das ist eine künstlich erzeugte Kopie, nicht die echte Aufnahme.",
+  "provider": "Die Stimme wird bei ElevenLabs (USA, auf Wunsch EU-Rechenzentrum) erstellt. Der Anbieter bekommt deine Aufnahmen, aber nicht deinen Namen.",
+  "noConsent_du": "Dafür braucht es deine Einwilligung „Eigene Stimme nachbilden“.",
+  "noConsent_sie": "Die Person hat das Klonen ihrer Stimme nicht erlaubt.",
+  "toConsents": "Zu den Einwilligungen",
+  "record": {
+    "title": "Aufnehmen",
+    "intro": "Lies die drei kurzen Texte in Ruhe vor, jeweils in einer Aufnahme. Ein ruhiger Raum hilft.",
+    "text": "Text {{n}} von {{total}}",
+    "start": "Aufnahme starten",
+    "stop": "Aufnahme beenden",
+    "again": "Neu aufnehmen",
+    "done": "Aufgenommen",
+    "denied": "Das Mikrofon ist gesperrt. Bitte im Browser erlauben.",
+    "unsupported": "Dieses Gerät kann keine Aufnahmen machen.",
+    "create": "Stimme erstellen",
+    "creating": "Die Stimme wird erstellt …",
+    "uploadError": "Die Aufnahme konnte nicht gespeichert werden."
+  },
+  "ready": {
+    "title": "Deine KI-Stimme ist bereit",
+    "title_sie": "Es gibt eine KI-Stimme",
+    "status_approved": "Wird für Hinweise verwendet.",
+    "status_open": "Wird noch nicht verwendet.",
+    "status_deleting": "Wird gerade gelöscht."
+  },
+  "game": {
+    "title": "Bin das ich?",
+    "intro": "Hör dir die Sätze an. Klingt das nach dir?",
+    "play": "Satz {{n}} anhören",
+    "yes": "Ja, das bin ich",
+    "no": "Klingt nicht nach mir",
+    "tally": "{{yes}}× „Ja“, {{no}}× „Klingt nicht nach mir“",
+    "suggestRerecord": "Wenn die Stimme fremd klingt, nimm einfach neu auf.",
+    "playing": "Spielt …",
+    "unavailable": "Gerade kann die Stimme nicht abgespielt werden."
+  },
+  "approve": {
+    "title": "Für Hinweise verwenden",
+    "body": "Wenn du zustimmst, liest Memind dir später Hinweise in dieser Stimme vor. Sonst nimmt Memind die Gerätestimme.",
+    "yes": "Ja, meine Stimme verwenden",
+    "withdraw": "Nicht mehr verwenden",
+    "subjectOnly": "Nur die Person selbst kann die Stimme freigeben."
+  },
+  "delete": {
+    "button": "Stimme löschen",
+    "confirm": "Die Stimme wird beim Anbieter und bei Memind endgültig gelöscht. Sicher?",
+    "yes": "Ja, endgültig löschen",
+    "done": "Die Stimme ist gelöscht."
+  },
+  "errors": {
+    "voice_unavailable": "Der Stimmen-Dienst ist gerade nicht erreichbar. Bitte später noch einmal.",
+    "sample_missing": "Eine Aufnahme fehlt. Bitte neu aufnehmen.",
+    "sample_too_large": "Eine Aufnahme ist zu lang. Bitte kürzer aufnehmen.",
+    "rate_limited": "Zu viele Versuche. Bitte in einer Stunde noch einmal.",
+    "upload_error": "Die Aufnahme konnte nicht gespeichert werden."
+  }
+}

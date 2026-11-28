@@ -1,0 +1,40 @@
+{
+  "title_du": "Deine KI-Kopie ausprobieren",
+  "title_sie": "Was würde {{name}} sagen?",
+  "intro_du": "Stell der KI-Kopie eine Frage und hör, wie sie aus deinen Erinnerungen antwortet. So siehst du, was sie weiß und was nicht.",
+  "intro_sie": "Die KI-Kopie antwortet aus den Erinnerungen, die {{name}} geteilt hat, und aus Regeln, die {{name}} selbst bestätigt hat.",
+  "notice": "Das ist eine KI-Kopie, nicht {{name}}. Sie kann sich irren und trifft keine Entscheidungen.",
+  "question": "Ihre Frage",
+  "question_du": "Deine Frage",
+  "placeholder": "Zum Beispiel: Was hast du samstags gern gemacht?",
+  "ask": "Fragen",
+  "asking": "Die KI-Kopie überlegt …",
+  "answerAi": "KI-Antwort",
+  "trust": {
+    "remember": "Ich erinnere mich",
+    "told": "Man hat mir erzählt",
+    "guess": "Ich vermute",
+    "unknown": "Das weiß ich nicht"
+  },
+  "trustHint": {
+    "remember": "Aus eigenen Erinnerungen von {{name}}.",
+    "told": "Aus Erzählungen anderer über {{name}}.",
+    "guess": "Unsicher: nur eine Vermutung.",
+    "unknown": "Dazu gibt es keine passenden Erinnerungen."
+  },
+  "kind": {
+    "no_decision": "Die KI-Kopie entscheidet nichts für {{name}}.",
+    "protected": "Das ist ein Schutzthema."
+  },
+  "basedOn": "Beruht auf:",
+  "empty": "Noch keine Fragen gestellt.",
+  "card": {
+    "title": "Was würde {{name}} sagen?",
+    "body": "Fragen Sie die KI-Kopie. Jede Antwort zeigt, worauf sie beruht.",
+    "open": "Fragen"
+  },
+  "errors": {
+    "consent_required": "Dafür fehlt eine Einwilligung (KI-Verarbeitung oder Familienzugang).",
+    "rate_limited": "Zu viele Fragen. Bitte eine Minute warten."
+  }
+}

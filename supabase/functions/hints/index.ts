@@ -191,7 +191,8 @@ Deno.serve(
       await requireMember(ctx, r.circle_id, ['subject'])
       await requireConsents(ctx, r.circle_id, ['core_storage'])
       const settings = await ctx.admin.from('patient_settings').select('hint_wait_seconds, read_aloud').eq('circle_id', r.circle_id).maybeSingle()
-      const extra = { wait_seconds: settings.data?.hint_wait_seconds ?? 8, read_aloud: settings.data?.read_aloud ?? true }
+      const { data: cloned } = await ctx.admin.rpc('voice_usable', { p_circle_id: r.circle_id })
+      const extra = { wait_seconds: settings.data?.hint_wait_seconds ?? 8, read_aloud: settings.data?.read_aloud ?? true, cloned_voice: Boolean(cloned) }
       if (r.status !== 'open') return json(await publicView(ctx, r, extra))
 
       if (body.action === 'next') {
@@ -229,7 +230,9 @@ Deno.serve(
     await requireMember(ctx, body.circle_id, ['subject'])
     await requireConsents(ctx, body.circle_id, ['core_storage'])
     const c = await loadContext(ctx, body.circle_id)
-    const extra = { wait_seconds: c.wait, read_aloud: c.readAloud }
+    const { data: cloned } = await ctx.admin.rpc('voice_usable', { p_circle_id: body.circle_id })
+    // cloned voice only with consent, a ready voice and the subject's own approval; otherwise the device voice (§4)
+    const extra = { wait_seconds: c.wait, read_aloud: c.readAloud, cloned_voice: Boolean(cloned) }
 
     // "Wer ist das?" — rules only, from the person's own record (consent granted)
     if (body.action === 'person') {

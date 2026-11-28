@@ -9,7 +9,7 @@ processor is used, and ask first (CLAUDE.md "Stop and ask").
 | Supabase Inc. | Database, auth, file storage, server functions | All circle data | EU (Frankfurt, eu-central-1) | open — to sign before real users | `core_storage` | Phase 0 |
 | Anthropic PBC (Claude Opus 5.5, Anthropic API) | Interview follow-ups, memory extraction, hints, constitution proposals | Interview text, questions, memories visible to family (for constitution proposals), sensitive topics, names of close people | **USA / global — not EU-only** (see below) | open — to sign before real users (SCCs) | `ai_processing` | Phase 3 |
 | Embeddings and speech-to-text (to be chosen) | Semantic search, voice → text | Memory text, interview audio | to be decided | open | `ai_processing`, `interviews_audio` | not active (mock) |
-| ElevenLabs | Voice clone and text-to-speech | Voice samples, hint text | to be confirmed | open | `voice_clone` | Phase 8 |
+| ElevenLabs Inc. (approved 2026-11-28) | Voice clone and text-to-speech | Voice samples (biometric, deleted at Memind after cloning unless `audio_keep`), hint steps and fixed game phrases; a pseudonymous label, never the name | **USA**; EU data residency (`api.eu.residency.elevenlabs.io`) under an enterprise contract | open — to sign before real users (SCCs) | `voice_clone` | Phase 8 (mock locally) |
 
 No analytics, trackers, CDNs for fonts, or marketing services are used. The UI font
 (Nunito Sans) is bundled with the app, not loaded from Google Fonts.
@@ -37,3 +37,16 @@ The product owner chose Claude through the **Anthropic API directly** over the E
 - Embeddings and speech-to-text: still mock (`EMBED_PROVIDER`, `STT_PROVIDER`); Claude offers neither.
 - Adding a provider means: a row above, an implementation behind the interface in `_shared/ai/`, the
   secret in Supabase, and the product owner's approval (CLAUDE.md "Stop and ask").
+
+## Voice (phase 8)
+
+- `VOICE_PROVIDER=elevenlabs` with the secret `ELEVENLABS_API_KEY` (and optionally `ELEVENLABS_BASE_URL`
+  for EU data residency) set in Supabase. Local development and CI use `VOICE_PROVIDER=mock`, which keeps
+  its "voices" in a local storage bucket so tests can prove deletion at the provider.
+- The clone only ever speaks hint steps the server wrote, or the fixed "Bin das ich?" phrases. No
+  endpoint speaks free text (deepfake risk).
+- Revoking `voice_clone` blocks use in the same database transaction and deletes the voice at the
+  provider through the `voice` function (also on full delete). A failed provider delete is audited and
+  retried; the voice is never used again in between.
+- Before real users: ElevenLabs DPA with SCCs, decide on EU data residency, and cover voice biometrics
+  in the DSFA (§9.2).

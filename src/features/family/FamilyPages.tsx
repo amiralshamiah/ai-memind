@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { TwinCard } from '@/features/twin/TwinPage'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CalendarHeart, CheckCircle2, Lightbulb, Plus, Trash2, X } from 'lucide-react'
@@ -124,6 +125,7 @@ export function FamilyOverview() {
           <p className="text-muted-foreground">{t('overview.noVisit')}</p>
         )}
       </Section>
+      <TwinCard to={`${base}/twin`} />
       <Section title={t('overview.missingTitle')}>
         <p className="text-muted-foreground">{missing.length ? t('overview.missingIntro') : t('overview.nothingMissing')}</p>
         <ul className="flex flex-col gap-2" data-testid="missing">

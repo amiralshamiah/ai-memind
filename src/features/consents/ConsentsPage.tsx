@@ -57,6 +57,8 @@ export function ConsentsPage({ backTo }: { backTo?: string }) {
     }
     // Revoking audio_keep deletes kept interview audio right away (§6.1).
     if (key === 'audio_keep' && !granted) await callFunction('purge-audio', { circle_id: circle.circle_id }).catch(() => undefined)
+    // Revoking voice_clone deletes the voice at the provider right away (§6.1); the database already blocks its use.
+    if (key === 'voice_clone' && !granted) await callFunction('voice', { action: 'purge', circle_id: circle.circle_id }).catch(() => undefined)
     await Promise.all([load(), reload()])
   }
 

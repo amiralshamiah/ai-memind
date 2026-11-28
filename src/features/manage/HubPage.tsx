@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { Bell, Compass, CalendarDays, ChevronRight, Database, HeartHandshake, Pill, Smartphone, FileClock, KeyRound, Lock, ShieldAlert, ShieldCheck, UserCog, Users, type LucideIcon } from 'lucide-react'
+import { Bell, Bot, Compass, Mic, CalendarDays, ChevronRight, Database, HeartHandshake, Pill, Smartphone, FileClock, KeyRound, Lock, ShieldAlert, ShieldCheck, UserCog, Users, type LucideIcon } from 'lucide-react'
 import { canManage, register, useCircle } from '@/features/circles/circleContext'
 import { PageHeader } from './PageHeader'
 
@@ -33,6 +33,8 @@ export function HubPage({ base }: { base: string }) {
   items.push({ to: `${base}/topics`, icon: ShieldAlert, key: 'topics' })
   if (circle.role === 'subject') items.push({ to: base.replace(/\/settings$/, '/constitution'), icon: Compass, key: 'constitution' })
   if (circle.role === 'family') items.push({ to: `${base}/constitution`, icon: Compass, key: 'constitution' })
+  if (circle.role === 'subject' || (circle.is_guardian && circle.guardianship_active)) items.push({ to: `${base}/voice`, icon: Mic, key: 'voice' })
+  if (circle.role === 'subject') items.push({ to: `${base}/twin`, icon: Bot, key: 'twin' })
   items.push({ to: `${base}/audit`, icon: FileClock, key: 'audit' })
   if (manager) items.push({ to: `${base}/data`, icon: Database, key: 'data' })
   items.push({ to: '/datenschutz', icon: Lock, key: 'privacy' })

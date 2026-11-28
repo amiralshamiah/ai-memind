@@ -13,9 +13,11 @@ import people from '@/locales/de/people.json'
 import interview from '@/locales/de/interview.json'
 import library from '@/locales/de/library.json'
 import constitution from '@/locales/de/constitution.json'
+import voice from '@/locales/de/voice.json'
+import twin from '@/locales/de/twin.json'
 
 export const resources = {
-  de: { common, auth, circles, subject, family, doctor, patient, manage, privacy, people, interview, library, constitution },
+  de: { common, auth, circles, subject, family, doctor, patient, manage, privacy, people, interview, library, constitution, voice, twin },
 } as const
 
 export const namespaces = Object.keys(resources.de) as (keyof typeof resources.de)[]

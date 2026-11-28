@@ -3,6 +3,7 @@ import { z } from "zod"
 import { handle, HttpError, json } from '../_shared/http.ts'
 import { parseBody, requireManager, requireMember, requireRecentAuth, requireUser } from '../_shared/context.ts'
 import { rateLimit } from '../_shared/ratelimit.ts'
+import { purgeVoice } from '../_shared/voice/index.ts'
 
 const Body = z.object({ circle_id: z.string().uuid(), confirm_name: z.string().min(1).max(120) })
 const BUCKETS = ['photos', 'audio'] as const
@@ -38,7 +39,7 @@ Deno.serve(
     const { data: circle } = await a.from('circles').select('subject_name').eq('id', circle_id).single()
     if (!circle || circle.subject_name.trim() !== confirm_name.trim()) throw new HttpError(400, 'confirm_name_mismatch')
 
-    // 1. storage objects
+    // 1. storage objects (voice samples included)
     const counts: Record<string, number> = {}
     for (const bucket of BUCKETS) {
       const storage = a.storage.from(bucket)
@@ -50,11 +51,15 @@ Deno.serve(
       counts[`storage_${bucket}`] = paths.length
     }
 
-    // 2. cloned voice at the provider: voice_profiles arrives in phase 8; delete there first.
-    counts.provider_voices = 0
+    // 2. cloned voice at the provider, before any row goes: if the provider refuses, nothing else is deleted
+    try {
+      counts.provider_voices = (await purgeVoice(a, circle_id, ctx.userId)) ? 1 : 0
+    } catch {
+      throw new HttpError(503, 'voice_unavailable')
+    }
 
     // 3. rows (every table references circles with on delete cascade, the audit log included)
-    for (const t of ['circle_members', 'consent_events', 'sensitive_topics', 'close_people', 'interviews', 'memories', 'self_messages', 'hint_requests', 'review_queue', 'medications', 'appointments', 'daily_summaries', 'audit_log', 'invites']) {
+    for (const t of ['circle_members', 'consent_events', 'sensitive_topics', 'close_people', 'interviews', 'memories', 'self_messages', 'hint_requests', 'review_queue', 'medications', 'appointments', 'daily_summaries', 'constitution_rules', 'audit_log', 'invites']) {
       const { count } = await a.from(t).select('*', { count: 'exact', head: true }).eq('circle_id', circle_id)
       counts[t] = count ?? 0
     }

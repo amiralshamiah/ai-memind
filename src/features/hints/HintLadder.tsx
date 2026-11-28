@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Volume2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { callFunction } from '@/lib/functions'
-import { speak, stopSpeaking } from './speech'
+import { speakHint, stopSpeaking } from './speech'
 import type { HintView } from './types'
 
 /**
@@ -29,9 +29,15 @@ export function HintLadder({ initial, photoUrl, onDone }: { initial: HintView; p
     return () => window.clearTimeout(id)
   }, [view.level, view.wait_seconds])
 
+  const [voiceUsed, setVoiceUsed] = useState<'clone' | 'device' | null>(null)
+  const say = useCallback(
+    (step: { level: number; text: string }) =>
+      void speakHint({ requestId: view.request_id, level: step.level, text: step.text, cloned: Boolean(view.cloned_voice) }).then(setVoiceUsed),
+    [view.request_id, view.cloned_voice],
+  )
   useEffect(() => {
-    if (view.read_aloud && current) speak(current.text)
-  }, [current, view.read_aloud])
+    if (view.read_aloud && current) say(current)
+  }, [current, view.read_aloud, say])
   useEffect(() => () => stopSpeaking(), [])
 
   async function act(action: 'next' | 'remembered' | 'close') {
@@ -71,10 +77,16 @@ export function HintLadder({ initial, photoUrl, onDone }: { initial: HintView; p
           {t('hint.more')}
         </Button>
       )}
-      <Button variant="ghost" size="lg" className="self-center" onClick={() => current && speak(current.text)}>
+      <Button variant="ghost" size="lg" className="self-center" onClick={() => current && say(current)}>
         <Volume2 aria-hidden />
         {t('hint.readAloud')}
       </Button>
+      {/* AI transparency (§10): a cloned voice is always marked */}
+      {voiceUsed === 'clone' && (
+        <Badge variant="outline" className="self-center text-base" data-testid="ai-voice">
+          {t('hint.aiVoice')}
+        </Badge>
+      )}
     </section>
   )
 }

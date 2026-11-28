@@ -44,7 +44,8 @@
     "doneAnswer": "Gut, dass wir es zusammen gefunden haben.",
     "newQuestion": "Neue Frage",
     "back": "Zurück",
-    "whoIsThis": "Wer ist das?"
+    "whoIsThis": "Wer ist das?",
+    "aiVoice": "KI-Stimme"
   },
   "visitAt": "{{day}} um {{time}} Uhr",
   "visitWho": "{{name}}, {{relation}}",

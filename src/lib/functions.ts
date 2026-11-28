@@ -45,3 +45,27 @@ export function errorCode(err: unknown): string {
   }
   return 'generic'
 }
+
+/** Calls an Edge Function that answers with audio (the cloned voice). Errors as in callFunction. */
+export async function callFunctionAudio(name: string, body: unknown): Promise<Blob> {
+  const { data } = await supabase.auth.getSession()
+  let res: Response
+  try {
+    res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`, {
+      method: 'POST',
+      headers: {
+        ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),
+        apikey: import.meta.env.VITE_SUPABASE_ANON_KEY ?? '',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
+    })
+  } catch {
+    throw new FunctionError(0, 'network')
+  }
+  if (!res.ok) {
+    const json = (await res.json().catch(() => null)) as { error?: string } | null
+    throw new FunctionError(res.status, json?.error ?? 'internal')
+  }
+  return res.blob()
+}

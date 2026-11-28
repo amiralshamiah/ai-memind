@@ -13,6 +13,8 @@ export interface HintView {
   steps: HintStep[]
   wait_seconds: number
   read_aloud: boolean
+  /** the server allows the person's cloned voice (consent + approval); otherwise the device voice */
+  cloned_voice?: boolean
   outcome?: 'self_recall' | 'needed_answer'
   remaining?: number
 }

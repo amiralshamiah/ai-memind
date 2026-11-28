@@ -68,6 +68,10 @@
     "topicsDesc": "Themen, die Memind meidet oder behutsam behandelt",
     "constitution": "Persönlichkeits-Verfassung",
     "constitutionDesc": "Wie die Person ist und was ihr wichtig ist",
+    "voice": "Stimme",
+    "voiceDesc": "KI-Kopie der Stimme für Hinweise",
+    "twin": "KI-Kopie ausprobieren",
+    "twinDesc": "Fragen stellen und Antworten prüfen",
     "consents": "Einwilligungen",
     "consentsDesc": "Was Memind speichern und verarbeiten darf",
     "audit": "Protokoll",
@@ -173,7 +177,7 @@
       "voice_clone": {
         "title": "Eigene Stimme nachbilden",
         "what": "Aus Sprachproben entsteht eine künstliche Stimme, die Hinweise vorliest.",
-        "where": "ElevenLabs (Land wird vor dem Start bestätigt).",
+        "where": "ElevenLabs Inc. (USA). Eine Verarbeitung im EU-Rechenzentrum wird vor dem Start vertraglich geklärt. Der Anbieter bekommt die Sprachproben, nicht den Namen.",
         "for": "Hinweise in der eigenen Stimme. Beim Widerruf wird die Stimme beim Anbieter gelöscht."
       },
       "family_access": {
