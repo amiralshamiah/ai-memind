@@ -14,7 +14,11 @@ export default defineConfig({
     timezoneId: 'Europe/Berlin',
     trace: 'off',
     // Optional: use a preinstalled Chromium instead of `npx playwright install`.
-    launchOptions: process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {},
+    launchOptions: {
+      ...(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {}),
+      // Fake microphone (a test tone) for the voice orb, without a permission prompt.
+      args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'],
+    },
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {

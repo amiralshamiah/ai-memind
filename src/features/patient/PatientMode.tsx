@@ -1,11 +1,14 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useEffect, useRef, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, Mic, Moon, Sun, Users, X } from 'lucide-react'
+import { CalendarHeart, Mic, Moon, Square, Sun, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
 import { dayPart, formatPatientDate } from './greeting'
+import { VoiceOrb } from '@/features/voice/VoiceOrb'
+import { useMicLevels } from '@/features/voice/useMicLevels'
 
 /**
  * Patient mode shell (§11): base font 20px, tap targets ≥ 56px, max 3 actions per screen,
@@ -73,7 +76,7 @@ export function PatientToday() {
         <h1 className="text-4xl font-extrabold leading-tight">{t(`greeting.${dayPart(now)}`, { name })}</h1>
       </header>
 
-      <Button size="patient" className="min-h-28" onClick={() => navigate(`${areaPath(circle.circle_id, 'patient')}/remember`)}>
+      <Button size="patient" className="min-h-28" onClick={() => navigate(`${areaPath(circle.circle_id, 'patient')}/remember`, { state: { autoStart: true } })}>
         <Mic aria-hidden />
         {t('helpMeRemember')}
       </Button>
@@ -99,10 +102,57 @@ export function PatientToday() {
 
 export function PatientRemember() {
   const { t } = useTranslation('patient')
+  const location = useLocation()
+  const { status, levelsRef, start, stop } = useMicLevels()
+  const [finished, setFinished] = useState(false)
+  const autoStarted = useRef(false)
+
+  // Coming from "Hilf mir, mich zu erinnern": start listening right away (the tap counts as consent to listen).
+  useEffect(() => {
+    if (autoStarted.current) return
+    autoStarted.current = true
+    if ((location.state as { autoStart?: boolean } | null)?.autoStart) void start()
+  }, [location.state, start])
+
+  const listening = status === 'listening'
+  const message = listening
+    ? t('remember.listening')
+    : status === 'requesting'
+      ? t('remember.requesting')
+      : status === 'denied' || status === 'unsupported' || status === 'error'
+        ? t(`remember.${status}`)
+        : finished
+          ? t('remember.done')
+          : t('remember.body')
+
   return (
-    <section className="flex flex-col gap-4 pt-6">
-      <h1 className="text-4xl font-extrabold">{t('remember.title')}</h1>
-      <p>{t('remember.body')}</p>
+    <section className="flex flex-1 flex-col items-center gap-6 pt-2 text-center">
+      <h1 className="self-start text-4xl font-extrabold">{t('remember.title')}</h1>
+      <VoiceOrb state={listening ? 'listening' : 'idle'} levelsRef={levelsRef} className="mx-auto" />
+      <p role="status" aria-live="polite" className="min-h-[3.5rem] text-2xl font-semibold leading-snug">
+        {message}
+      </p>
+      {status !== 'unsupported' && (
+        <Button
+          size="patient"
+          variant={listening ? 'outline' : 'default'}
+          className="justify-center text-center"
+          disabled={status === 'requesting'}
+          onClick={() => {
+            if (listening) {
+              stop()
+              setFinished(true)
+            } else {
+              setFinished(false)
+              void start()
+            }
+          }}
+        >
+          {listening ? <Square aria-hidden /> : <Mic aria-hidden />}
+          {listening ? t('remember.stop') : t('remember.start')}
+        </Button>
+      )}
+      <p className="text-base text-muted-foreground">{t('remember.privacy')}</p>
     </section>
   )
 }

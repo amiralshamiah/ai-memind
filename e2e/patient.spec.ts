@@ -29,6 +29,22 @@ test('patient mode is usable on a 360px phone', async ({ page }) => {
 
   await help.tap()
   await expect(page).toHaveURL(new RegExp(`/c/${DEMO_CIRCLE}/patient/remember$`))
+
+  // The help button starts listening right away; the orb reacts to the (fake) microphone.
+  const orb = page.getByTestId('voice-orb')
+  await expect(orb).toHaveAttribute('data-state', 'listening')
+  await expect(page.getByRole('status')).toHaveText('Ich höre dir zu.')
+  const frameA = await orb.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  await page.waitForTimeout(300)
+  const frameB = await orb.evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  expect(frameA).not.toBe(frameB) // animating
+  const orbBox = await orb.boundingBox()
+  expect((orbBox?.x ?? 0) + (orbBox?.width ?? 0)).toBeLessThanOrEqual(360)
+
+  await page.getByRole('button', { name: 'Fertig' }).tap()
+  await expect(orb).toHaveAttribute('data-state', 'idle')
+  await expect(page.getByRole('status')).toHaveText(/Bald kann ich dir hier/)
+  await expect(page.getByRole('button', { name: 'Tippe und sprich' })).toBeVisible()
   await page.getByRole('link', { name: 'Abend' }).tap()
   await expect(page.getByRole('heading', { name: 'Abend' })).toBeVisible()
 })

@@ -16,7 +16,16 @@
   "noFaces": "Hier erscheinen bald die Gesichter deiner Menschen.",
   "remember": {
     "title": "Erinnern",
-    "body": "Frag mich etwas. Ich gebe dir kleine Hinweise, bis es dir wieder einfällt."
+    "body": "Frag mich etwas. Ich gebe dir kleine Hinweise, bis es dir wieder einfällt.",
+    "start": "Tippe und sprich",
+    "stop": "Fertig",
+    "requesting": "Einen Moment …",
+    "listening": "Ich höre dir zu.",
+    "done": "Danke. Bald kann ich dir hier mit kleinen Hinweisen helfen.",
+    "denied": "Ich kann dich gerade nicht hören. Bitte frag jemanden aus deiner Familie, das Mikrofon zu erlauben.",
+    "unsupported": "Auf diesem Gerät kann ich dich leider nicht hören.",
+    "error": "Das Mikrofon hat gerade nicht geklappt. Versuch es gern noch einmal.",
+    "privacy": "Deine Stimme wird hier nicht aufgenommen und nicht gespeichert."
   },
   "evening": {
     "title": "Abend",
