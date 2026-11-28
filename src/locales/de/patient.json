@@ -30,7 +30,8 @@
     "intro": "Heute Abend erinnern wir uns gemeinsam an ein paar Dinge.",
     "start": "Beginnen",
     "next": "Weiter",
-    "done": "Für heute ist alles geschafft. Schlaf gut."
+    "done": "Für heute ist alles geschafft. Schlaf gut.",
+    "prompt": "Weißt du es noch?"
   },
   "exit": "Erinnerungsmodus verlassen",
   "hint": {

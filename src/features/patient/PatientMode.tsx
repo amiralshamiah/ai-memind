@@ -263,6 +263,7 @@ export function PatientEvening() {
         </>
       )}
       {phase === 'loading' && <DualBrain state="thinking" className="-mx-3 w-[calc(100%+1.5rem)] max-w-none" />}
+      {phase === 'ladder' && view && <p className="text-2xl font-semibold">{t('evening.prompt')}</p>}
       {phase === 'ladder' && view && (
         <HintLadder
           key={view.request_id}

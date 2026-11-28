@@ -14,6 +14,7 @@ import {
   type LadderMemory, type Step,
 } from '../_shared/hints/ladder.ts'
 import { matchTopicsLexically, strictest, type KnownPerson, type Topic } from '../_shared/hints/sensitive.ts'
+import { mentionedPeople } from '../_shared/interview/engine.ts'
 import { SIGNED_URL_SECONDS } from '../_shared/storage.ts'
 
 const Id = z.string().uuid()
@@ -101,12 +102,12 @@ async function loadContext(ctx: Ctx, circleId: string) {
 const memoryText = (m: Memory) => [m.title, m.summary, m.quote, m.place, m.when_text].filter(Boolean).join(' · ')
 
 function toLadderMemory(m: Memory, people: Person[]): LadderMemory {
+  // linked people first, then consented people the text mentions by name (e.g. "Anna" in a wedding story)
+  const linked = m.memory_people.map((mp) => people.find((p) => p.id === mp.person_id)).filter((p): p is Person => Boolean(p))
+  const mentioned = mentionedPeople(memoryText(m), people).filter((p) => !linked.includes(p))
   return {
     ...m,
-    people: m.memory_people
-      .map((mp) => people.find((p) => p.id === mp.person_id))
-      .filter((p): p is Person => Boolean(p))
-      .map((p) => ({ id: p.id, name: p.name, relation: p.relation, hasPhoto: Boolean(p.photo_path) && p.life_status === 'living' })),
+    people: [...linked, ...mentioned].map((p) => ({ id: p.id, name: p.name, relation: p.relation, hasPhoto: Boolean(p.photo_path) && p.life_status === 'living' })),
   }
 }
 

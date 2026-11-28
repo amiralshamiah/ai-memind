@@ -114,3 +114,10 @@ describe('sensitive topics (§7.5)', () => {
     expect(strictest(m)?.id).toBe('t2')
   })
 })
+
+describe('first sound points at the person in the story', () => {
+  it('uses the first linked or mentioned person', () => {
+    const wedding: LadderMemory = { ...memory, id: 'm2', title: 'Hochzeit mit Anna', place: 'Bremen', life_area: 'family', people: [{ id: 'a', name: 'Anna Brandt', relation: 'Ehefrau', hasPhoto: false }] }
+    expect(memoryLadder(wedding)[2]!.text).toBe('Es beginnt mit „An“ …')
+  })
+})
