@@ -1,0 +1,26 @@
+{
+  "areaName": "Familie",
+  "nav": {
+    "overview": "Übersicht",
+    "memories": "Erinnerungen",
+    "appointments": "Termine",
+    "medications": "Medikamente"
+  },
+  "overview": {
+    "title": "Kreis von {{name}}",
+    "emptyTitle": "Noch keine Tageszusammenfassung",
+    "emptyBody": "Hier sehen Sie jeden Tag, welche Hinweise genutzt wurden und wer zu Besuch war."
+  },
+  "memories": {
+    "emptyTitle": "Noch keine Erinnerungen",
+    "emptyBody": "Hier sehen Sie die Erinnerungen, die für die Familie freigegeben sind, und können eigene ergänzen."
+  },
+  "appointments": {
+    "emptyTitle": "Keine Termine",
+    "emptyBody": "Tragen Sie Besuche und Arzttermine ein. Der nächste Besuch erscheint auf dem Startbildschirm."
+  },
+  "medications": {
+    "emptyTitle": "Keine Medikamente",
+    "emptyBody": "Hier können Sie Medikamente mit Einnahmezeiten eintragen."
+  }
+}

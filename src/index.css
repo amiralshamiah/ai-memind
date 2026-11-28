@@ -1,0 +1,109 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/nunito-sans';
+
+/* Design tokens — docs/SPEC.md §11 */
+:root {
+  --primary: #0f6b4f;
+  --primary-foreground: #ffffff;
+  --background: #f6f7f5;
+  --card: #ffffff;
+  --card-foreground: #1b2421;
+  --foreground: #1b2421;
+  --muted-foreground: #5b6661;
+  --secondary: #e3efe8;
+  --secondary-foreground: #1b2421;
+  --warning: #b45309;
+  --destructive: #b42318;
+  --border: #dde3df;
+  --ring: #0f6b4f;
+  --radius: 16px;
+  --radius-card: 24px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --primary: #6fcfa8;
+    --primary-foreground: #0f1a16;
+    --background: #121a17;
+    --card: #1a2420;
+    --card-foreground: #eef2f0;
+    --foreground: #eef2f0;
+    --muted-foreground: #a9b5af;
+    --secondary: #24352e;
+    --secondary-foreground: #eef2f0;
+    --warning: #f0a85a;
+    --destructive: #f08a80;
+    --border: #2c3b35;
+    --ring: #6fcfa8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme='dark'] {
+  --primary: #6fcfa8;
+  --primary-foreground: #0f1a16;
+  --background: #121a17;
+  --card: #1a2420;
+  --card-foreground: #eef2f0;
+  --foreground: #eef2f0;
+  --muted-foreground: #a9b5af;
+  --secondary: #24352e;
+  --secondary-foreground: #eef2f0;
+  --warning: #f0a85a;
+  --destructive: #f08a80;
+  --border: #2c3b35;
+  --ring: #6fcfa8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: 'Nunito Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-background: var(--background);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+  --radius-md: var(--radius);
+  --radius-card: var(--radius-card);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Patient mode: base font 20px (§11) */
+  .patient-mode {
+    font-size: 1.25rem;
+  }
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}

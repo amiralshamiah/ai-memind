@@ -1,0 +1,23 @@
+{
+  "appName": "Memind",
+  "intendedPurpose": "Memind unterstützt Menschen und ihre Familien im Alltag beim Erinnern und Dokumentieren der Lebensgeschichte. Memind stellt keine Diagnosen, misst keinen Krankheitsverlauf und gibt keine Behandlungsempfehlungen.",
+  "loading": "Wird geladen …",
+  "signOut": "Abmelden",
+  "skipToContent": "Zum Inhalt springen",
+  "demoBadge": "Demo",
+  "errors": {
+    "generic": "Etwas hat nicht geklappt. Bitte versuchen Sie es noch einmal.",
+    "notConfigured": "Die Verbindung zum Server ist nicht eingerichtet. Bitte die Datei .env.local anlegen (siehe README).",
+    "notFoundTitle": "Diese Seite gibt es nicht",
+    "notFoundBody": "Vielleicht wurde der Link falsch kopiert.",
+    "noAccessTitle": "Kein Zugriff",
+    "noAccessBody": "Dieser Bereich ist für Ihre Rolle in diesem Kreis nicht freigegeben.",
+    "backHome": "Zur Startseite"
+  },
+  "roles": {
+    "subject": "Ich selbst",
+    "family": "Familie",
+    "guardian": "Familie · Vertrauensperson",
+    "doctor": "Ärztin / Arzt"
+  }
+}

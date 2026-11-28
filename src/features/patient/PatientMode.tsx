@@ -1,0 +1,118 @@
+import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { CalendarHeart, Mic, Moon, Sun, Users, X } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { Button } from '@/components/ui/button'
+import { useCircle } from '@/features/circles/circleContext'
+import { areaPath } from '@/features/circles/routing'
+import { dayPart, formatPatientDate } from './greeting'
+
+/**
+ * Patient mode shell (§11): base font 20px, tap targets ≥ 56px, max 3 actions per screen,
+ * bottom tab bar Heute · Erinnern · Abend, no settings, no red, no countdowns.
+ */
+export function PatientLayout() {
+  const { t } = useTranslation('patient')
+  const { circle_id } = useCircle()
+  const base = areaPath(circle_id, 'patient')
+  const tabs = [
+    { to: base, label: t('tabs.today'), icon: Sun, end: true },
+    { to: `${base}/remember`, label: t('tabs.remember'), icon: Mic, end: false },
+    { to: `${base}/evening`, label: t('tabs.evening'), icon: Moon, end: false },
+  ]
+  return (
+    <div className="patient-mode flex min-h-dvh flex-col" data-testid="area-patient">
+      {/* Leaving patient mode will require the family PIN (phase 1). */}
+      <div className="flex justify-end px-4 pt-3">
+        <Link
+          to={areaPath(circle_id, 'subject')}
+          aria-label={t('exit')}
+          className="flex size-14 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
+        >
+          <X className="size-6" aria-hidden />
+        </Link>
+      </div>
+      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 pb-32">
+        <Outlet />
+      </main>
+      <nav
+        aria-label={t('tabs.today')}
+        className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)]"
+      >
+        {tabs.map((tab) => (
+          <NavLink
+            key={tab.to}
+            to={tab.to}
+            end={tab.end}
+            className={({ isActive }) =>
+              cn(
+                'flex min-h-20 flex-col items-center justify-center gap-1 text-lg font-extrabold',
+                isActive ? 'text-primary' : 'text-muted-foreground',
+              )
+            }
+          >
+            <tab.icon className="size-8" aria-hidden />
+            {tab.label}
+          </NavLink>
+        ))}
+      </nav>
+    </div>
+  )
+}
+
+export function PatientToday() {
+  const { t } = useTranslation('patient')
+  const circle = useCircle()
+  const navigate = useNavigate()
+  const now = new Date()
+  const name = circle.nickname ?? circle.subject_name.split(' ')[0] ?? circle.subject_name
+  return (
+    <>
+      <header className="flex flex-col gap-1">
+        <p className="text-xl font-semibold capitalize text-muted-foreground">{formatPatientDate(now)}</p>
+        <h1 className="text-4xl font-extrabold leading-tight">{t(`greeting.${dayPart(now)}`, { name })}</h1>
+      </header>
+
+      <Button size="patient" className="min-h-28" onClick={() => navigate(`${areaPath(circle.circle_id, 'patient')}/remember`)}>
+        <Mic aria-hidden />
+        {t('helpMeRemember')}
+      </Button>
+
+      <section className="flex flex-col gap-3 rounded-card bg-card p-6 shadow-sm">
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+          <CalendarHeart className="size-7 text-primary" aria-hidden />
+          {t('nextVisit')}
+        </h2>
+        <p className="text-muted-foreground">{t('noVisit')}</p>
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="flex items-center gap-2 text-2xl font-extrabold">
+          <Users className="size-7 text-primary" aria-hidden />
+          {t('faces')}
+        </h2>
+        <p className="text-muted-foreground">{t('noFaces')}</p>
+      </section>
+    </>
+  )
+}
+
+export function PatientRemember() {
+  const { t } = useTranslation('patient')
+  return (
+    <section className="flex flex-col gap-4 pt-6">
+      <h1 className="text-4xl font-extrabold">{t('remember.title')}</h1>
+      <p>{t('remember.body')}</p>
+    </section>
+  )
+}
+
+export function PatientEvening() {
+  const { t } = useTranslation('patient')
+  return (
+    <section className="flex flex-col gap-4 pt-6">
+      <h1 className="text-4xl font-extrabold">{t('evening.title')}</h1>
+      <p>{t('evening.body')}</p>
+    </section>
+  )
+}

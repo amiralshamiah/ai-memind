@@ -1,0 +1,26 @@
+{
+  "tabs": {
+    "today": "Heute",
+    "remember": "Erinnern",
+    "evening": "Abend"
+  },
+  "greeting": {
+    "morning": "Guten Morgen, {{name}}.",
+    "day": "Guten Tag, {{name}}.",
+    "evening": "Guten Abend, {{name}}."
+  },
+  "helpMeRemember": "Hilf mir, mich zu erinnern",
+  "nextVisit": "Nächster Besuch",
+  "noVisit": "Heute ist kein Besuch eingetragen.",
+  "faces": "Deine Menschen",
+  "noFaces": "Hier erscheinen bald die Gesichter deiner Menschen.",
+  "remember": {
+    "title": "Erinnern",
+    "body": "Frag mich etwas. Ich gebe dir kleine Hinweise, bis es dir wieder einfällt."
+  },
+  "evening": {
+    "title": "Abend",
+    "body": "Heute Abend gibt es nichts zu wiederholen. Schlaf gut."
+  },
+  "exit": "Erinnerungsmodus verlassen"
+}

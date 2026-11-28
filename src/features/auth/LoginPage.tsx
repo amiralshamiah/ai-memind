@@ -1,0 +1,107 @@
+import { useState, type FormEvent } from 'react'
+import { Navigate } from 'react-router'
+import { useTranslation } from 'react-i18next'
+import { Mail } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { isSupabaseConfigured, supabase } from '@/lib/supabase'
+import { useAuth } from './authContext'
+import { isValidEmail } from './email'
+import { Logo } from '@/features/shell/Logo'
+
+type Status = 'idle' | 'sending' | 'sent' | 'error'
+
+export function LoginPage() {
+  const { t } = useTranslation(['auth', 'common'])
+  const { session } = useAuth()
+  const [email, setEmail] = useState('')
+  const [status, setStatus] = useState<Status>('idle')
+  const [error, setError] = useState<string | null>(null)
+
+  if (session) return <Navigate to="/" replace />
+
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault()
+    if (!isValidEmail(email)) {
+      setError(t('auth:invalidEmail'))
+      return
+    }
+    setError(null)
+    setStatus('sending')
+    const { error: otpError } = await supabase.auth.signInWithOtp({
+      email: email.trim(),
+      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+    })
+    if (otpError) {
+      setStatus('error')
+      setError(t('auth:sendFailed'))
+      return
+    }
+    setStatus('sent')
+  }
+
+  return (
+    <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
+      <div className="flex items-center gap-3">
+        <Logo className="size-12" />
+        <span className="text-3xl font-extrabold tracking-tight">{t('common:appName')}</span>
+      </div>
+
+      {!isSupabaseConfigured && (
+        <p role="alert" className="rounded-md border-2 border-warning p-4 text-warning">
+          {t('common:errors.notConfigured')}
+        </p>
+      )}
+
+      <Card>
+        {status === 'sent' ? (
+          <CardHeader>
+            <Mail className="size-10 text-primary" aria-hidden />
+            <CardTitle>{t('auth:sentTitle')}</CardTitle>
+            <CardDescription>{t('auth:sentBody', { email: email.trim() })}</CardDescription>
+            <Button variant="link" className="self-start px-0" onClick={() => setStatus('idle')}>
+              {t('auth:useOtherEmail')}
+            </Button>
+          </CardHeader>
+        ) : (
+          <>
+            <CardHeader>
+              <CardTitle className="text-2xl">{t('auth:title')}</CardTitle>
+              <CardDescription>{t('auth:subtitle')}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="email">{t('auth:emailLabel')}</Label>
+                  <Input
+                    id="email"
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder={t('auth:emailPlaceholder')}
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={error ? true : undefined}
+                    aria-describedby={error ? 'email-error' : undefined}
+                  />
+                  {error && (
+                    <p id="email-error" role="alert" className="font-semibold text-destructive">
+                      {error}
+                    </p>
+                  )}
+                </div>
+                <Button type="submit" size="lg" disabled={status === 'sending'}>
+                  {status === 'sending' ? t('auth:sending') : t('auth:submit')}
+                </Button>
+              </form>
+            </CardContent>
+          </>
+        )}
+      </Card>
+
+      <p className="text-sm text-muted-foreground">{t('common:intendedPurpose')}</p>
+    </main>
+  )
+}

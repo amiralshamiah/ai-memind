@@ -1,1 +1,70 @@
-# Here are your Instructions
+# Memind
+
+A memory companion for people with early dementia and their families.
+Product specification: [`docs/SPEC.md`](docs/SPEC.md). Rules for contributors and Claude Code: [`CLAUDE.md`](CLAUDE.md).
+
+> Memind unterstützt Menschen und ihre Familien im Alltag beim Erinnern und Dokumentieren der
+> Lebensgeschichte. Memind stellt keine Diagnosen, misst keinen Krankheitsverlauf und gibt keine
+> Behandlungsempfehlungen.
+
+## Stack
+
+React 19 · TypeScript · Vite (PWA) · Tailwind CSS v4 · shadcn/ui · react-router · i18next (de) ·
+Supabase (Postgres + RLS, Auth, Storage, Edge Functions) · Vitest · Playwright · pgTAP
+
+## Getting started
+
+Requirements: Node 22+, Docker.
+
+```bash
+npm install
+npx supabase start          # local Postgres, Auth, Storage, Mailpit (first run pulls images)
+npx supabase db reset       # applies migrations and seeds the demo circle "Peter Brandt"
+cp .env.example .env.local  # then paste API URL and anon/publishable key from `npx supabase status`
+npm run dev                 # http://localhost:5173
+```
+
+### Demo logins (fictitious, local only)
+
+Sign in with one of these addresses, then open the magic link in Mailpit at http://127.0.0.1:54324.
+
+| E-mail | Role | Lands in |
+| --- | --- | --- |
+| `peter.brandt@demo.memind.test` | subject | Mein Memind (+ Erinnerungsmodus) |
+| `julia.brandt@demo.memind.test` | family, guardian | Familie |
+| `thomas.brandt@demo.memind.test` | family | Familie |
+| `dr.keller@demo.memind.test` | doctor | Ärztlicher Bereich |
+
+## Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Frontend dev server |
+| `npm run lint` | ESLint + TypeScript |
+| `npm test` | Unit tests (Vitest) |
+| `npm run test:e2e` | E2E tests (Playwright) against a production build + local Supabase |
+| `npx supabase test db` | RLS tests (pgTAP) in `supabase/tests/database` |
+| `npm run icons` | Regenerate PWA icons from `scripts/generate-icons.mjs` |
+
+E2E needs a Playwright Chromium (`npx playwright install chromium`), or point
+`PW_CHROMIUM_PATH` at an existing Chromium binary.
+
+## Layout
+
+```
+src/
+  components/ui/     shadcn/ui primitives
+  features/          one folder per feature/area (auth, circles, shell, subject, family, doctor, patient)
+  locales/de/        all UI text (no hard-coded strings)
+supabase/
+  migrations/        schema + RLS
+  seed.sql           demo circle (fictitious)
+  tests/database/    pgTAP RLS tests
+e2e/                 Playwright tests
+docs/                SPEC.md, processors.md
+```
+
+## Status
+
+- [x] Phase 0 — project setup (local Supabase; hosted EU project still to be created)
+- [ ] Phase 1 — circle, roles, consents, audit
