@@ -4,6 +4,7 @@ node_modules/
 # Builds
 dist/
 dev-dist/
+dist-demo/
 *.tsbuildinfo
 
 # Tests

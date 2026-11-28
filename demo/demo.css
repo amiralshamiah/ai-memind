@@ -1,0 +1,3 @@
+@import '../src/index.css';
+/* The demo root is ./demo, so tell Tailwind to scan the app's components too */
+@source '../src';
