@@ -454,6 +454,10 @@
 
   "edge_runtime": {
     "enabled": true,
+    // Memind: AI provider for local dev and tests. Only "mock" until an EU provider is approved.
+    "secrets": {
+      "AI_PROVIDER": "mock"
+    },
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.
     // `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).

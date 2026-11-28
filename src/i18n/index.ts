@@ -7,9 +7,11 @@ import subject from '@/locales/de/subject.json'
 import family from '@/locales/de/family.json'
 import doctor from '@/locales/de/doctor.json'
 import patient from '@/locales/de/patient.json'
+import manage from '@/locales/de/manage.json'
+import privacy from '@/locales/de/privacy.json'
 
 export const resources = {
-  de: { common, auth, circles, subject, family, doctor, patient },
+  de: { common, auth, circles, subject, family, doctor, patient, manage, privacy },
 } as const
 
 export const namespaces = Object.keys(resources.de) as (keyof typeof resources.de)[]

@@ -57,7 +57,7 @@ select is((select role from public.my_circles()), 'family', 'my_circles shows fa
 select pg_temp.login('00000000-0000-4000-a000-000000000004');
 select is((select count(*)::int from public.circles), 0, 'doctor cannot read circle settings');
 select is((select count(*)::int from public.circle_members), 1, 'doctor sees only own membership');
-select is((select count(*)::int from public.profiles), 1, 'doctor sees only own profile');
+select is((select count(*)::int from public.profiles), 2, 'doctor sees own profile and, since phase 1, the chosen guardian''s name only');
 select is((select subject_name from public.my_circles()), 'Peter Brandt', 'doctor gets the subject name for navigation');
 select is((select disease_stage from public.my_circles()), null, 'doctor does not get the disease stage via my_circles');
 

@@ -10,7 +10,7 @@ import { useMyCircles } from './useMyCircles'
 import { roleLabelKey } from './roleLabel'
 
 export function HomePage() {
-  const { t } = useTranslation(['circles', 'common'])
+  const { t } = useTranslation(['circles', 'common', 'manage'])
   const { signOut } = useAuth()
   const { circles, loading, error, reload } = useMyCircles()
 
@@ -29,8 +29,11 @@ export function HomePage() {
   if (dest.kind === 'redirect') return <Navigate to={dest.to} replace />
   if (dest.kind === 'empty') {
     return (
-      <FullPageMessage icon={<Users className="size-10 text-primary" aria-hidden />} title={t('circles:emptyTitle')} body={t('circles:emptyBody')}>
-        <Button variant="outline" onClick={() => void signOut()}>
+      <FullPageMessage icon={<Users className="size-10 text-primary" aria-hidden />} title={t('circles:emptyTitle')} body={t('manage:home.invited')}>
+        <Button asChild size="lg">
+          <Link to="/neu">{t('manage:home.create')}</Link>
+        </Button>
+        <Button variant="ghost" onClick={() => void signOut()}>
           {t('common:signOut')}
         </Button>
       </FullPageMessage>

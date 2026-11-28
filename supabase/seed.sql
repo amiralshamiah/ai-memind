@@ -37,3 +37,20 @@ insert into public.circle_members (circle_id, user_id, role, is_guardian, invite
   ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000002', 'family',  true,  '00000000-0000-4000-a000-000000000001', now()),
   ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000003', 'family',  false, '00000000-0000-4000-a000-000000000001', now()),
   ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000004', 'doctor',  false, '00000000-0000-4000-a000-000000000001', now());
+
+-- Phase 1: Peter's own consents (fictitious), guardian candidate Julia (not yet active).
+insert into public.consent_events (circle_id, key, granted, actor_user_id, note) values
+  ('00000000-0000-4000-b000-000000000001', 'core_storage',   true, '00000000-0000-4000-a000-000000000001', 'Beim Anlegen des Kreises erteilt'),
+  ('00000000-0000-4000-b000-000000000001', 'family_access',  true, '00000000-0000-4000-a000-000000000001', null),
+  ('00000000-0000-4000-b000-000000000001', 'doctor_reports', true, '00000000-0000-4000-a000-000000000001', null);
+
+insert into public.guardianship (circle_id, guardian_user_id)
+values ('00000000-0000-4000-b000-000000000001', '00000000-0000-4000-a000-000000000002');
+
+insert into public.sensitive_topics (circle_id, topic, mode, gentle_reply, created_by) values
+  ('00000000-0000-4000-b000-000000000001', 'Tod seiner Frau Anna', 'gentle', 'Anna war dir sehr wichtig. Magst du mir etwas Schönes über sie erzählen?', '00000000-0000-4000-a000-000000000002'),
+  ('00000000-0000-4000-b000-000000000001', 'Der Unfall 1979', 'never', 'Darüber sprechen wir heute nicht. Erzähl mir lieber von deinem Garten.', '00000000-0000-4000-a000-000000000001');
+
+-- Demo PIN for leaving patient mode on Peter's device: 2468 (fictitious, local only).
+update public.circles set patient_pin_hash = extensions.crypt('2468', extensions.gen_salt('bf', 8))
+where id = '00000000-0000-4000-b000-000000000001';

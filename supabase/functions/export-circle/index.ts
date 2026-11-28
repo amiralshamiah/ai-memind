@@ -1,0 +1,69 @@
+// Export of the whole circle as JSON (§9.1). Subject or active guardian, fresh sign-in.
+// Works while the circle is locked: the right to one's data does not depend on core_storage.
+import { z } from "zod"
+import { handle, json } from '../_shared/http.ts'
+import { parseBody, requireManager, requireMember, requireRecentAuth, requireUser } from '../_shared/context.ts'
+import { writeAudit } from '../_shared/audit.ts'
+import { rateLimit } from '../_shared/ratelimit.ts'
+
+const Body = z.object({ circle_id: z.string().uuid() })
+
+// deno-lint-ignore no-explicit-any
+async function listAll(storage: any, prefix: string): Promise<string[]> {
+  const out: string[] = []
+  const { data } = await storage.list(prefix, { limit: 1000 })
+  for (const item of data ?? []) {
+    const path = `${prefix}/${item.name}`
+    if (item.id === null) out.push(...(await listAll(storage, path)))
+    else out.push(path)
+  }
+  return out
+}
+
+Deno.serve(
+  handle(async (req) => {
+    const ctx = await requireUser(req)
+    rateLimit(`export:${ctx.userId}`, 5, 60_000)
+    const { circle_id } = await parseBody(req, Body)
+    const m = await requireMember(ctx, circle_id)
+    const actorRole = requireManager(m)
+    await requireRecentAuth(ctx)
+
+    const a = ctx.admin
+    const byCircle = (table: string, columns = '*') => a.from(table).select(columns).eq('circle_id', circle_id)
+    const [circle, members, invites, consents, guardianship, topics, audit] = await Promise.all([
+      a.from('circles').select('id, created_at, subject_name, nickname, birth_year, disease_stage, is_demo').eq('id', circle_id).single(),
+      byCircle('circle_members', 'user_id, role, is_guardian, joined_at, created_at'),
+      byCircle('invites', 'id, role, email, created_at, expires_at, accepted_at'),
+      byCircle('consent_events', 'key, granted, on_behalf, note, actor_user_id, created_at'),
+      byCircle('guardianship', 'guardian_user_id, active, activated_at, doctor_confirmed_at, family_confirmed_at'),
+      byCircle('sensitive_topics', 'id, topic, mode, gentle_reply, created_by, created_at'),
+      byCircle('audit_log', 'action, actor_user_id, target_table, target_id, details, at'),
+    ])
+    const userIds = (members.data ?? []).map((r: { user_id: string }) => r.user_id)
+    const { data: profiles } = await a.from('profiles').select('user_id, display_name').in('user_id', userIds)
+    const media = {
+      photos: await listAll(a.storage.from('photos'), circle_id),
+      audio: await listAll(a.storage.from('audio'), circle_id),
+    }
+
+    await writeAudit(a, { circle_id, actor_user_id: ctx.userId, action: 'circle.export', details: { as: actorRole } })
+    return json(
+      {
+        format: 'memind-export/1',
+        exported_at: new Date().toISOString(),
+        circle: circle.data,
+        members: members.data,
+        profiles,
+        invites: invites.data,
+        consent_events: consents.data,
+        guardianship: guardianship.data,
+        sensitive_topics: topics.data,
+        audit_log: audit.data,
+        media_files: media, // media zip follows with phase 2/3 when there are files
+      },
+      200,
+      { 'Content-Disposition': `attachment; filename="memind-export-${circle_id}.json"` },
+    )
+  }),
+)

@@ -38,10 +38,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Start local Supabase (migrations + seed)
-        run: npx supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime
+      - name: Install Edge Function dependencies (served from node_modules)
+        run: npm run functions:install
+      - name: Start local Supabase (migrations, seed, Edge Functions)
+        run: npx supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime
       - name: RLS tests (pgTAP)
         run: npx supabase test db
+      - name: Integration tests (Edge Functions, consent gates, export, full delete)
+        run: npm run test:integration
       - name: Write .env.local for the local stack
         run: |
           npx supabase status -o json > /tmp/sb.json

@@ -19,7 +19,10 @@ export function AuthCallbackPage() {
     return () => window.clearTimeout(id)
   }, [])
 
-  if (session) return <Navigate to="/" replace />
+  const next = params.get('next')
+  // only same-app paths, never another origin
+  const target = next && next.startsWith('/') && !next.startsWith('//') ? next : '/'
+  if (session) return <Navigate to={target} replace />
   if (hasError || (timedOut && !loading)) {
     return (
       <FullPageMessage title={t('callbackFailedTitle')} body={t('callbackFailedBody')}>

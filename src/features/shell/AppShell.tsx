@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth/authContext'
 import { useCircle } from '@/features/circles/circleContext'
 import { roleLabelKey } from '@/features/circles/roleLabel'
 import { Logo } from './Logo'
+import { LockedBanner } from '@/features/manage/LockedBanner'
 
 export interface NavItem {
   to: string
@@ -21,7 +22,17 @@ export interface NavItem {
  * Shell for the subject, family and doctor areas (§11): normal density,
  * side navigation on desktop, bottom navigation on phone.
  */
-export function AppShell({ areaNameKey, nav, testId }: { areaNameKey: string; nav: NavItem[]; testId: string }) {
+export function AppShell({
+  areaNameKey,
+  nav,
+  testId,
+  lockedLinks,
+}: {
+  areaNameKey: string
+  nav: NavItem[]
+  testId: string
+  lockedLinks?: { consentsTo?: string; dataTo?: string }
+}) {
   const { t } = useTranslation()
   const { signOut } = useAuth()
   const circle = useCircle()
@@ -97,6 +108,7 @@ export function AppShell({ areaNameKey, nav, testId }: { areaNameKey: string; na
         </header>
 
         <main id="main" className="mx-auto w-full max-w-4xl flex-1 px-4 pb-28 pt-6 md:px-8 md:pb-10 md:pt-10">
+          <LockedBanner {...lockedLinks} />
           <Outlet />
         </main>
 

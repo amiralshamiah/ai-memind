@@ -9,13 +9,13 @@ import { NoAccessPage } from '@/features/shell/NoAccessPage'
 /** Loads the circle from the URL and checks the user's role may open this area (UI only; RLS enforces data). */
 export function AreaGate({ area }: { area: Area }) {
   const { circleId } = useParams()
-  const { circles, loading, error } = useMyCircles()
-  if (loading) return <FullPageLoading />
+  const { circles, loading, error, reload } = useMyCircles()
+  if (loading && circles.length === 0) return <FullPageLoading />
   if (error) return <Navigate to="/" replace />
   const circle = circles.find((c) => c.circle_id === circleId)
   if (!circle || !canOpenArea(circle.role, area)) return <NoAccessPage />
   return (
-    <CircleProvider circle={circle}>
+    <CircleProvider circle={circle} reload={reload}>
       <Outlet />
     </CircleProvider>
   )

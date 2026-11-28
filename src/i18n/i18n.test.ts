@@ -5,13 +5,18 @@ import { resources } from './index'
 
 type Tree = { [k: string]: string | Tree }
 
-function has(ns: string, key: string): boolean {
+function lookup(ns: string, key: string): string | Tree | undefined {
   let node: string | Tree | undefined = (resources.de as unknown as Record<string, Tree>)[ns]
   for (const part of key.split('.')) {
-    if (!node || typeof node === 'string') return false
+    if (!node || typeof node === 'string') return undefined
     node = node[part]
   }
-  return typeof node === 'string'
+  return node
+}
+
+/** A key exists as a string, as a "du"/"Sie" context variant, or as an object used with returnObjects. */
+function has(ns: string, key: string): boolean {
+  return [key, `${key}_du`, `${key}_sie`].some((k) => lookup(ns, k) !== undefined)
 }
 
 function sourceFiles(dir: string): string[] {

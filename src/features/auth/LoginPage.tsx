@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Navigate } from 'react-router'
+import { Link, Navigate, useLocation } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -17,11 +17,14 @@ type Status = 'idle' | 'sending' | 'sent' | 'error'
 export function LoginPage() {
   const { t } = useTranslation(['auth', 'common'])
   const { session } = useAuth()
+  const location = useLocation()
+  const from = (location.state as { from?: string } | null)?.from
+  const next = from && from.startsWith('/') && !from.startsWith('//') ? from : null
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
 
-  if (session) return <Navigate to="/" replace />
+  if (session) return <Navigate to={next ?? '/'} replace />
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault()
@@ -33,7 +36,9 @@ export function LoginPage() {
     setStatus('sending')
     const { error: otpError } = await supabase.auth.signInWithOtp({
       email: email.trim(),
-      options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+      options: {
+        emailRedirectTo: `${window.location.origin}/auth/callback${next ? `?next=${encodeURIComponent(next)}` : ''}`,
+      },
     })
     if (otpError) {
       setStatus('error')
@@ -105,6 +110,9 @@ export function LoginPage() {
       </Card>
 
       <p className="text-sm text-muted-foreground">{t('common:intendedPurpose')}</p>
+      <Link to="/datenschutz" className="self-start text-sm font-bold text-primary underline-offset-4 hover:underline">
+        {t('common:privacy')}
+      </Link>
     </main>
   )
 }

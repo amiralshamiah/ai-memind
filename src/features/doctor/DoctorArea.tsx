@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { FileText, NotebookPen } from 'lucide-react'
+import { FileText, Menu, NotebookPen } from 'lucide-react'
 import { AppShell, type NavItem } from '@/features/shell/AppShell'
 import { SectionPage } from '@/features/shell/SectionPage'
 import { useCircle } from '@/features/circles/circleContext'
@@ -11,6 +11,7 @@ export function DoctorLayout() {
   const nav: NavItem[] = [
     { to: base, labelKey: 'doctor:nav.reports', icon: FileText, end: true },
     { to: `${base}/notes`, labelKey: 'doctor:nav.notes', icon: NotebookPen },
+    { to: `${base}/more`, labelKey: 'doctor:nav.more', icon: Menu, phoneHeader: true },
   ]
   return <AppShell areaNameKey="doctor:areaName" nav={nav} testId="area-doctor" />
 }

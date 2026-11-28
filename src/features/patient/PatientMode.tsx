@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { CalendarHeart, Mic, Moon, Sun, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useCircle } from '@/features/circles/circleContext'
+import { UnlockSheet } from './UnlockSheet'
+import { clearPatientLock, setPatientLock } from './patientLock'
 import { areaPath } from '@/features/circles/routing'
 import { dayPart, formatPatientDate } from './greeting'
 import { DualBrain } from '@/features/voice/DualBrain'
@@ -17,6 +19,10 @@ import { useMicLevels } from '@/features/voice/useMicLevels'
 export function PatientLayout() {
   const { t } = useTranslation('patient')
   const { circle_id } = useCircle()
+  const navigate = useNavigate()
+  const [unlocking, setUnlocking] = useState(false)
+  // Reloading or opening any other page keeps the device in patient mode.
+  useEffect(() => setPatientLock(circle_id), [circle_id])
   const base = areaPath(circle_id, 'patient')
   const tabs = [
     { to: base, label: t('tabs.today'), icon: Sun, end: true },
@@ -25,16 +31,27 @@ export function PatientLayout() {
   ]
   return (
     <div className="patient-mode flex min-h-dvh flex-col" data-testid="area-patient">
-      {/* Leaving patient mode will require the family PIN (phase 1). */}
+      {/* Leaving patient mode needs the PIN (§9.3). */}
       <div className="flex justify-end px-4 pt-3">
-        <Link
-          to={areaPath(circle_id, 'subject')}
+        <button
+          type="button"
+          onClick={() => setUnlocking(true)}
           aria-label={t('exit')}
           className="flex size-14 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
         >
           <X className="size-6" aria-hidden />
-        </Link>
+        </button>
       </div>
+      {unlocking && (
+        <UnlockSheet
+          circleId={circle_id}
+          onCancel={() => setUnlocking(false)}
+          onUnlocked={() => {
+            clearPatientLock()
+            navigate(areaPath(circle_id, 'subject'), { replace: true })
+          }}
+        />
+      )}
       <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 pb-32">
         <Outlet />
       </main>

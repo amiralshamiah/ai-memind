@@ -18,7 +18,8 @@ Requirements: Node 22+, Docker.
 
 ```bash
 npm install
-npx supabase start          # local Postgres, Auth, Storage, Mailpit (first run pulls images)
+npm run functions:install   # Edge Function dependencies (supabase/functions/node_modules)
+npx supabase start          # local Postgres, Auth, Storage, Edge Functions, Mailpit (first run pulls images)
 npx supabase db reset       # applies migrations and seeds the demo circle "Peter Brandt"
 cp .env.example .env.local  # then paste API URL and anon/publishable key from `npx supabase status`
 npm run dev                 # http://localhost:5173
@@ -35,6 +36,9 @@ Sign in with one of these addresses, then open the magic link in Mailpit at http
 | `thomas.brandt@demo.memind.test` | family | Familie |
 | `dr.keller@demo.memind.test` | doctor | Ärztlicher Bereich |
 
+Patient-mode PIN for Peter's device: `2468`. Julia is the chosen guardian (not yet active:
+it needs the doctor's and Thomas's confirmation).
+
 ## Scripts
 
 | Command | What it does |
@@ -44,9 +48,11 @@ Sign in with one of these addresses, then open the magic link in Mailpit at http
 | `npm test` | Unit tests (Vitest) |
 | `npm run test:e2e` | E2E tests (Playwright) against a production build + local Supabase |
 | `npx supabase test db` | RLS tests (pgTAP) in `supabase/tests/database` |
+| `npm run test:integration` | Edge Functions and RPCs against the local stack (`tests/integration`) |
 | `npm run icons` | Regenerate PWA icons from `scripts/generate-icons.mjs` |
 
-E2E needs a Playwright Chromium (`npx playwright install chromium`), or point
+E2E resets the local database to the seed before each run (skip with `E2E_SKIP_DB_RESET=1`).
+It needs a Playwright Chromium (`npx playwright install chromium`), or point
 `PW_CHROMIUM_PATH` at an existing Chromium binary.
 
 ## Layout
@@ -59,6 +65,7 @@ src/
 supabase/
   migrations/        schema + RLS
   seed.sql           demo circle (fictitious)
+  functions/         Edge Functions (_shared/ai: provider interface, mock provider)
   tests/database/    pgTAP RLS tests
 e2e/                 Playwright tests
 docs/                SPEC.md, processors.md
@@ -67,4 +74,5 @@ docs/                SPEC.md, processors.md
 ## Status
 
 - [x] Phase 0 — project setup (local Supabase; hosted EU project still to be created)
-- [ ] Phase 1 — circle, roles, consents, audit
+- [x] Phase 1 — circle, roles, consents, audit (AI provider: mock until an EU provider is chosen)
+- [ ] Phase 2 — close people

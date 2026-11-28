@@ -4,7 +4,8 @@
     "overview": "Übersicht",
     "memories": "Erinnerungen",
     "appointments": "Termine",
-    "medications": "Medikamente"
+    "medications": "Medikamente",
+    "more": "Mehr"
   },
   "overview": {
     "title": "Kreis von {{name}}",

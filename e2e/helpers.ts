@@ -5,6 +5,7 @@ export const DEMO_CIRCLE = '00000000-0000-4000-b000-000000000001'
 export const USERS = {
   subject: 'peter.brandt@demo.memind.test',
   family: 'julia.brandt@demo.memind.test',
+  family2: 'thomas.brandt@demo.memind.test',
   doctor: 'dr.keller@demo.memind.test',
 } as const
 
@@ -34,9 +35,9 @@ async function latestMagicLink(request: APIRequestContext, email: string, after:
 }
 
 /** Signs in through the real magic-link flow: login form → email in Mailpit → link → app. */
-export async function signInWithMagicLink(page: Page, email: string) {
+export async function signInWithMagicLink(page: Page, email: string, opts: { fromCurrentPage?: boolean } = {}) {
   const startedAt = Date.now()
-  await page.goto('/login')
+  if (!opts.fromCurrentPage) await page.goto('/login')
   await page.getByLabel('E-Mail-Adresse').fill(email)
   const sent = page.getByText('Bitte schauen Sie in Ihr Postfach')
   // Supabase Auth rate-limits repeated links per user (max_frequency); retry after a short pause.
@@ -49,4 +50,11 @@ export async function signInWithMagicLink(page: Page, email: string) {
   await expect(sent).toBeVisible()
   const link = await latestMagicLink(page.request, email, startedAt)
   await page.goto(link)
+  // wait until the app has exchanged the code and left the callback page
+  await page.waitForURL((u) => !u.pathname.startsWith('/auth/') && u.pathname !== '/login', { timeout: 15_000 })
+  await page.waitForLoadState('networkidle')
 }
+
+export const DEMO_PIN = '2468'
+
+export const freshEmail = (prefix: string) => `${prefix}-${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}@test.memind.test`

@@ -9,6 +9,9 @@ const circle = (over: Partial<MyCircle> = {}): MyCircle => ({
   disease_stage: 'early',
   role: 'subject',
   is_guardian: false,
+  guardianship_active: false,
+  locked: false,
+  has_patient_pin: true,
   ...over,
 })
 

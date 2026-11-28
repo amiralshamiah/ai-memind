@@ -1,0 +1,40 @@
+{
+  "title": "Datenschutz",
+  "purposeTitle": "Zweck von Memind",
+  "dataTitle": "Welche Daten gespeichert werden",
+  "dataBody": "Nur was für Memind nötig ist: der Kreis und seine Mitglieder, Einwilligungen mit Verlauf, Schutzthemen und ein Protokoll aller Änderungen. Später kommen Erinnerungen, Fotos und Aufnahmen hinzu, jeweils nur mit eigener Einwilligung. Fremde Menschen werden nie gespeichert.",
+  "processorsTitle": "Dienstleister (Auftragsverarbeiter)",
+  "processorsIntro": "Diese Dienstleister verarbeiten Daten im Auftrag. Es gibt keine Analyse-Werkzeuge, keine Tracker und keine Werbe-Cookies.",
+  "colName": "Dienstleister",
+  "colPurpose": "Zweck",
+  "colRegion": "Ort",
+  "colDpa": "Vertrag (AVV)",
+  "colConsent": "Einwilligung",
+  "rightsTitle": "Ihre Rechte",
+  "rightsBody": "Jede Einwilligung lässt sich einzeln zurücknehmen. Die Person selbst oder ihre aktive Vertrauensperson kann jederzeit alle Daten herunterladen oder endgültig löschen. Jeder Zugriff und jede Änderung steht im Protokoll.",
+  "guardianTitle": "Vertrauensperson",
+  "back": "Zurück",
+  "processors": [
+    {
+      "name": "Supabase Inc.",
+      "purpose": "Datenbank, Anmeldung, Dateien, Server-Funktionen",
+      "region": "EU (Frankfurt)",
+      "dpa": "wird vor dem Start mit echten Nutzern abgeschlossen",
+      "consent": "Grundspeicherung"
+    },
+    {
+      "name": "KI-Anbieter (noch nicht ausgewählt)",
+      "purpose": "Texte ordnen, Hinweise, Spracherkennung",
+      "region": "nur EU",
+      "dpa": "offen",
+      "consent": "KI-Verarbeitung, Gespräche mit Sprache"
+    },
+    {
+      "name": "ElevenLabs",
+      "purpose": "Nachgebildete Stimme",
+      "region": "wird bestätigt",
+      "dpa": "offen",
+      "consent": "Eigene Stimme nachbilden"
+    }
+  ]
+}

@@ -4,6 +4,7 @@ import { defineConfig, devices } from '@playwright/test'
 // Prerequisites: `supabase start` (and `supabase db reset` for a fresh seed), `.env.local` with local keys.
 export default defineConfig({
   testDir: './e2e',
+  globalSetup: './e2e/global-setup.ts',
   fullyParallel: false,
   workers: 1, // tests share one Mailpit inbox
   retries: process.env.CI ? 1 : 0,

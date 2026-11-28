@@ -2,7 +2,8 @@
   "areaName": "Ärztlicher Bereich",
   "nav": {
     "reports": "Berichte",
-    "notes": "Notizen"
+    "notes": "Notizen",
+    "more": "Mehr"
   },
   "reports": {
     "title": "Berichte für {{name}}",
