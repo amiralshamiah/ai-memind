@@ -34,7 +34,7 @@ Deno.serve(
         .eq('id', topics[i]!.id)
       if (upErr) throw upErr
     }
-    await auditAiCall(ctx.admin, circle_id, ctx.userId, 'sensitive_topics.embed', provider.name, result.model, result.usage, {
+    await auditAiCall(ctx.admin, circle_id, ctx.userId, 'sensitive_topics.embed', result.provider, result.model, result.usage, {
       items: topics.length,
     })
     return json({ embedded: topics.length })

@@ -27,6 +27,7 @@ interface StartResult {
   life_area?: string
   turns?: Turn[]
   status?: 'done_today'
+  ai?: string
 }
 interface EndResult {
   memories: { id: string; title: string; quote: string; people: string[] }[]
@@ -45,6 +46,7 @@ export function InterviewPage() {
   const recorder = useVoiceRecorder()
   const [interviewId, setInterviewId] = useState<string | null>(null)
   const [area, setArea] = useState<string | null>(null)
+  const [aiMode, setAiMode] = useState<string | null>(null)
   const [turns, setTurns] = useState<Turn[]>([])
   const [doneToday, setDoneToday] = useState(false)
   const [answer, setAnswer] = useState('')
@@ -73,6 +75,7 @@ export function InterviewPage() {
           setInterviewId(res.interview_id!)
           setArea(res.life_area!)
           setTurns(res.turns ?? [])
+          setAiMode(res.ai ?? null)
         }
       } catch (err) {
         fail(err)
@@ -376,7 +379,7 @@ export function InterviewPage() {
           {busy === 'end' ? t('session.ending') : t('session.end')}
         </Button>
       )}
-      <p className="text-sm text-muted-foreground">{t('session.mock')}</p>
+      {aiMode === 'mock' && <p className="text-sm text-muted-foreground">{t('session.mock')}</p>}
       <div ref={endRef} />
     </div>
   )

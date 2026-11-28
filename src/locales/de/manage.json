@@ -142,14 +142,14 @@
       },
       "ai_processing": {
         "title": "KI-Verarbeitung",
-        "what": "Texte aus Gesprächen, Fragen und Schutzthemen werden von einer KI verarbeitet, um Erinnerungen zu ordnen und Hinweise zu geben.",
-        "where": "Ein KI-Anbieter in der EU, noch nicht ausgewählt. Derzeit läuft nur ein Testmodus: Es verlassen keine Daten das System.",
+        "what": "Texte aus Gesprächen, Fragen und Schutzthemen werden von der KI Claude verarbeitet, um Nachfragen zu stellen, Erinnerungen zu ordnen und später Hinweise zu geben. Anthropic nutzt die Daten nicht zum Trainieren.",
+        "where": "Anthropic PBC (USA), mit dem Modell Claude. Die Verarbeitung findet nicht nur in der EU statt, sondern in den USA oder weltweit. Grundlage: Auftragsverarbeitungsvertrag mit EU-Standardvertragsklauseln.",
         "for": "Gespräche, Hinweise, Wertesammlung, Zusammenfassungen, Abgleich der Schutzthemen."
       },
       "interviews_audio": {
         "title": "Gespräche mit Sprache",
         "what": "Gesprochene Antworten werden aufgenommen und in Text umgewandelt.",
-        "where": "Spracherkennung beim KI-Anbieter in der EU.",
+        "where": "Spracherkennung durch einen Anbieter, der noch ausgewählt wird. Bis dahin werden Aufnahmen nicht in Text umgewandelt, sondern gleich gelöscht.",
         "for": "Gespräche per Stimme. Ohne diese Einwilligung nur per Tippen."
       },
       "audio_keep": {

@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { describe, expect, it } from 'vitest'
 import { chooseArea, detectSadness, findPlace, followUpQuestion, mentionedPeople, openingQuestion } from './engine.ts'
 import { mockExtract, proposedNames, validateExtraction } from './extract.ts'

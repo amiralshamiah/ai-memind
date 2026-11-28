@@ -55,6 +55,19 @@ E2E resets the local database to the seed before each run (skip with `E2E_SKIP_D
 It needs a Playwright Chromium (`npx playwright install chromium`), or point
 `PW_CHROMIUM_PATH` at an existing Chromium binary.
 
+## AI (Claude)
+
+Memind uses **Claude Opus 5.5 through the Anthropic API** for interview follow-ups and memory
+extraction (`supabase/functions/_shared/ai/anthropic.ts`). Locally and in CI the Edge Functions run with
+`AI_PROVIDER=mock` (rules, nothing leaves the machine). On the hosted project:
+
+```bash
+npx supabase secrets set AI_PROVIDER=anthropic ANTHROPIC_API_KEY=sk-ant-...
+```
+
+The key lives only in Supabase secrets, never in the browser or the repository. Processing by the
+Anthropic API is not limited to the EU; see `docs/processors.md` for what this means before real users.
+
 ## Layout
 
 ```

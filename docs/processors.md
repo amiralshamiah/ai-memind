@@ -7,7 +7,8 @@ processor is used, and ask first (CLAUDE.md "Stop and ask").
 | Processor | Purpose | Data | Region | DPA (AVV) | Consent key | Since |
 | --- | --- | --- | --- | --- | --- | --- |
 | Supabase Inc. | Database, auth, file storage, server functions | All circle data | EU (Frankfurt, eu-central-1) | open — to sign before real users | `core_storage` | Phase 0 |
-| AI provider (to be chosen, SPEC §14.1) | Chat, embeddings, speech-to-text | Interview text/audio, questions, sensitive topics | EU only | open | `ai_processing`, `interviews_audio` | not active |
+| Anthropic PBC (Claude Opus 5.5, Anthropic API) | Interview follow-ups, memory extraction, later hints | Interview text, questions, sensitive topics, names of close people | **USA / global — not EU-only** (see below) | open — to sign before real users (SCCs) | `ai_processing` | Phase 3 |
+| Embeddings and speech-to-text (to be chosen) | Semantic search, voice → text | Memory text, interview audio | to be decided | open | `ai_processing`, `interviews_audio` | not active (mock) |
 | ElevenLabs | Voice clone and text-to-speech | Voice samples, hint text | to be confirmed | open | `voice_clone` | Phase 8 |
 
 No analytics, trackers, CDNs for fonts, or marketing services are used. The UI font
@@ -15,9 +16,24 @@ No analytics, trackers, CDNs for fonts, or marketing services are used. The UI f
 
 Local development uses the Supabase CLI stack on the developer's machine; no data leaves it.
 
+## Deviation from SPEC §9.1 "EU only" (decision 2026-11-28)
+
+The product owner chose Claude through the **Anthropic API directly** over the EU routes that were offered
+(Amazon Bedrock EU inference profile, Google Vertex AI "eu" multi-region). The Anthropic API serves
+`inference_geo` only as "us" or "global", so AI processing is **not limited to the EU**. Consequences:
+
+- The consent text for `ai_processing` and the privacy page say so in plain German.
+- Before real users: sign Anthropic's DPA with EU Standard Contractual Clauses, document a transfer
+  impact assessment in the DSFA (health data of vulnerable persons), check data retention / request
+  Zero Data Retention, and have the legal review confirm the choice.
+- Switching to an EU route later is a configuration change in `_shared/ai/` (same Messages API via
+  `@anthropic-ai/bedrock-sdk` or `@anthropic-ai/vertex-sdk`), not a rewrite.
+
 ## Current AI setup
 
-Until an EU provider is chosen and its DPA signed, Edge Functions run with `AI_PROVIDER=mock`
-(`supabase/functions/_shared/ai/mock.ts`): embeddings are computed locally and no data leaves
-the system. Adding a real provider means: a row above, a provider class behind the interface in
-`_shared/ai/`, the secret in Supabase, and the product owner's approval (CLAUDE.md "Stop and ask").
+- Chat: `AI_PROVIDER=anthropic` uses Claude Opus 5.5 (`_shared/ai/anthropic.ts`) with the secret
+  `ANTHROPIC_API_KEY` set in Supabase (`supabase secrets set AI_PROVIDER=anthropic ANTHROPIC_API_KEY=...`).
+  Local development and CI use `AI_PROVIDER=mock` (rules, nothing leaves the system).
+- Embeddings and speech-to-text: still mock (`EMBED_PROVIDER`, `STT_PROVIDER`); Claude offers neither.
+- Adding a provider means: a row above, an implementation behind the interface in `_shared/ai/`, the
+  secret in Supabase, and the product owner's approval (CLAUDE.md "Stop and ask").

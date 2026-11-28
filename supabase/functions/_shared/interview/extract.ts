@@ -19,25 +19,40 @@ export interface SubjectTurn {
   life_area: LifeArea
 }
 
-/** JSON schema the model must follow (structured output, §8.1). */
-export const EXTRACTION_SCHEMA = {
-  type: 'array',
-  items: {
+const nullable = (t: 'string') => ({ anyOf: [{ type: t }, { type: 'null' }] })
+
+/**
+ * JSON schema for structured output (§8.1). Claude's structured outputs need an object root,
+ * additionalProperties: false, and no numeric/length constraints (validated in code instead).
+ */
+export function extractionSchema(areas: readonly string[]) {
+  return {
     type: 'object',
-    required: ['title', 'summary', 'quote', 'life_area', 'people'],
+    additionalProperties: false,
+    required: ['memories'],
     properties: {
-      title: { type: 'string', maxLength: 200 },
-      summary: { type: 'string', maxLength: 2000 },
-      quote: { type: 'string', maxLength: 1000, description: 'verbatim excerpt of the transcript' },
-      place: { type: ['string', 'null'] },
-      when_text: { type: ['string', 'null'] },
-      life_area: { type: 'string' },
-      feeling: { type: ['string', 'null'] },
-      intensity: { type: 'number', minimum: 0, maximum: 1 },
-      people: { type: 'array', items: { type: 'string' } },
+      memories: {
+        type: 'array',
+        items: {
+          type: 'object',
+          additionalProperties: false,
+          required: ['title', 'summary', 'quote', 'place', 'when_text', 'life_area', 'feeling', 'intensity', 'people'],
+          properties: {
+            title: { type: 'string', description: 'kurz, höchstens 8 Wörter' },
+            summary: { type: 'string', description: 'dritte Person, nur was erzählt wurde' },
+            quote: { type: 'string', description: 'wörtlicher Ausschnitt aus den Antworten der Person, unverändert' },
+            place: nullable('string'),
+            when_text: nullable('string'),
+            life_area: { type: 'string', enum: [...areas] },
+            feeling: nullable('string'),
+            intensity: { type: 'number', description: '0 bis 1' },
+            people: { type: 'array', items: { type: 'string' } },
+          },
+        },
+      },
     },
-  },
-} as const
+  } as const
+}
 
 const FEELINGS: [RegExp, string][] = [
   [/glücklich|froh|freude|schön|gelacht|lachen/i, 'glücklich'],

@@ -4,32 +4,45 @@ export interface Usage {
   outputTokens: number
 }
 
-export interface EmbedResult {
-  vectors: number[][]
+/** Every result names the provider that actually ran it, so the audit log is exact. */
+interface Attributed {
+  provider: string
   model: string
   usage: Usage
+}
+
+export interface EmbedResult extends Attributed {
+  vectors: number[][]
 }
 
 export interface ChatMessage {
   role: 'system' | 'user' | 'assistant'
   content: string
 }
-export interface ChatResult {
+export interface ChatOptions {
+  jsonSchema?: Record<string, unknown>
+  maxTokens?: number
+  effort?: 'low' | 'medium' | 'high'
+}
+export interface ChatResult extends Attributed {
   text: string
-  model: string
-  usage: Usage
 }
 
-export interface TranscribeResult {
+export interface TranscribeResult extends Attributed {
   text: string
-  model: string
-  usage: Usage
 }
 
 export interface AiProvider {
-  /** Name as listed in docs/processors.md, written to the audit log. */
+  /** Name of the chat provider; "mock" means rules instead of a model. */
   readonly name: string
   embed(texts: string[]): Promise<EmbedResult>
-  chat(messages: ChatMessage[], opts?: { jsonSchema?: unknown; maxTokens?: number }): Promise<ChatResult>
+  chat(messages: ChatMessage[], opts?: ChatOptions): Promise<ChatResult>
   transcribe(audio: Uint8Array, mimeType: string): Promise<TranscribeResult>
+}
+
+/** The model declined or could not answer; callers fall back calmly (§8.1). */
+export class AiUnavailable extends Error {
+  constructor(public reason: 'refusal' | 'max_tokens' | 'error' | 'invalid_output', message?: string) {
+    super(message ?? reason)
+  }
 }

@@ -51,8 +51,8 @@
     "doneToday": "Für heute ist dein Gespräch schon fertig.",
     "doneTodayBody": "Morgen gibt es ein neues Thema. Wenn du magst, können wir trotzdem weiter erzählen.",
     "again": "Trotzdem noch ein Gespräch",
-    "aiNotice": "Die Fragen stellt eine KI.",
-    "mock": "Testmodus: Fragen und Auswertung folgen einfachen Regeln, bis ein KI-Anbieter gewählt ist."
+    "aiNotice": "Die Fragen stellt die KI Claude.",
+    "mock": "Testmodus: Claude ist nicht verbunden. Fragen und Auswertung folgen einfachen Regeln."
   },
   "result": {
     "title": "Danke für das Gespräch",
@@ -82,6 +82,7 @@
   "errors": {
     "consent_required": "Dafür fehlt eine Einwilligung.",
     "interview_ended": "Dieses Gespräch ist schon beendet.",
-    "generic": "Das hat nicht geklappt. Bitte versuch es noch einmal."
+    "generic": "Das hat nicht geklappt. Bitte versuch es noch einmal.",
+    "ai_unavailable": "Ich kann gerade nichts aufschreiben. Versuch es gleich noch einmal, dein Gespräch bleibt erhalten."
   }
 }

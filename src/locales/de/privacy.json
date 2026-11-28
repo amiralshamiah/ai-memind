@@ -23,11 +23,18 @@
       "consent": "Grundspeicherung"
     },
     {
-      "name": "KI-Anbieter (noch nicht ausgewählt)",
-      "purpose": "Texte ordnen, Hinweise, Spracherkennung",
-      "region": "nur EU",
+      "name": "Anthropic PBC (Claude)",
+      "purpose": "Nachfragen im Gespräch, Erinnerungen ordnen, später Hinweise",
+      "region": "USA / weltweit, nicht nur EU",
+      "dpa": "wird vor dem Start abgeschlossen (mit EU-Standardvertragsklauseln)",
+      "consent": "KI-Verarbeitung"
+    },
+    {
+      "name": "Spracherkennung und Suche (noch nicht ausgewählt)",
+      "purpose": "Sprache in Text, inhaltliche Suche",
+      "region": "wird festgelegt",
       "dpa": "offen",
-      "consent": "KI-Verarbeitung, Gespräche mit Sprache"
+      "consent": "Gespräche mit Sprache, KI-Verarbeitung"
     },
     {
       "name": "ElevenLabs",

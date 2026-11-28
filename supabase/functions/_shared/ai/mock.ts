@@ -4,7 +4,7 @@ import type { AiProvider, ChatMessage } from './types.ts'
 /**
  * Local test provider: nothing leaves the system.
  * Embeddings are hashed bags of words (deterministic, crude lexical similarity), enough for
- * development and tests. Real semantic matching needs the chosen EU provider.
+ * development and tests. Real semantic matching needs an embedding provider.
  */
 function hash(s: string): number {
   let h = 2166136261
@@ -31,12 +31,22 @@ const tokens = (s: string) => Math.ceil(s.length / 4)
 export const mockProvider: AiProvider = {
   name: 'mock',
   async embed(texts) {
-    return { vectors: texts.map(mockEmbedding), model: 'mock-embed-1', usage: { inputTokens: texts.reduce((n, t) => n + tokens(t), 0), outputTokens: 0 } }
+    return {
+      vectors: texts.map(mockEmbedding),
+      provider: 'mock',
+      model: 'mock-embed-1',
+      usage: { inputTokens: texts.reduce((n, t) => n + tokens(t), 0), outputTokens: 0 },
+    }
   },
   async chat(messages: ChatMessage[]) {
-    return { text: '{"found": false}', model: 'mock-chat-1', usage: { inputTokens: messages.reduce((n, m) => n + tokens(m.content), 0), outputTokens: 4 } }
+    return {
+      text: '{"found": false}',
+      provider: 'mock',
+      model: 'mock-chat-1',
+      usage: { inputTokens: messages.reduce((n, m) => n + tokens(m.content), 0), outputTokens: 4 },
+    }
   },
   async transcribe() {
-    return { text: '', model: 'mock-stt-1', usage: { inputTokens: 0, outputTokens: 0 } }
+    return { text: '', provider: 'mock', model: 'mock-stt-1', usage: { inputTokens: 0, outputTokens: 0 } }
   },
 }

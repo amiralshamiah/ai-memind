@@ -4,6 +4,7 @@
   "description": "Dependencies of the Edge Functions. Installed into ./node_modules (nodeModulesDir: manual), so the runtime never fetches packages at boot.",
   "dependencies": {
     "@supabase/supabase-js": "2.86.0",
-    "zod": "3.25.76"
+    "zod": "3.25.76",
+    "@anthropic-ai/sdk": "1.14.0"
   }
 }

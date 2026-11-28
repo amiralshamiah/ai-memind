@@ -27,7 +27,8 @@ test('without ai_processing the interview cannot start; a typed interview create
   await page.getByRole('link', { name: 'Übersicht' }).first().click()
   await page.getByRole('link', { name: 'Gespräch beginnen' }).click()
   await expect(page.getByText('Thema: Kindheit')).toBeVisible()
-  await expect(page.getByText('Die Fragen stellt eine KI.')).toBeVisible()
+  await expect(page.getByText('Die Fragen stellt die KI Claude.')).toBeVisible()
+  await expect(page.getByText(/Testmodus: Claude ist nicht verbunden/)).toBeVisible()
   const turns = page.getByTestId('interview-turns')
   await expect(turns).toContainText('Erzähl mir von einem Ort, an dem du als Kind gern warst.')
 

@@ -5,6 +5,7 @@ import { handle, HttpError, json } from '../_shared/http.ts'
 import { requireConsents, requireMember, requireUser, type Ctx } from '../_shared/context.ts'
 import { auditAiCall, getProvider } from '../_shared/ai/index.ts'
 import { extractMemories, followUp } from '../_shared/ai/tasks.ts'
+import { AiUnavailable } from '../_shared/ai/types.ts'
 import { rateLimit } from '../_shared/ratelimit.ts'
 import { LIFE_AREAS, type LifeArea } from '../_shared/interview/areas.ts'
 import { chooseArea, CLOSING, detectSadness, openingQuestion, SAD_REPLY, type Coverage } from '../_shared/interview/engine.ts'
@@ -85,7 +86,7 @@ Deno.serve(
       const last = recent?.[0] as { id: string; life_area: LifeArea; started_at: string; ended_at: string | null } | undefined
       // One session per day (§7.1): resume today's open one; after it ended, only on explicit request.
       if (last && berlinDay(new Date(last.started_at)) === berlinDay(new Date())) {
-        if (!last.ended_at) return json({ interview_id: last.id, life_area: last.life_area, turns: await turns(ctx, last.id), resumed: true })
+        if (!last.ended_at) return json({ interview_id: last.id, life_area: last.life_area, turns: await turns(ctx, last.id), resumed: true, ai: provider.name })
         if (!body.again) return json({ status: 'done_today' })
       }
       const c = await circleContext(ctx, body.circle_id)
@@ -109,7 +110,7 @@ Deno.serve(
       if (error) throw error
       const question = openingQuestion(area, previousStory)
       await addTurn(ctx, created.id, body.circle_id, 'ai', question, area)
-      return json({ interview_id: created.id, life_area: area, turns: [{ speaker: 'ai', text: question, life_area: area }], resumed: false })
+      return json({ interview_id: created.id, life_area: area, turns: [{ speaker: 'ai', text: question, life_area: area }], resumed: false, ai: provider.name })
     }
 
     const interview = await loadInterview(ctx, body.interview_id)
@@ -125,7 +126,7 @@ Deno.serve(
         const { data: file, error: dlError } = await bucket.download(body.audio_path)
         if (dlError || !file) throw new HttpError(400, 'audio_not_found')
         const stt = await provider.transcribe(new Uint8Array(await file.arrayBuffer()), file.type || 'audio/webm')
-        await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.transcribe', provider.name, stt.model, stt.usage)
+        await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.transcribe', stt.provider, stt.model, stt.usage)
         const { data: keep } = await ctx.admin
           .from('consents_current')
           .select('granted')
@@ -152,7 +153,10 @@ Deno.serve(
       const c = await circleContext(ctx, interview.circle_id)
       const subjectTurns = history.filter((t) => t.speaker === 'subject').length
       const q = await followUp(provider, area, history, subjectTurns - 1, c.people, c.topics)
-      await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.follow_up', provider.name, q.model, q.usage, { prompt: q.promptVersion })
+      await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.follow_up', q.provider, q.model, q.usage, {
+        prompt: q.promptVersion,
+        ...(q.fallback ? { fallback: 'rules' } : {}),
+      })
       await addTurn(ctx, interview.id, interview.circle_id, 'ai', q.value, area)
       return json({ question: q.value, sad: false, transcribed: Boolean(body.audio_path) || undefined, text: body.audio_path ? text : undefined })
     }
@@ -172,8 +176,20 @@ Deno.serve(
       .filter((t) => t.speaker === 'subject')
       .map((t) => ({ text: t.text, life_area: (t.life_area ?? area) as LifeArea }))
     const c = await circleContext(ctx, interview.circle_id)
-    const extracted = await extractMemories(provider, subjectTurns, c.people)
-    await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.extract', provider.name, extracted.model, extracted.usage, {
+    let extracted
+    try {
+      extracted = await extractMemories(provider, subjectTurns, c.people)
+    } catch (err) {
+      if (err instanceof AiUnavailable) {
+        await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.extract', provider.name, 'unknown', { inputTokens: 0, outputTokens: 0 }, {
+          failed: err.reason,
+        })
+        // the interview stays open; nothing is lost, the person can end it again later
+        throw new HttpError(503, 'ai_unavailable')
+      }
+      throw err
+    }
+    await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'interview.extract', extracted.provider, extracted.model, extracted.usage, {
       prompt: extracted.promptVersion,
       items: extracted.value.length,
     })
@@ -183,7 +199,7 @@ Deno.serve(
     const proposed = new Map<string, string[]>()
     if (valid.length) {
       const emb = await provider.embed(valid.map((m) => `${m.title}\n${m.summary}`))
-      await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'memories.embed', provider.name, emb.model, emb.usage, { items: valid.length })
+      await auditAiCall(ctx.admin, interview.circle_id, ctx.userId, 'memories.embed', emb.provider, emb.model, emb.usage, { items: valid.length })
       for (let i = 0; i < valid.length; i++) {
         const m = valid[i]!
         const { data: row, error } = await ctx.admin
