@@ -96,7 +96,7 @@ export function LibraryPage({ base }: { base: string }) {
             <form onSubmit={search} className="flex flex-col gap-2" role="search">
               <Label htmlFor="memory-search">{t('searchLabel')}</Label>
               <div className="flex flex-wrap gap-2">
-                <Input id="memory-search" value={query} placeholder={t('searchPlaceholder')} onChange={(e) => setQuery(e.target.value)} className="min-w-0 flex-1" />
+                <Input id="memory-search" value={query} placeholder={t('searchPlaceholder')} onChange={(e) => setQuery(e.target.value)} className="min-w-0 basis-full sm:basis-0 sm:flex-1" />
                 <Button type="submit">
                   <Search aria-hidden />
                   {t('search')}

@@ -152,7 +152,7 @@ export function SelfMessages() {
                   </Button>
                   <Button variant="ghost" size="sm" onClick={() => void remove(m)}>
                     <Trash2 aria-hidden />
-                    {t('form.delete')}
+                    {t('self.delete')}
                   </Button>
                 </div>
               )}
