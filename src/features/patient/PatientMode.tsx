@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, Mic, Moon, Square, Sun, Users, X } from 'lucide-react'
+import { CalendarHeart, Mic, Moon, Sun, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useCircle } from '@/features/circles/circleContext'
@@ -148,7 +148,6 @@ export function PatientRemember() {
             }
           }}
         >
-          {listening ? <Square aria-hidden /> : <Mic aria-hidden />}
           {listening ? t('remember.stop') : t('remember.start')}
         </Button>
       )}

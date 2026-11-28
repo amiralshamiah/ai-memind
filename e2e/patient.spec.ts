@@ -34,7 +34,8 @@ test('patient mode is usable on a 360px phone', async ({ page }) => {
   const orb = page.getByTestId('dual-brain')
   await expect(orb).toHaveAttribute('data-state', 'listening')
   await expect(page.getByRole('status')).toHaveText('Ich höre dir zu.')
-  const frame = () => orb.locator('canvas').last().evaluate((c: HTMLCanvasElement) => c.toDataURL())
+  // back canvas: the halos breathe on every frame
+  const frame = () => orb.locator('canvas').first().evaluate((c: HTMLCanvasElement) => c.toDataURL())
   const frameA = await frame()
   await page.waitForTimeout(300)
   const frameB = await frame()
