@@ -34,6 +34,7 @@ const PatientLayout = area(patient, 'PatientLayout')
 const PatientToday = area(patient, 'PatientToday')
 const PatientRemember = area(patient, 'PatientRemember')
 const PatientEvening = area(patient, 'PatientEvening')
+const PatientPersonCard = area(patient, 'PatientPersonCard')
 const ConsentsPage = lazy(() => manage().then((m) => ({ default: m.ConsentsPage })))
 const MembersPage = lazy(() => manage().then((m) => ({ default: m.MembersPage })))
 const GuardianPage = lazy(() => manage().then((m) => ({ default: m.GuardianPage })))
@@ -43,6 +44,7 @@ const DataPage = lazy(() => manage().then((m) => ({ default: m.DataPage })))
 const PinPage = lazy(() => manage().then((m) => ({ default: m.PinPage })))
 const CirclePage = lazy(() => manage().then((m) => ({ default: m.CirclePage })))
 const HubPage = lazy(() => manage().then((m) => ({ default: m.HubPage })))
+const PatientSettingsPage = lazy(() => manage().then((m) => ({ default: m.PatientSettingsPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
 const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
 const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
@@ -91,6 +93,7 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       <Route path="topics" element={page(TopicsPage)} />
       <Route path="audit" element={page(AuditPage)} />
       <Route path="data" element={page(DataPage)} />
+      {segment !== 'doctor' && <Route path="patient" element={page(PatientSettingsPage)} />}
       {segment === 'family' && (
         <Route path="people">
           <Route index element={<People segment={segment} sub={`${hub}/people`} backTo />} />
@@ -122,6 +125,7 @@ export function App() {
               <Route index element={<PatientToday />} />
               <Route path="remember" element={<PatientRemember />} />
               <Route path="evening" element={<PatientEvening />} />
+              <Route path="person/:personId" element={<PatientPersonCard />} />
             </Route>
           </Route>
 

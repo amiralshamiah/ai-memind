@@ -17,19 +17,32 @@
   "remember": {
     "title": "Erinnern",
     "body": "Frag mich etwas. Ich gebe dir kleine Hinweise, bis es dir wieder einfällt.",
-    "start": "Tippe und sprich",
-    "stop": "Fertig",
-    "requesting": "Einen Moment …",
-    "listening": "Ich höre dir zu.",
-    "done": "Danke. Bald kann ich dir hier mit kleinen Hinweisen helfen.",
-    "denied": "Ich kann dich gerade nicht hören. Bitte frag jemanden aus deiner Familie, das Mikrofon zu erlauben.",
-    "unsupported": "Auf diesem Gerät kann ich dich leider nicht hören.",
-    "error": "Das Mikrofon hat gerade nicht geklappt. Versuch es gern noch einmal.",
-    "privacy": "Deine Stimme wird hier nicht aufgenommen und nicht gespeichert."
+    "questionLabel": "Was möchtest du wissen?",
+    "questionPlaceholder": "zum Beispiel: Wer saß in der Schule neben mir?",
+    "ask": "Fragen",
+    "thinking": "Ich schaue in deinen Erinnerungen nach …",
+    "voiceSoon": "Fragen mit der Stimme kommen bald. Tippe deine Frage einfach ein.",
+    "privacy": "Die Hinweise kommen nur aus deinen eigenen Erinnerungen."
   },
   "evening": {
     "title": "Abend",
-    "body": "Heute Abend gibt es nichts zu wiederholen. Schlaf gut."
+    "body": "Heute Abend gibt es nichts zu wiederholen. Schlaf gut.",
+    "intro": "Heute Abend erinnern wir uns gemeinsam an ein paar Dinge.",
+    "start": "Beginnen",
+    "next": "Weiter",
+    "done": "Für heute ist alles geschafft. Schlaf gut."
   },
-  "exit": "Erinnerungsmodus verlassen"
+  "exit": "Erinnerungsmodus verlassen",
+  "hint": {
+    "pill": "Hinweis {{level}} von {{max}}",
+    "remembered": "Ich erinnere mich",
+    "more": "Noch ein Hinweis",
+    "thanks": "Danke",
+    "readAloud": "Vorlesen",
+    "doneSelf": "Schön, dass es dir eingefallen ist.",
+    "doneAnswer": "Gut, dass wir es zusammen gefunden haben.",
+    "newQuestion": "Neue Frage",
+    "back": "Zurück",
+    "whoIsThis": "Wer ist das?"
+  }
 }

@@ -91,3 +91,11 @@ insert into public.memories (circle_id, title, summary, quote, place, when_text,
   ('00000000-0000-4000-b000-000000000001', 'Schulden nach dem Hausbau', 'Nach dem Hausbau hatte Peter Schulden und sprach mit niemandem darüber.', null, null, '1980', 'decisions', 'besorgt', 0.6, 'subject', '00000000-0000-4000-a000-000000000001', 'remember', true, false);
 insert into public.self_messages (circle_id, title, transcript, hidden_from_family) values
   ('00000000-0000-4000-b000-000000000001', 'Für schwere Tage', 'Peter, du hast schon so viel geschafft. Atme ruhig und ruf Julia an.', true);
+
+-- Phase 5: a "guess" memory that must never reach patient mode, and default patient settings.
+insert into public.memories (circle_id, title, summary, quote, place, when_text, life_area, source, source_user_id, trust_tag) values
+  ('00000000-0000-4000-b000-000000000001', 'Reise nach Paris', 'Vielleicht war Peter 1960 einmal in Paris, sicher ist das nicht.', null, 'Paris', '1960', 'homes', 'family', '00000000-0000-4000-a000-000000000003', 'guess');
+insert into public.patient_settings (circle_id) values ('00000000-0000-4000-b000-000000000001');
+-- Peter allowed AI processing in the demo (fictitious); needed for questions in patient mode.
+insert into public.consent_events (circle_id, key, granted, actor_user_id) values
+  ('00000000-0000-4000-b000-000000000001', 'ai_processing', true, '00000000-0000-4000-a000-000000000001');

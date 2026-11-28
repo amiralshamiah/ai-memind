@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { CalendarHeart, Mic, Moon, Sun, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -13,7 +13,9 @@ import { DualBrain } from '@/features/voice/DualBrain'
 import { supabase } from '@/lib/supabase'
 import { Avatar } from '@/features/people/Avatar'
 import { usePhotoUrls } from '@/features/people/photo'
-import { useMicLevels } from '@/features/voice/useMicLevels'
+import { callFunction } from '@/lib/functions'
+import { HintLadder } from '@/features/hints/HintLadder'
+import type { HintView } from '@/features/hints/types'
 
 /**
  * Patient mode shell (§11): base font 20px, tap targets ≥ 56px, max 3 actions per screen,
@@ -116,68 +118,168 @@ export function PatientToday() {
   )
 }
 
+type Phase = { kind: 'ask' } | { kind: 'thinking' } | { kind: 'ladder'; view: HintView } | { kind: 'message'; text: string }
+
+function useHintFlow() {
+  const { t } = useTranslation('patient')
+  const [phase, setPhase] = useState<Phase>({ kind: 'ask' })
+  const show = (view: HintView) => {
+    if (view.status === 'open') setPhase({ kind: 'ladder', view })
+    else setPhase({ kind: 'message', text: view.steps[0]?.text ?? '' })
+  }
+  const done = (view: HintView) =>
+    setPhase({ kind: 'message', text: view.outcome === 'self_recall' ? t('hint.doneSelf') : t('hint.doneAnswer') })
+  const fail = () => setPhase({ kind: 'message', text: 'Ich finde gerade nichts dazu. Frag gern später noch einmal.' })
+  return { phase, setPhase, show, done, fail }
+}
+
 export function PatientRemember() {
   const { t } = useTranslation('patient')
-  const location = useLocation()
-  const { status, levelsRef, start, stop } = useMicLevels()
-  const [finished, setFinished] = useState(false)
-  const autoStarted = useRef(false)
+  const { circle_id } = useCircle()
+  const [question, setQuestion] = useState('')
+  const flow = useHintFlow()
 
-  // Coming from "Hilf mir, mich zu erinnern": start listening right away (the tap counts as consent to listen).
-  useEffect(() => {
-    if (autoStarted.current) return
-    autoStarted.current = true
-    if ((location.state as { autoStart?: boolean } | null)?.autoStart) void start()
-  }, [location.state, start])
+  async function ask(e: FormEvent) {
+    e.preventDefault()
+    if (question.trim().length < 2) return
+    flow.setPhase({ kind: 'thinking' })
+    try {
+      flow.show(await callFunction<HintView>('hints', { action: 'ask', circle_id, question: question.trim() }))
+    } catch {
+      flow.fail() // calm fixed text on any failure (§8.1)
+    }
+  }
 
-  const listening = status === 'listening'
-  const message = listening
-    ? t('remember.listening')
-    : status === 'requesting'
-      ? t('remember.requesting')
-      : status === 'denied' || status === 'unsupported' || status === 'error'
-        ? t(`remember.${status}`)
-        : finished
-          ? t('remember.done')
-          : t('remember.body')
-
+  const p = flow.phase
   return (
-    <section className="flex flex-1 flex-col items-center gap-6 pt-2 text-center">
-      <h1 className="self-start text-4xl font-extrabold">{t('remember.title')}</h1>
-      <DualBrain state={listening ? 'listening' : 'idle'} levelsRef={levelsRef} className="-mx-3 my-4 w-[calc(100%+1.5rem)] max-w-none" />
-      <p role="status" aria-live="polite" className="min-h-[3.5rem] text-2xl font-semibold leading-snug">
-        {message}
-      </p>
-      {status !== 'unsupported' && (
-        <Button
-          size="patient"
-          variant={listening ? 'outline' : 'default'}
-          className="justify-center text-center"
-          disabled={status === 'requesting'}
-          onClick={() => {
-            if (listening) {
-              stop()
-              setFinished(true)
-            } else {
-              setFinished(false)
-              void start()
-            }
-          }}
-        >
-          {listening ? t('remember.stop') : t('remember.start')}
-        </Button>
+    <section className="flex flex-1 flex-col gap-5 pt-2">
+      <h1 className="text-4xl font-extrabold">{t('remember.title')}</h1>
+      {(p.kind === 'ask' || p.kind === 'thinking') && (
+        <>
+          <DualBrain state={p.kind === 'thinking' ? 'thinking' : 'idle'} className="-mx-3 w-[calc(100%+1.5rem)] max-w-none" />
+          {p.kind === 'thinking' ? (
+            <p role="status" className="text-center text-2xl font-semibold">{t('remember.thinking')}</p>
+          ) : (
+            <form onSubmit={ask} className="flex flex-col gap-4">
+              <label htmlFor="patient-question" className="text-2xl font-extrabold">{t('remember.questionLabel')}</label>
+              <textarea
+                id="patient-question"
+                value={question}
+                rows={2}
+                maxLength={300}
+                placeholder={t('remember.questionPlaceholder')}
+                onChange={(e) => setQuestion(e.target.value)}
+                className="min-h-28 w-full rounded-card border-2 bg-card p-4 text-2xl focus-visible:border-primary focus-visible:outline-none"
+              />
+              <Button type="submit" size="patient" className="justify-center text-center" disabled={question.trim().length < 2}>
+                {t('remember.ask')}
+              </Button>
+              <p className="text-base text-muted-foreground">{t('remember.voiceSoon')}</p>
+            </form>
+          )}
+        </>
+      )}
+      {p.kind === 'ladder' && <HintLadder initial={p.view} onDone={flow.done} />}
+      {p.kind === 'message' && (
+        <div className="flex flex-col gap-6 pt-4">
+          <p className="text-[2rem] font-extrabold leading-tight" role="status" data-testid="hint-message">{p.text}</p>
+          <Button size="patient" className="justify-center text-center" onClick={() => (setQuestion(''), flow.setPhase({ kind: 'ask' }))}>
+            {t('hint.newQuestion')}
+          </Button>
+        </div>
       )}
       <p className="text-base text-muted-foreground">{t('remember.privacy')}</p>
     </section>
   )
 }
 
+export function PatientPersonCard() {
+  const { t } = useTranslation('patient')
+  const { circle_id } = useCircle()
+  const { personId } = useParams()
+  const navigate = useNavigate()
+  const flow = useHintFlow()
+  const [person, setPerson] = useState<PatientPerson | null>(null)
+  const urls = usePhotoUrls([person?.photo_path])
+  const started = useRef(false)
+
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    void supabase.rpc('patient_people', { p_circle_id: circle_id }).then(async ({ data }) => {
+      const p = ((data ?? []) as PatientPerson[]).find((x) => x.id === personId) ?? null
+      setPerson(p)
+      if (!p) return flow.fail()
+      try {
+        flow.show(await callFunction<HintView>('hints', { action: 'person', circle_id, person_id: p.id }))
+      } catch {
+        flow.fail()
+      }
+    })
+  }, [circle_id, personId, flow])
+
+  const p = flow.phase
+  const photo = person?.photo_path ? urls[person.photo_path] : undefined
+  return (
+    <section className="flex flex-1 flex-col gap-5 pt-2">
+      <h1 className="text-4xl font-extrabold">{t('hint.whoIsThis')}</h1>
+      {p.kind === 'ladder' && (photo || !person?.photo_path) && <HintLadder initial={p.view} photoUrl={photo} onDone={flow.done} />}
+      {p.kind === 'message' && <p className="text-[2rem] font-extrabold leading-tight" role="status">{p.text}</p>}
+      {p.kind === 'message' && (
+        <Button size="patient" variant="outline" className="justify-center text-center" onClick={() => navigate(areaPath(circle_id, 'patient'))}>
+          {t('hint.back')}
+        </Button>
+      )}
+    </section>
+  )
+}
+
 export function PatientEvening() {
   const { t } = useTranslation('patient')
+  const { circle_id } = useCircle()
+  const [phase, setPhase] = useState<'intro' | 'loading' | 'ladder' | 'done' | 'between'>('intro')
+  const [view, setView] = useState<HintView | null>(null)
+  const [message, setMessage] = useState<string | null>(null)
+
+  async function nextItem() {
+    setPhase('loading')
+    try {
+      const res = await callFunction<HintView | { done: true }>('hints', { action: 'evening', circle_id })
+      if ('done' in res) return setPhase('done')
+      setView(res)
+      setPhase('ladder')
+    } catch {
+      setPhase('done')
+    }
+  }
+
   return (
-    <section className="flex flex-col gap-4 pt-6">
+    <section className="flex flex-col gap-5 pt-2">
       <h1 className="text-4xl font-extrabold">{t('evening.title')}</h1>
-      <p>{t('evening.body')}</p>
+      {phase === 'intro' && (
+        <>
+          <p className="text-2xl">{t('evening.intro')}</p>
+          <Button size="patient" className="justify-center text-center" onClick={() => void nextItem()}>{t('evening.start')}</Button>
+        </>
+      )}
+      {phase === 'loading' && <DualBrain state="thinking" className="-mx-3 w-[calc(100%+1.5rem)] max-w-none" />}
+      {phase === 'ladder' && view && (
+        <HintLadder
+          key={view.request_id}
+          initial={view}
+          onDone={(v) => {
+            setMessage(v.outcome === 'self_recall' ? t('hint.doneSelf') : t('hint.doneAnswer'))
+            setPhase('between')
+          }}
+        />
+      )}
+      {phase === 'between' && (
+        <>
+          <p className="text-[2rem] font-extrabold leading-tight" role="status">{message}</p>
+          <Button size="patient" className="justify-center text-center" onClick={() => void nextItem()}>{t('evening.next')}</Button>
+        </>
+      )}
+      {phase === 'done' && <p className="text-2xl" role="status" data-testid="evening-done">{t('evening.done')}</p>}
     </section>
   )
 }
@@ -215,10 +317,15 @@ function FacesGrid() {
       ) : (
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3" data-testid="faces-grid">
           {people.map((p) => (
-            <li key={p.id} className="flex flex-col items-center gap-2 text-center">
-              <Avatar name={p.name} url={p.photo_path ? urls[p.photo_path] : undefined} className="size-28 text-3xl" />
-              <span className="text-xl font-extrabold leading-tight">{p.name.split(' ')[0]}</span>
-              {p.relation && <span className="text-base text-muted-foreground">{p.relation}</span>}
+            <li key={p.id}>
+              {/* the face is the question "Wer ist das?"; the name is not shown before the ladder (§7.3) */}
+              <Link
+                to={`${areaPath(circle_id, 'patient')}/person/${p.id}`}
+                aria-label={t('hint.whoIsThis')}
+                className="flex min-h-14 flex-col items-center gap-2 rounded-card p-2 text-center hover:bg-secondary"
+              >
+                <Avatar name={p.name} url={p.photo_path ? urls[p.photo_path] : undefined} className="size-28 text-3xl" />
+              </Link>
             </li>
           ))}
         </ul>

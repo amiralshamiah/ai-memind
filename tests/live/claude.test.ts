@@ -34,3 +34,30 @@ describe.skipIf(!key)('Claude (live)', () => {
     expect(valid.some((m) => m.personIds.includes('p1'))).toBe(true)
   }, 180_000)
 })
+
+import { judgeSensitive, writeLadder } from '../../supabase/functions/_shared/ai/hintTasks.ts'
+import { validateLadder } from '../../supabase/functions/_shared/hints/ladder.ts'
+
+describe.skipIf(!key)('Claude hints (live)', () => {
+  const provider: AiProvider = { ...mockProvider, name: 'anthropic', chat: createClaudeChat({ apiKey: key ?? '' }) }
+
+  it('judges "Als Anna starb" as touching "Tod seiner Frau" (§7.5 test case)', async () => {
+    const res = await judgeSensitive(
+      provider,
+      [{ id: 'm1', text: 'Als Anna starb, saß Peter lange am Fenster.' }, { id: 'm2', text: 'Peter baute ein Vogelhaus.' }],
+      [{ id: 't1', topic: 'Tod seiner Frau', mode: 'gentle', gentle_reply: null }],
+      [{ name: 'Anna Brandt', relation: 'Ehefrau' }],
+    )
+    expect([...(res.matches.get('m1') ?? [])]).toEqual(['t1'])
+    expect([...(res.matches.get('m2') ?? [])]).toEqual([])
+  }, 120_000)
+
+  it('writes a grounded ladder from the given items only, or says it found nothing', async () => {
+    const items = [{ id: 'm1', kind: 'memory' as const, text: 'Michael und das Butterbrot · In der Volksschule in Bremen saß Michael jeden Morgen neben Peter.' }]
+    const yes = await writeLadder(provider, 'Wer saß in der Schule neben mir?', items, [], 5, false)
+    expect(yes.found).toBe(true)
+    expect(validateLadder(yes.steps, new Set(['m1']), 5, new Set())).toBe(true)
+    const no = await writeLadder(provider, 'Wie hieß mein erster Hund?', items, [], 5, false)
+    expect(no.found).toBe(false)
+  }, 180_000)
+})

@@ -73,7 +73,9 @@
     "privacy": "Datenschutz",
     "privacyDesc": "Dienstleister, Speicherorte und Zweck",
     "people": "Menschen",
-    "peopleDesc": "Wer der Person wichtig ist"
+    "peopleDesc": "Wer der Person wichtig ist",
+    "patient": "Erinnerungsmodus",
+    "patientDesc": "Wartezeit zwischen Hinweisen, Vorlesen"
   },
   "circleForm": {
     "title": "Kreis",
@@ -297,7 +299,15 @@
       "close_people.consent_not_required": "Person als verstorben markiert",
       "close_people.photo_set": "Foto einer Person gespeichert",
       "close_people.photo_removed": "Foto einer Person entfernt",
-      "close_people.consent_link_created": "Zustimmungslink erstellt"
+      "close_people.consent_link_created": "Zustimmungslink erstellt",
+      "hint_requests.open": "Hinweis begonnen",
+      "hint_requests.closed": "Hinweis beendet",
+      "hint_requests.gentle": "Schutzthema: freundliche Antwort",
+      "hint_requests.unknown": "Keine passende Erinnerung gefunden",
+      "hint_requests.error": "Hinweis nicht möglich",
+      "self_messages.insert": "Selbstnachricht aufgenommen",
+      "self_messages.update": "Selbstnachricht geändert",
+      "self_messages.delete": "Selbstnachricht gelöscht"
     },
     "onBehalf": "im Auftrag"
   },
@@ -322,5 +332,12 @@
     "wrong": "Die PIN stimmt nicht.",
     "needPin_du": "Lege zuerst eine PIN fest. Damit kommt deine Familie aus dem Erinnerungsmodus wieder heraus.",
     "setPin": "PIN festlegen"
+  },
+  "patientSettings": {
+    "title": "Erinnerungsmodus",
+    "wait": "Wartezeit bis zum nächsten Hinweis: {{seconds}} Sekunden",
+    "waitHint": "Kürzer hilft schneller, länger gibt mehr Zeit zum Nachdenken. Es gibt keinen sichtbaren Countdown.",
+    "readAloud": "Hinweise vorlesen",
+    "saved": "Gespeichert"
   }
 }

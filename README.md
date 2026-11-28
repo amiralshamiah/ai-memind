@@ -91,4 +91,5 @@ docs/                SPEC.md, processors.md
 - [x] Phase 2 — close people (consent links incl. minors via parent, late people without link)
 - [x] Phase 3 — biography interviews (rules-based test mode until an EU AI provider is chosen)
 - [x] Phase 4 — memory library (search: test-mode embeddings until an embedding provider is chosen)
-- [ ] Phase 5 — patient mode and hint ladder
+- [x] Phase 5 — patient mode and hint ladder (questions typed until speech-to-text is chosen)
+- [ ] Phase 6 — family area

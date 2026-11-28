@@ -84,11 +84,11 @@ test.describe.serial('close people', () => {
   test('patient mode shows only living people who agreed', async ({ page }) => {
     await signInWithMagicLink(page, USERS.subject)
     await page.getByRole('link', { name: 'Erinnerungsmodus öffnen' }).click()
+    // faces without names (the name is the answer to "Wer ist das?"); without photos the initials show
     const grid = page.getByTestId('faces-grid')
-    await expect(grid).toContainText('Julia')
-    await expect(grid).toContainText('Thomas')
-    await expect(grid).toContainText('Lena') // agreed by her parent in the previous test
-    for (const name of ['Michael', 'Ayşe', 'Karl', 'Anna']) await expect(grid).not.toContainText(name)
+    await expect(grid.getByRole('link')).toHaveCount(3)
+    for (const initials of ['JB', 'TB', 'LB']) await expect(grid).toContainText(initials) // Lena: agreed by her parent above
+    for (const initials of ['MW', 'AD', 'KH', 'AB']) await expect(grid).not.toContainText(initials)
   })
 
   test('doctors have no access to close people', async ({ page }) => {

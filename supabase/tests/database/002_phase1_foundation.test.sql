@@ -34,12 +34,12 @@ select is((select count(*)::int from pg_tables where schemaname = 'public' and n
 
 -- ---------------- consents ----------------
 select pg_temp.login(:peter);
-select is((select count(*)::int from public.consents_current where circle_id = :circle), 3, 'subject reads current consents');
-select lives_ok(format($$ select public.set_consent(%L, 'ai_processing', true) $$, :circle), 'subject grants ai_processing');
-select is((select granted from public.consents_current where circle_id = :circle and key = 'ai_processing'), true, 'current state reflects the grant');
-select lives_ok(format($$ select public.set_consent(%L, 'ai_processing', false, 'Doch nicht') $$, :circle), 'subject revokes ai_processing');
-select is((select count(*)::int from public.consent_events where circle_id = :circle and key = 'ai_processing'), 2, 'history keeps both events');
-select is((select granted from public.consents_current where circle_id = :circle and key = 'ai_processing'), false, 'latest event wins');
+select is((select count(*)::int from public.consents_current where circle_id = :circle), 4, 'subject reads current consents');
+select lives_ok(format($$ select public.set_consent(%L, 'audio_keep', true) $$, :circle), 'subject grants audio_keep');
+select is((select granted from public.consents_current where circle_id = :circle and key = 'audio_keep'), true, 'current state reflects the grant');
+select lives_ok(format($$ select public.set_consent(%L, 'audio_keep', false, 'Doch nicht') $$, :circle), 'subject revokes audio_keep');
+select is((select count(*)::int from public.consent_events where circle_id = :circle and key = 'audio_keep'), 2, 'history keeps both events');
+select is((select granted from public.consents_current where circle_id = :circle and key = 'audio_keep'), false, 'latest event wins');
 select throws_ok(format($$ select public.set_consent(%L, 'bogus', true) $$, :circle), 'P0001', 'invalid_key', 'unknown consent keys are rejected');
 select throws_ok($$ insert into public.consent_events (circle_id, key, granted) values ('00000000-0000-4000-b000-000000000001', 'legacy', true) $$,
   '42501', null, 'consent events cannot be inserted directly');
@@ -49,7 +49,7 @@ select throws_ok($$ delete from public.consent_events $$, '42501', null, 'consen
 select lives_ok(format($$ select public.set_consent(%L, 'guardian_may_grant.voice_clone', true) $$, :circle), 'subject records a decision for later');
 
 select pg_temp.login(:julia);
-select is((select count(*)::int from public.consents_current where circle_id = :circle), 5, 'family reads consents');
+select is((select count(*)::int from public.consents_current where circle_id = :circle), 6, 'family reads consents');
 select throws_ok(format($$ select public.set_consent(%L, 'legacy', true) $$, :circle), '42501', 'not_allowed', 'family cannot change consents');
 
 select pg_temp.login(:doctor);
@@ -79,7 +79,7 @@ select throws_ok(format($$ select public.confirm_guardianship(%L) $$, :circle), 
 select pg_temp.login(:peter);
 select throws_ok(format($$ select public.set_consent(%L, 'legacy', true) $$, :circle), '42501', 'not_allowed',
   'after activation the subject''s consents are read-only for them');
-select is((select count(*)::int from public.consents_current where circle_id = :circle), 5, 'subject can still read their consents');
+select is((select count(*)::int from public.consents_current where circle_id = :circle), 6, 'subject can still read their consents');
 select throws_ok(format($$ select public.set_guardian(%L, null) $$, :circle), 'P0001', 'guardianship_active', 'guardian cannot be swapped while active');
 
 select pg_temp.login(:julia, false);
@@ -138,7 +138,7 @@ select is((select count(*)::int from public.audit_log where actor_user_id <> :do
 select pg_temp.login(:peter);
 select throws_ok($$ delete from public.audit_log $$, '42501', null, 'audit log cannot be deleted');
 select throws_ok($$ update public.audit_log set action = 'x' $$, '42501', null, 'audit log cannot be changed');
-select ok(exists (select 1 from public.audit_log where action = 'consent_events.revoked' and details ->> 'key' = 'ai_processing'),
+select ok(exists (select 1 from public.audit_log where action = 'consent_events.revoked' and details ->> 'key' = 'audio_keep'),
   'consent changes are audited');
 
 -- ---------------- PIN & lock ----------------

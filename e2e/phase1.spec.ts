@@ -45,14 +45,14 @@ test.describe.serial('demo circle', () => {
   test('subject grants a consent; history and audit log record it', async ({ page }) => {
     await signInWithMagicLink(page, USERS.subject)
     await page.goto(`${C}/me/consents`)
-    const ai = page.getByTestId('consent-ai_processing')
+    const ai = page.getByTestId('consent-audio_keep')
     await ai.getByRole('button', { name: 'Erteilen' }).click()
     await expect(ai.getByText('Erteilt', { exact: true }).first()).toBeVisible()
     await ai.getByText(/^Verlauf/).click()
     await expect(ai.getByRole('listitem').first()).toContainText('Peter Brandt')
 
     await page.goto(`${C}/me/settings/audit`)
-    await expect(page.getByTestId('audit-list').getByText('Einwilligung erteilt: KI-Verarbeitung').first()).toBeVisible()
+    await expect(page.getByTestId('audit-list').getByText('Einwilligung erteilt: Aufnahmen behalten').first()).toBeVisible()
   })
 
   test('subject invites a family member, who accepts and lands in the family area', async ({ page, browser }) => {
