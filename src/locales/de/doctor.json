@@ -1,0 +1,16 @@
+{
+  "areaName": "Ärztlicher Bereich",
+  "nav": {
+    "reports": "Berichte",
+    "notes": "Notizen"
+  },
+  "reports": {
+    "title": "Berichte für {{name}}",
+    "emptyTitle": "Noch keine Berichte",
+    "emptyBody": "Berichte beschreiben die Nutzung von Memind, zum Beispiel genutzte Hinweise und Besuche. Sie enthalten keine Gesundheitsbewertung."
+  },
+  "notes": {
+    "emptyTitle": "Noch keine Notizen",
+    "emptyBody": "Hier können Sie Notizen zu Berichten hinterlegen."
+  }
+}

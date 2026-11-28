@@ -1,0 +1,11 @@
+{
+  "pickTitle": "Wählen Sie einen Kreis",
+  "pickSubtitle": "Sie gehören zu mehreren Kreisen.",
+  "circleOf": "Kreis von {{name}}",
+  "openArea": "Öffnen",
+  "emptyTitle": "Noch kein Kreis",
+  "emptyBody": "Sie gehören noch zu keinem Memind-Kreis. Wenn Sie eingeladen wurden, öffnen Sie bitte den Einladungslink aus Ihrer E-Mail.",
+  "loadFailed": "Ihre Kreise konnten nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "patientMode": "Erinnerungsmodus öffnen"
+}

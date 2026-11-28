@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-test-build:
+    name: Lint, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  db-e2e:
+    name: Database (RLS) and end-to-end tests
+    runs-on: ubuntu-latest
+    needs: lint-test-build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Start local Supabase (migrations + seed)
+        run: npx supabase start -x studio,imgproxy,vector,logflare,supavisor,realtime,edge-runtime
+      - name: RLS tests (pgTAP)
+        run: npx supabase test db
+      - name: Write .env.local for the local stack
+        run: |
+          npx supabase status -o json > /tmp/sb.json
+          echo "VITE_SUPABASE_URL=$(jq -r .API_URL /tmp/sb.json)" > .env.local
+          echo "VITE_SUPABASE_ANON_KEY=$(jq -r .ANON_KEY /tmp/sb.json)" >> .env.local
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e -- --trace off
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

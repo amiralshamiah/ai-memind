@@ -1,0 +1,27 @@
+import i18n from 'i18next'
+import { initReactI18next } from 'react-i18next'
+import common from '@/locales/de/common.json'
+import auth from '@/locales/de/auth.json'
+import circles from '@/locales/de/circles.json'
+import subject from '@/locales/de/subject.json'
+import family from '@/locales/de/family.json'
+import doctor from '@/locales/de/doctor.json'
+import patient from '@/locales/de/patient.json'
+
+export const resources = {
+  de: { common, auth, circles, subject, family, doctor, patient },
+} as const
+
+export const namespaces = Object.keys(resources.de) as (keyof typeof resources.de)[]
+
+void i18n.use(initReactI18next).init({
+  resources,
+  lng: 'de',
+  fallbackLng: 'de',
+  ns: namespaces,
+  defaultNS: 'common',
+  interpolation: { escapeValue: false },
+  returnNull: false,
+})
+
+export default i18n

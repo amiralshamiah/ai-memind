@@ -1,0 +1,32 @@
+{
+  "areaName": "Mein Memind",
+  "nav": {
+    "overview": "Übersicht",
+    "memories": "Erinnerungen",
+    "people": "Menschen",
+    "consents": "Einwilligungen",
+    "settings": "Einstellungen"
+  },
+  "overview": {
+    "title": "Hallo {{name}}",
+    "body": "Hier entsteht deine Lebensgeschichte: Gespräche, Menschen, Werte und deine eigene Stimme.",
+    "emptyTitle": "Noch nichts aufgeschrieben",
+    "emptyBody": "Sobald du das erste Gespräch geführt hast, siehst du hier, welche Lebensbereiche schon erzählt sind."
+  },
+  "memories": {
+    "emptyTitle": "Noch keine Erinnerungen",
+    "emptyBody": "Erinnerungen entstehen aus deinen Gesprächen oder du schreibst sie selbst auf."
+  },
+  "people": {
+    "emptyTitle": "Noch keine Menschen",
+    "emptyBody": "Hier kommen die Menschen hinein, die dir wichtig sind."
+  },
+  "consents": {
+    "emptyTitle": "Einwilligungen",
+    "emptyBody": "Hier entscheidest du einzeln, was Memind speichern und verarbeiten darf. Jede Entscheidung kannst du jederzeit zurücknehmen."
+  },
+  "settings": {
+    "emptyTitle": "Einstellungen",
+    "emptyBody": "Hier legst du deinen Kreis, die PIN für den Erinnerungsmodus und deine Vertrauensperson fest."
+  }
+}
