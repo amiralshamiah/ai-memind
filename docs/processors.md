@@ -7,7 +7,7 @@ processor is used, and ask first (CLAUDE.md "Stop and ask").
 | Processor | Purpose | Data | Region | DPA (AVV) | Consent key | Since |
 | --- | --- | --- | --- | --- | --- | --- |
 | Supabase Inc. | Database, auth, file storage, server functions | All circle data | EU (Frankfurt, eu-central-1) | open — to sign before real users | `core_storage` | Phase 0 |
-| Anthropic PBC (Claude Opus 5.5, Anthropic API) | Interview follow-ups, memory extraction, later hints | Interview text, questions, sensitive topics, names of close people | **USA / global — not EU-only** (see below) | open — to sign before real users (SCCs) | `ai_processing` | Phase 3 |
+| Anthropic PBC (Claude Opus 5.5, Anthropic API) | Interview follow-ups, memory extraction, hints, constitution proposals | Interview text, questions, memories visible to family (for constitution proposals), sensitive topics, names of close people | **USA / global — not EU-only** (see below) | open — to sign before real users (SCCs) | `ai_processing` | Phase 3 |
 | Embeddings and speech-to-text (to be chosen) | Semantic search, voice → text | Memory text, interview audio | to be decided | open | `ai_processing`, `interviews_audio` | not active (mock) |
 | ElevenLabs | Voice clone and text-to-speech | Voice samples, hint text | to be confirmed | open | `voice_clone` | Phase 8 |
 

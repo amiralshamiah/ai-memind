@@ -1,0 +1,90 @@
+{
+  "title_du": "Meine Verfassung",
+  "title_sie": "Persönlichkeits-Verfassung",
+  "intro_du": "Kurze Sätze dazu, wie du bist und was dir wichtig ist. Memind schlägt sie aus deinen Erinnerungen vor. Nur was du mit „Stimmt“ bestätigst, darf deine digitale Kopie später verwenden.",
+  "intro_sie": "Kurze Sätze dazu, wie die Person ist und was ihr wichtig ist. Nur Regeln, die die Person selbst bestätigt hat, verwendet die digitale Kopie.",
+  "readOnly": "Nur die Person selbst entscheidet über diese Regeln. Sie können sie lesen.",
+  "guardianNote": "Als aktive Vertrauensperson können Sie im Namen der Person entscheiden. Jede Entscheidung wird als „im Namen“ markiert und protokolliert.",
+  "review": {
+    "title_du": "Wochenrückblick",
+    "title_sie": "Zu prüfende Vorschläge",
+    "due_du": "Es warten {{count}} Vorschläge auf dich.",
+    "due_du_one": "Es wartet 1 Vorschlag auf dich.",
+    "due_du_other": "Es warten {{count}} Vorschläge auf dich.",
+    "due_sie_one": "1 Vorschlag wartet auf eine Entscheidung.",
+    "due_sie_other": "{{count}} Vorschläge warten auf eine Entscheidung.",
+    "empty_du": "Gerade gibt es nichts zu prüfen.",
+    "empty_sie": "Gerade gibt es nichts zu prüfen.",
+    "lastReview": "Zuletzt geprüft: {{date}}",
+    "question_du": "Stimmt das für dich?",
+    "question_sie": "Stimmt das für die Person?"
+  },
+  "status": {
+    "proposed": "Vorschlag",
+    "confirmed": "Stimmt",
+    "not_always": "Nicht immer",
+    "rejected": "Stimmt nicht"
+  },
+  "action": {
+    "confirmed": "Stimmt",
+    "not_always": "Nicht immer",
+    "rejected": "Stimmt nicht",
+    "again": "Noch einmal prüfen",
+    "delete": "Löschen",
+    "saveNote": "Speichern",
+    "skipNote": "Ohne Notiz speichern"
+  },
+  "note": {
+    "label_du": "Wann nicht? (freiwillig)",
+    "label_sie": "Wann nicht? (freiwillig)",
+    "placeholder": "Zum Beispiel: Nur bei Menschen, die ich gut kenne."
+  },
+  "evidence": {
+    "show_one": "Woher kommt das? (1 Erinnerung)",
+    "show_other": "Woher kommt das? ({{count}} Erinnerungen)",
+    "none": "Eigene Regel, ohne Beleg.",
+    "noneAi": "Die Belege wurden gelöscht.",
+    "hidden_one": "1 Erinnerung ist für Sie nicht sichtbar.",
+    "hidden_other": "{{count}} Erinnerungen sind für Sie nicht sichtbar."
+  },
+  "groups": {
+    "confirmed_du": "Das bin ich",
+    "confirmed_sie": "Bestätigt",
+    "confirmedHint": "Diese Regeln darf die digitale Kopie verwenden.",
+    "not_always": "Nicht immer",
+    "not_alwaysHint": "Wird nicht verwendet, bleibt aber als Notiz erhalten.",
+    "rejected": "Abgelehnt",
+    "rejectedHint": "Wird nie verwendet und nicht erneut vorgeschlagen.",
+    "emptyConfirmed_du": "Noch keine bestätigten Regeln.",
+    "emptyConfirmed_sie": "Noch keine bestätigten Regeln."
+  },
+  "usedByTwin": "Wird verwendet",
+  "onBehalf": "im Namen entschieden",
+  "own": "Eigene Regel",
+  "propose": {
+    "button": "Neue Vorschläge suchen",
+    "busy": "Memind liest deine Erinnerungen …",
+    "found_one": "1 neuer Vorschlag.",
+    "found_other": "{{count}} neue Vorschläge.",
+    "none": "Keine neuen Vorschläge. Erzähl mehr, dann findet Memind mehr.",
+    "notEnough": "Dafür braucht es noch ein paar Erinnerungen mehr.",
+    "noAi": "Für Vorschläge braucht es die Einwilligung „KI-Verarbeitung“.",
+    "noAiLink": "Zu den Einwilligungen",
+    "unavailable": "Gerade klappt das nicht. Bitte später noch einmal."
+  },
+  "add": {
+    "title": "Eigene Regel hinzufügen",
+    "label": "In deinen Worten",
+    "placeholder": "Zum Beispiel: Trinkt den Kaffee schwarz.",
+    "button": "Hinzufügen",
+    "duplicate": "Diese Regel gibt es schon."
+  },
+  "card": {
+    "title": "Persönlichkeit",
+    "pending_one": "1 Vorschlag wartet auf dich.",
+    "pending_other": "{{count}} Vorschläge warten auf dich.",
+    "confirmed_one": "1 Regel bestätigt.",
+    "confirmed_other": "{{count}} Regeln bestätigt.",
+    "open": "Ansehen"
+  }
+}

@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { AppShell, type NavItem } from '@/features/shell/AppShell'
 import { PageHeader } from '@/features/manage/PageHeader'
 import { InterviewOverview } from '@/features/interview/CoverageCard'
+import { ConstitutionCard } from '@/features/constitution/ConstitutionPage'
 import { useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
 
@@ -50,6 +51,7 @@ export function SubjectOverview() {
         </div>
       )}
       <InterviewOverview />
+      <ConstitutionCard />
     </div>
   )
 }

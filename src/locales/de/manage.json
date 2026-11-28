@@ -37,7 +37,9 @@
     "rate_limited": "Zu viele Anfragen. Bitte warten Sie eine Minute.",
     "reauth_required": "Bitte bestätigen Sie zuerst Ihre Anmeldung.",
     "not_required": "Für verstorbene Menschen braucht es keine Zustimmung.",
-    "declined_no_photo": "Diese Person hat abgelehnt. Ein Foto kann nicht gespeichert werden."
+    "declined_no_photo": "Diese Person hat abgelehnt. Ein Foto kann nicht gespeichert werden.",
+    "duplicate_rule": "Diese Regel gibt es schon.",
+    "ai_unavailable": "Gerade klappt das nicht. Bitte später noch einmal."
   },
   "reauth": {
     "title": "Anmeldung bestätigen",
@@ -64,6 +66,8 @@
     "pinDesc": "Schützt die Einstellungen auf dem Gerät der Person",
     "topics": "Schutzthemen",
     "topicsDesc": "Themen, die Memind meidet oder behutsam behandelt",
+    "constitution": "Persönlichkeits-Verfassung",
+    "constitutionDesc": "Wie die Person ist und was ihr wichtig ist",
     "consents": "Einwilligungen",
     "consentsDesc": "Was Memind speichern und verarbeiten darf",
     "audit": "Protokoll",

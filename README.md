@@ -93,4 +93,4 @@ docs/                SPEC.md, processors.md
 - [x] Phase 4 — memory library (search: test-mode embeddings until an embedding provider is chosen)
 - [x] Phase 5 — patient mode and hint ladder (questions typed until speech-to-text is chosen)
 - [x] Phase 6 — family area (notifications in-app; email/push need a provider)
-- [ ] Phase 7 — personality constitution
+- [x] Phase 7 — personality constitution (proposals with evidence, weekly review, the twin reads confirmed rules only)

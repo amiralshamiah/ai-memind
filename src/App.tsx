@@ -48,6 +48,7 @@ const PatientSettingsPage = lazy(() => manage().then((m) => ({ default: m.Patien
 const AppointmentsPage = lazy(() => manage().then((m) => ({ default: m.AppointmentsPage })))
 const MedicationsPage = lazy(() => manage().then((m) => ({ default: m.MedicationsPage })))
 const NotificationsPage = lazy(() => manage().then((m) => ({ default: m.NotificationsPage })))
+const ConstitutionPage = lazy(() => manage().then((m) => ({ default: m.ConstitutionPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
 const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
 const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
@@ -98,6 +99,7 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       <Route path="data" element={page(DataPage)} />
       {segment !== 'doctor' && <Route path="patient" element={page(PatientSettingsPage)} />}
       {segment !== 'doctor' && <Route path="notifications" element={page(NotificationsPage)} />}
+      {segment === 'family' && <Route path="constitution" element={page(ConstitutionPage)} />}
       {segment === 'me' && <Route path="appointments" element={page(AppointmentsPage)} />}
       {segment === 'me' && <Route path="medications" element={page(MedicationsPage)} />}
       {segment === 'family' && (
@@ -154,6 +156,7 @@ export function App() {
                   <Route path=":personId" element={<People segment="me" sub="people" detail />} />
                 </Route>
                 <Route path="consents" element={<SubjectConsents />} />
+                <Route path="constitution" element={<ConstitutionPage />} />
                 {hubRoutes('me', 'settings', { consents: false })}
               </Route>
             </Route>

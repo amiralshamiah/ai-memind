@@ -22,7 +22,9 @@ test.describe.serial('memory library', () => {
     await page.getByLabel('Nur angeheftete').uncheck()
 
     await page.getByLabel('Lebensbereich').selectOption('work')
-    await expect(library.locator('h2')).toHaveText(['Erste Stelle bei der Werft'])
+    // order-independent: the seed has more than one work memory since phase 7
+    await expect(library.locator('h2', { hasText: 'Erste Stelle bei der Werft' })).toBeVisible()
+    await expect(library.locator('h2', { hasText: 'Hochzeit mit Anna' })).toHaveCount(0)
     await page.getByLabel('Lebensbereich').selectOption('')
 
     const card = library.locator('li', { hasText: 'Michael und das Butterbrot' })

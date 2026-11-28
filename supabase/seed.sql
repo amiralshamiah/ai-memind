@@ -109,3 +109,25 @@ insert into public.appointments (circle_id, title, kind, person_id, starts_at, n
    date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin' + interval '1 day 15 hours', 'Bringt Kuchen mit', '00000000-0000-4000-a000-000000000002'),
   ('00000000-0000-4000-b000-000000000001', 'Termin bei Dr. Keller', 'doctor', null,
    date_trunc('day', now() at time zone 'Europe/Berlin') at time zone 'Europe/Berlin' + interval '3 days 10 hours', null, '00000000-0000-4000-a000-000000000002');
+
+-- Phase 7: personality constitution (fictitious). One memory as evidence, rules in every status.
+insert into public.memories (id, circle_id, title, summary, quote, place, when_text, life_area, feeling, intensity, source, source_user_id, trust_tag) values
+  ('00000000-0000-4000-e000-000000000002', '00000000-0000-4000-b000-000000000001', 'Witz vor der Gesellenprüfung',
+   'Vor der Gesellenprüfung erzählte Peter den anderen Lehrlingen einen Witz, damit alle ruhiger wurden.',
+   'Wenn ich nervös bin, erzähle ich erst mal einen Witz.', 'Vegesack', '1968', 'work', 'aufgeregt', 0.6,
+   'subject', '00000000-0000-4000-a000-000000000001', 'remember'),
+  ('00000000-0000-4000-e000-000000000003', '00000000-0000-4000-b000-000000000001', 'Samstags in der Werkstatt',
+   'Samstags reparierte Peter in seiner Werkstatt Fahrräder für die Nachbarskinder, ohne Geld dafür zu nehmen.',
+   'Wer was kaputt hatte, kam zu mir in die Werkstatt.', 'Bremen-Nord', '1980er', 'habits', 'zufrieden', 0.5,
+   'subject', '00000000-0000-4000-a000-000000000001', 'remember');
+insert into public.constitution_rules (circle_id, text, evidence_memory_ids, status, source, note, reviewed_at, reviewed_by) values
+  ('00000000-0000-4000-b000-000000000001', 'Beginnt mit einem Witz, wenn er nervös ist.', array['00000000-0000-4000-e000-000000000002'::uuid],
+   'confirmed', 'ai', null, now() - interval '10 days', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-b000-000000000001', 'Spricht über Sorgen lieber mit niemandem.', '{}',
+   'not_always', 'ai', 'Mit Julia schon.', now() - interval '10 days', '00000000-0000-4000-a000-000000000001'),
+  ('00000000-0000-4000-b000-000000000001', 'Mag keine großen Feiern.', '{}',
+   'rejected', 'ai', null, now() - interval '10 days', '00000000-0000-4000-a000-000000000001');
+insert into public.constitution_rules (circle_id, text, evidence_memory_ids) values
+  ('00000000-0000-4000-b000-000000000001', 'Hilft anderen gern, ohne etwas dafür zu wollen.', array['00000000-0000-4000-e000-000000000003'::uuid]),
+  ('00000000-0000-4000-b000-000000000001', 'Ist stolz auf ehrliche Handarbeit.',
+   array['00000000-0000-4000-e000-000000000003'::uuid]);
