@@ -1,0 +1,116 @@
+{
+  "title_du": "Mein Vermächtnis",
+  "title_sie": "Vermächtnis",
+  "intro_du": "Hier legst du fest, was nach deinem Tod mit Memind geschieht, und schreibst Nachrichten, die erst später geöffnet werden.",
+  "intro_sie": "Hier sehen Sie, was die Person für die Zeit nach ihrem Tod festgelegt hat.",
+  "legalNote": "Das digitale Testament regelt nur Memind. Es ersetzt kein Testament im rechtlichen Sinn.",
+  "will": {
+    "title": "Digitales Testament",
+    "none_du": "Du hast noch nichts festgelegt. Ohne Festlegung entscheidet deine Vertrauensperson zwischen Archivieren und Löschen.",
+    "none_sie": "Die Person hat nichts festgelegt. Nach einem bestätigten Todesfall entscheiden Sie als Vertrauensperson zwischen Archivieren und Löschen.",
+    "current": "Festgelegt am {{date}}",
+    "option": {
+      "delete": "Alles löschen",
+      "archive": "Archivieren",
+      "twin": "Archivieren und KI-Kopie für eine Zeit"
+    },
+    "optionDesc": {
+      "delete": "30 Tage nach dem Tod wird alles endgültig gelöscht. Bis dahin können Nachrichten für nach dem Tod gelesen werden.",
+      "archive": "Erinnerungen und Nachrichten bleiben für die Familie lesbar. Keine KI, keine Stimme.",
+      "twin": "Wie Archivieren. Zusätzlich dürfen die ausgewählten Menschen eine begrenzte Zeit mit der KI-Kopie sprechen."
+    },
+    "people": "Wer darf mit der KI-Kopie sprechen?",
+    "months": "Wie lange?",
+    "monthsValue_one": "{{count}} Monat",
+    "monthsValue_other": "{{count}} Monate",
+    "note": "Ein paar Worte dazu (freiwillig)",
+    "save": "Festlegen",
+    "saved": "Gespeichert.",
+    "allowed": "Darf mit der KI-Kopie sprechen: {{names}}",
+    "duration": "Für {{months}} nach dem Tod.",
+    "needsLegacy": "Für Archivieren und die KI-Kopie braucht es die Einwilligung „Vermächtnis“.",
+    "toConsents": "Zu den Einwilligungen",
+    "voiceNote": "Deine Stimme wird nach dem Tod in jedem Fall gelöscht."
+  },
+  "sealed": {
+    "title": "Versiegelte Nachrichten",
+    "intro_du": "Niemand kann sie vorher lesen, auch Memind zeigt sie erst zum festgelegten Zeitpunkt.",
+    "intro_sie": "Sie sehen nur Titel und Zeitpunkt, nie den Inhalt.",
+    "empty": "Noch keine Nachrichten.",
+    "new": "Neue Nachricht",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Zum Beispiel: Zu deinem 50. Geburtstag",
+    "recipient": "Für wen?",
+    "everyone": "Alle in der Familie",
+    "when": "Wann wird sie geöffnet?",
+    "kind": {
+      "date": "An einem Datum",
+      "occasion": "Zu einem Anlass",
+      "after_death": "Nach meinem Tod"
+    },
+    "kindShort": {
+      "date": "am {{date}}",
+      "occasion": "Anlass: {{occasion}}",
+      "after_death": "nach dem Tod"
+    },
+    "date": "Datum",
+    "occasion": "Anlass",
+    "occasionPlaceholder": "Zum Beispiel: Geburt deines ersten Kindes",
+    "occasionHint": "Den Anlass bestätigt deine Vertrauensperson. Dann öffnet sich die Nachricht.",
+    "text": "Nachricht",
+    "record": "Auch als Sprachnachricht aufnehmen",
+    "recordStop": "Aufnahme beenden",
+    "recorded": "Sprachnachricht aufgenommen",
+    "save": "Versiegeln",
+    "delete": "Löschen",
+    "state": {
+      "sealed": "Versiegelt",
+      "open": "Offen",
+      "opened": "Geöffnet"
+    },
+    "release": "Anlass ist eingetreten",
+    "releaseConfirm": "Die Nachricht öffnet sich jetzt für {{name}}. Sicher?",
+    "releaseYes": "Ja, öffnen",
+    "for": "Für {{name}}"
+  },
+  "death": {
+    "title": "Todesfall",
+    "reportIntro": "Wenn {{name}} verstorben ist, melden Sie es hier. Zwei weitere Menschen aus dem Kreis bestätigen es. Erst dann gilt das digitale Testament.",
+    "date": "Todestag",
+    "report": "Todesfall melden",
+    "reportConfirm": "Das kann {{name}} selbst zurücknehmen, solange es nicht bestätigt ist. Melden?",
+    "reportYes": "Ja, melden",
+    "reported": "Gemeldet am {{date}}. Bestätigungen: {{count}} von 2.",
+    "confirmed": "{{name}} ist am {{date}} verstorben.",
+    "withdraw": "Meldung zurücknehmen",
+    "subjectReported": "Deine Vertrauensperson hat deinen Tod gemeldet. Wenn das ein Irrtum ist, nimm die Meldung zurück.",
+    "applied": {
+      "delete": "Nach dem Testament wird alles am {{date}} gelöscht.",
+      "archive": "Nach dem Testament bleibt alles als Archiv erhalten.",
+      "twin": "Nach dem Testament ist die KI-Kopie bis {{date}} für die genannten Menschen da."
+    },
+    "chooseTitle": "Es gibt kein digitales Testament",
+    "chooseBody": "Entscheiden Sie, was mit Memind geschieht. Eine KI-Kopie ist ohne die eigene Entscheidung der Person nicht möglich.",
+    "chooseArchive": "Archivieren",
+    "chooseDelete": "In 30 Tagen löschen",
+    "runDue": "Jetzt ausführen",
+    "condolence": "In Erinnerung an {{name}}"
+  },
+  "confirm": {
+    "title": "Bitte bestätigen Sie",
+    "body": "Der Tod von {{name}} am {{date}} wurde gemeldet. Bestätigen Sie es nur, wenn Sie es sicher wissen.",
+    "button": "Ich bestätige",
+    "done": "Danke. Sie haben bestätigt."
+  },
+  "messages": {
+    "title": "Nachrichten für Sie",
+    "intro": "Nachrichten, die {{name}} für Sie versiegelt hat und die jetzt offen sind.",
+    "empty": "Gerade gibt es keine offenen Nachrichten für Sie.",
+    "from": "Geöffnet am {{date}}"
+  },
+  "twin": {
+    "legacyNotice": "{{name}} ist verstorben. Diese KI-Kopie antwortet aus {{name}}s Erinnerungen, so wie {{name}} es festgelegt hat. Sie ist nicht {{name}}.",
+    "closed": "Die KI-Kopie ist nicht mehr verfügbar.",
+    "limit": "Für heute sind es genug Fragen ({{limit}}). Morgen geht es weiter."
+  }
+}

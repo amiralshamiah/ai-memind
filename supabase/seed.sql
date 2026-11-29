@@ -144,3 +144,19 @@ insert into public.medication_events (circle_id, medication_id, due_at, confirme
 select m.circle_id, m.id, (current_date - d) + interval '8 hours', case when d % 4 = 0 then null else (current_date - d) + interval '8 hours 10 minutes' end
 from public.medications m, generate_series(1, 10) d
 where m.circle_id = '00000000-0000-4000-b000-000000000001' and m.name = 'Blutdrucktablette';
+
+-- Phase 10: Peter's will and sealed messages (fictitious).
+insert into public.consent_events (circle_id, key, granted, actor_user_id) values
+  ('00000000-0000-4000-b000-000000000001', 'legacy', true, '00000000-0000-4000-a000-000000000001');
+insert into public.legacy_wills (circle_id, option, allowed_user_ids, twin_months, note, confirmed_at) values
+  ('00000000-0000-4000-b000-000000000001', 'twin', array['00000000-0000-4000-a000-000000000002'::uuid], 12,
+   'Julia darf noch ein Jahr mit meiner KI-Kopie sprechen. Danach soll alles archiviert bleiben.', now() - interval '20 days');
+insert into public.sealed_messages (id, circle_id, kind, recipient_user_id, recipient_name, title, open_on, occasion, text) values
+  ('00000000-0000-4000-5000-000000000001', '00000000-0000-4000-b000-000000000001', 'date', '00000000-0000-4000-a000-000000000002', null,
+   'Zu deinem Geburtstag', (current_date - 1), null, 'Liebe Julia, alles Gute! Ich bin so stolz auf dich. Dein Papa.'),
+  ('00000000-0000-4000-5000-000000000002', '00000000-0000-4000-b000-000000000001', 'date', '00000000-0000-4000-a000-000000000002', null,
+   'Für Weihnachten 2027', '2027-12-24', null, 'Liebe Julia, frohe Weihnachten. Denk an den Baum im Garten.'),
+  ('00000000-0000-4000-5000-000000000003', '00000000-0000-4000-b000-000000000001', 'occasion', '00000000-0000-4000-a000-000000000003', null,
+   'Wenn du Vater wirst', null, 'Geburt seines ersten Kindes', 'Lieber Thomas, jetzt weißt du, wie es sich anfühlt.'),
+  ('00000000-0000-4000-5000-000000000004', '00000000-0000-4000-b000-000000000001', 'after_death', null, null,
+   'An meine Familie', null, null, 'Seid nicht zu lange traurig. Trinkt einen Kaffee auf mich.');

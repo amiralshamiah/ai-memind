@@ -119,7 +119,7 @@ test.describe.serial('demo circle', () => {
     await signInWithMagicLink(page, USERS.family)
     await page.goto(`${C}/family/more/consents`)
     await expect(page.getByText(/Sie entscheiden als Vertrauensperson im Auftrag/)).toBeVisible()
-    await expect(page.getByTestId('consent-legacy').getByText('Von der Person nicht erlaubt')).toBeVisible()
+    await expect(page.getByTestId('consent-interviews_audio').getByText('Von der Person nicht erlaubt')).toBeVisible()
     const fam = page.getByTestId('consent-family_access')
     await fam.getByRole('button', { name: 'Widerrufen' }).click()
     await expect(fam.getByText('Nicht erteilt').first()).toBeVisible()

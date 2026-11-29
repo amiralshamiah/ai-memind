@@ -9,11 +9,12 @@ import { callFunction, errorCode } from '@/lib/functions'
 import { register, useCircle } from '@/features/circles/circleContext'
 import { ErrorText, PageHeader, Section } from '@/features/manage/PageHeader'
 import { TwinAnswerCard } from './TwinAnswerCard'
+import { useLegacyState } from '@/features/legacy/useLegacyState'
 import type { TwinReply } from './types'
 
 /** "Was würde er sagen?" for family; "Deine KI-Kopie ausprobieren" for the subject (§8.5). */
 export function TwinPage({ backTo }: { backTo?: string }) {
-  const { t } = useTranslation(['twin', 'manage'])
+  const { t } = useTranslation(['twin', 'manage', 'legacy'])
   const circle = useCircle()
   const ctx = register(circle)
   const name = circle.nickname ?? circle.subject_name.split(' ')[0]!
@@ -21,6 +22,8 @@ export function TwinPage({ backTo }: { backTo?: string }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [history, setHistory] = useState<{ question: string; reply: TwinReply }[]>([])
+  const { state } = useLegacyState(circle.circle_id)
+  const deceased = state?.status === 'confirmed'
 
   async function ask(e: FormEvent) {
     e.preventDefault()
@@ -34,6 +37,8 @@ export function TwinPage({ backTo }: { backTo?: string }) {
       setQuestion('')
     } catch (err) {
       const code = errorCode(err)
+      if (code === 'twin_daily_limit') return setError(t('legacy:twin.limit', { limit: (err as { extra?: { limit?: number } }).extra?.limit ?? 20 }))
+      if (code === 'twin_closed') return setError(t('legacy:twin.closed'))
       setError(t(`twin:errors.${code}`, { defaultValue: t(`manage:errors.${code}`, { defaultValue: t('manage:errors.generic') }) }))
     } finally {
       setBusy(false)
@@ -45,7 +50,7 @@ export function TwinPage({ backTo }: { backTo?: string }) {
       <PageHeader title={t('title', { context: ctx, name })} intro={t('intro', { context: ctx, name })} backTo={backTo} />
       <p className="flex items-start gap-3 rounded-card border-2 border-primary/40 bg-secondary p-4 font-bold" role="note">
         <Bot className="mt-0.5 size-6 shrink-0 text-primary" aria-hidden />
-        {t('notice', { name })}
+        {deceased ? t('legacy:twin.legacyNotice', { name }) : t('notice', { name })}
       </p>
       <Section>
         <form onSubmit={ask} className="flex flex-col gap-3">

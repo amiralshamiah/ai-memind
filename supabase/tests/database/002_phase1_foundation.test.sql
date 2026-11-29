@@ -34,14 +34,14 @@ select is((select count(*)::int from pg_tables where schemaname = 'public' and n
 
 -- ---------------- consents ----------------
 select pg_temp.login(:peter);
-select is((select count(*)::int from public.consents_current where circle_id = :circle), 4, 'subject reads current consents');
+select is((select count(*)::int from public.consents_current where circle_id = :circle), 5, 'subject reads current consents');
 select lives_ok(format($$ select public.set_consent(%L, 'audio_keep', true) $$, :circle), 'subject grants audio_keep');
 select is((select granted from public.consents_current where circle_id = :circle and key = 'audio_keep'), true, 'current state reflects the grant');
 select lives_ok(format($$ select public.set_consent(%L, 'audio_keep', false, 'Doch nicht') $$, :circle), 'subject revokes audio_keep');
 select is((select count(*)::int from public.consent_events where circle_id = :circle and key = 'audio_keep'), 2, 'history keeps both events');
 select is((select granted from public.consents_current where circle_id = :circle and key = 'audio_keep'), false, 'latest event wins');
 select throws_ok(format($$ select public.set_consent(%L, 'bogus', true) $$, :circle), 'P0001', 'invalid_key', 'unknown consent keys are rejected');
-select throws_ok($$ insert into public.consent_events (circle_id, key, granted) values ('00000000-0000-4000-b000-000000000001', 'legacy', true) $$,
+select throws_ok($$ insert into public.consent_events (circle_id, key, granted) values ('00000000-0000-4000-b000-000000000001', 'interviews_audio', true) $$,
   '42501', null, 'consent events cannot be inserted directly');
 select throws_ok($$ update public.consent_events set granted = true $$, '42501', null, 'consent events cannot be updated');
 select throws_ok($$ delete from public.consent_events $$, '42501', null, 'consent events cannot be deleted');
@@ -49,8 +49,8 @@ select throws_ok($$ delete from public.consent_events $$, '42501', null, 'consen
 select lives_ok(format($$ select public.set_consent(%L, 'guardian_may_grant.voice_clone', true) $$, :circle), 'subject records a decision for later');
 
 select pg_temp.login(:julia);
-select is((select count(*)::int from public.consents_current where circle_id = :circle), 6, 'family reads consents');
-select throws_ok(format($$ select public.set_consent(%L, 'legacy', true) $$, :circle), '42501', 'not_allowed', 'family cannot change consents');
+select is((select count(*)::int from public.consents_current where circle_id = :circle), 7, 'family reads consents');
+select throws_ok(format($$ select public.set_consent(%L, 'interviews_audio', true) $$, :circle), '42501', 'not_allowed', 'family cannot change consents');
 
 select pg_temp.login(:doctor);
 select is((select count(*)::int from public.consents_current where circle_id = :circle), 0, 'doctor cannot read consents');
@@ -77,9 +77,9 @@ select throws_ok(format($$ select public.confirm_guardianship(%L) $$, :circle), 
 
 -- after activation
 select pg_temp.login(:peter);
-select throws_ok(format($$ select public.set_consent(%L, 'legacy', true) $$, :circle), '42501', 'not_allowed',
+select throws_ok(format($$ select public.set_consent(%L, 'interviews_audio', true) $$, :circle), '42501', 'not_allowed',
   'after activation the subject''s consents are read-only for them');
-select is((select count(*)::int from public.consents_current where circle_id = :circle), 6, 'subject can still read their consents');
+select is((select count(*)::int from public.consents_current where circle_id = :circle), 7, 'subject can still read their consents');
 select throws_ok(format($$ select public.set_guardian(%L, null) $$, :circle), 'P0001', 'guardianship_active', 'guardian cannot be swapped while active');
 
 select pg_temp.login(:julia, false);
@@ -89,10 +89,10 @@ select pg_temp.login(:julia);
 select lives_ok(format($$ select public.set_consent(%L, 'family_access', false) $$, :circle), 'active guardian revokes on behalf');
 select is((select on_behalf from public.consents_current where circle_id = :circle and key = 'family_access'), true, 'flagged on behalf');
 select lives_ok(format($$ select public.set_consent(%L, 'family_access', true) $$, :circle), 'guardian may re-grant what the subject granted');
-select throws_ok(format($$ select public.set_consent(%L, 'legacy', true) $$, :circle), '42501', 'not_allowed_by_subject',
+select throws_ok(format($$ select public.set_consent(%L, 'interviews_audio', true) $$, :circle), '42501', 'not_allowed_by_subject',
   'guardian cannot widen beyond the subject''s grants');
 select lives_ok(format($$ select public.set_consent(%L, 'voice_clone', true) $$, :circle), 'guardian may grant what was allowed for later');
-select throws_ok(format($$ select public.set_consent(%L, 'guardian_may_grant.legacy', true) $$, :circle), '42501', 'subject_only',
+select throws_ok(format($$ select public.set_consent(%L, 'guardian_may_grant.interviews_audio', true) $$, :circle), '42501', 'subject_only',
   'only the subject records decisions for later');
 select is((select count(*)::int from public.audit_log where circle_id = :circle), (select count(*)::int from public.audit_log where circle_id = :circle),
   'active guardian reads the whole audit log');

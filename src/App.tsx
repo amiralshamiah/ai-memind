@@ -54,6 +54,8 @@ const VoicePage = lazy(() => manage().then((m) => ({ default: m.VoicePage })))
 const TwinPage = lazy(() => manage().then((m) => ({ default: m.TwinPage })))
 const ReportsPage = lazy(() => manage().then((m) => ({ default: m.ReportsPage })))
 const ReportPage = lazy(() => manage().then((m) => ({ default: m.ReportPage })))
+const LegacyPage = lazy(() => manage().then((m) => ({ default: m.LegacyPage })))
+const MessagesPage = lazy(() => manage().then((m) => ({ default: m.MessagesPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
 const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
 const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
@@ -118,6 +120,8 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       {segment === 'family' && <Route path="constitution" element={page(ConstitutionPage)} />}
       {segment !== 'doctor' && <Route path="voice" element={page(VoicePage)} />}
       {segment === 'me' && <Route path="twin" element={page(TwinPage)} />}
+      {segment !== 'doctor' && <Route path="legacy" element={page(LegacyPage)} />}
+      {segment === 'family' && <Route path="messages" element={page(MessagesPage)} />}
       {segment !== 'doctor' && (
         <Route path="reports">
           <Route index element={<HubReports segment={segment} hub={hub} />} />

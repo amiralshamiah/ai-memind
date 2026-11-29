@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { TwinCard } from '@/features/twin/TwinPage'
+import { DeathConfirmCard } from '@/features/legacy/LegacyPage'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { AlertTriangle, CalendarHeart, CheckCircle2, Lightbulb, Plus, Trash2, X } from 'lucide-react'
@@ -84,6 +85,7 @@ export function FamilyOverview() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('overview.title', { name: circle.subject_name })} />
+      <DeathConfirmCard />
       {missed.length > 0 && (
         <section role="alert" className="flex flex-col gap-2 rounded-card border-2 border-warning bg-card p-5" data-testid="missed-medications">
           <h2 className="flex items-center gap-2 text-xl font-extrabold text-warning">

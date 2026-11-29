@@ -96,3 +96,4 @@ docs/                SPEC.md, processors.md
 - [x] Phase 7 — personality constitution (proposals with evidence, weekly review, the twin reads confirmed rules only)
 - [x] Phase 8 — voice and digital twin (ElevenLabs behind one interface, mock locally; twin answers always labelled)
 - [x] Phase 9 — doctor area and reports (counts only, §10 wording checklist tested, PDF on request, not stored)
+- [x] Phase 10 — legacy and sealed box (will confirmed while well; death reported by the guardian, two confirmations; sealed messages enforced by RLS)

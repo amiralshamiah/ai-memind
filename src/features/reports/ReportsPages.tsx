@@ -13,6 +13,7 @@ import { useAuth } from '@/features/auth/authContext'
 import { EmptyState } from '@/features/shell/EmptyState'
 import { ErrorText, PageHeader, Section } from '@/features/manage/PageHeader'
 import { formatDate } from '@/features/manage/format'
+import { DeathConfirmCard } from '@/features/legacy/LegacyPage'
 import { isRunning, periodDates, totalHints, type DoctorNote, type Report } from './types'
 
 function usePeriodLabel() {
@@ -79,6 +80,7 @@ export function ReportsPage({ base, backTo, moreBase }: { base: string; backTo?:
   return (
     <div className="flex flex-col gap-6" data-testid="reports-page">
       <PageHeader title={t('reports.title', { name: circle.subject_name })} intro={t('reports.intro')} backTo={backTo} />
+      {circle.role === 'doctor' && <DeathConfirmCard />}
       {circle.role === 'doctor' && moreBase && <GuardianConfirmCard moreBase={moreBase} />}
       {noConsent ? (
         <p className="rounded-card border-2 border-warning p-5 text-lg" role="status">

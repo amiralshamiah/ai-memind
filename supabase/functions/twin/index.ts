@@ -14,6 +14,8 @@ import { rateLimit } from '../_shared/ratelimit.ts'
 
 const Body = z.object({ circle_id: z.string().uuid(), question: z.string().trim().min(3).max(300) })
 const TOP = 8
+// session limits (§12 phase 10): questions per person and day
+export const DAILY_LIMIT = { alive: 30, legacy: 20 } as const
 
 Deno.serve(
   handle(async (req) => {
@@ -29,7 +31,15 @@ Deno.serve(
         ...a,
         evidence: a.evidence_ids.map((id) => ({ id, title: memories.find((x) => x.id === id)?.title ?? '' })),
         ai_notice: true, // the UI must always say this is an AI copy (§10)
+        legacy,
       })
+
+    // after death only the people the will names, only for its duration (§12 phase 10)
+    const { data: access } = await ctx.user.rpc('twin_access', { p_circle_id: circle_id })
+    if (access === 'closed') throw new HttpError(403, 'twin_closed')
+    const legacy = access === 'legacy'
+    const { data: allowed } = await ctx.user.rpc('twin_take_question', { p_circle_id: circle_id, p_limit: DAILY_LIMIT[legacy ? 'legacy' : 'alive'] })
+    if (allowed === false) throw new HttpError(429, 'twin_daily_limit', { limit: DAILY_LIMIT[legacy ? 'legacy' : 'alive'] })
 
     if (asksForDecision(question)) return fixed(NO_DECISION_ANSWER, 'no_decision')
 
