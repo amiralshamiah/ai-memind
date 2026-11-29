@@ -25,9 +25,16 @@ cp .env.example .env.local  # then paste API URL and anon/publishable key from `
 npm run dev                 # http://localhost:5173
 ```
 
+### On a phone (same Wi-Fi)
+
+`npm run dev:phone` prints a `Network:` address such as `http://192.168.1.20:5173`. Open it on the phone,
+request the sign-in mail, and type the 6-digit code from the mail (Mailpit: `http://192.168.1.20:54324`).
+In development the app reaches the local backend on the computer's address by itself. The microphone and
+installing the app need HTTPS, so on the phone questions are typed in this setup.
+
 ### Demo logins (fictitious, local only)
 
-Sign in with one of these addresses, then open the magic link in Mailpit at http://127.0.0.1:54324.
+Sign in with one of these addresses, then open the mail in Mailpit at http://127.0.0.1:54324 and use the link or the 6-digit code.
 
 | E-mail | Role | Lands in |
 | --- | --- | --- |

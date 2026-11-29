@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { DEMO_CIRCLE, USERS, signInWithMagicLink } from './helpers'
+import { DEMO_CIRCLE, MAILPIT, USERS, signInWithMagicLink } from './helpers'
 
 test('unauthenticated visitors are sent to the login page', async ({ page }) => {
   await page.goto(`/c/${DEMO_CIRCLE}/family`)
@@ -46,4 +46,29 @@ test('an invalid magic link shows a calm error', async ({ page }) => {
   await page.goto('/auth/callback?error=access_denied&error_description=expired')
   await expect(page.getByRole('heading', { name: 'Die Anmeldung hat nicht geklappt' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Neuen Link anfordern' })).toBeVisible()
+})
+
+test('sign-in with the 6-digit code from the same e-mail (any device, e.g. a phone)', async ({ page, request }) => {
+  const startedAt = Date.now()
+  await page.goto('/login')
+  await page.getByLabel('E-Mail-Adresse').fill(USERS.family2)
+  await page.getByRole('button', { name: 'Anmeldelink senden' }).click()
+  let code: string | undefined
+  await expect
+    .poll(async () => {
+      const res = await request.get(`${MAILPIT}/api/v1/search`, { params: { query: `to:"${USERS.family2}"` } })
+      const fresh = ((await res.json()) as { messages: { ID: string; Created: string }[] }).messages.find((m) => new Date(m.Created).getTime() >= startedAt - 1000)
+      if (!fresh) return undefined
+      const msg = (await (await request.get(`${MAILPIT}/api/v1/message/${fresh.ID}`)).json()) as { Subject: string; Text: string }
+      expect(msg.Subject).toBe('Ihr Anmeldelink für Memind')
+      code = msg.Text.match(/\b(\d{6})\b/)?.[1]
+      return code
+    }, { timeout: 15_000 })
+    .toBeTruthy()
+  await page.getByLabel('Code aus der E-Mail').fill('000000')
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+  await expect(page.getByText('Der Code stimmt nicht oder ist abgelaufen.', { exact: false })).toBeVisible()
+  await page.getByLabel('Code aus der E-Mail').fill(code!)
+  await page.getByRole('button', { name: 'Anmelden', exact: true }).click()
+  await expect(page.getByTestId('area-family')).toBeVisible()
 })

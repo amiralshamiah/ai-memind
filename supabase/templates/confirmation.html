@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="de">
+  <body style="font-family: Helvetica, Arial, sans-serif; font-size: 18px; color: #1a1a1a; line-height: 1.5">
+    <h2 style="color: #0f6b4a">Ihr Anmeldelink für Memind</h2>
+    <p>Tippen Sie auf den Link, um sich anzumelden:</p>
+    <p><a href="{{ .ConfirmationURL }}" style="color: #0f6b4a; font-weight: bold">Bei Memind anmelden</a></p>
+    <p>Oder geben Sie diesen Code in Memind ein:</p>
+    <p style="font-size: 32px; font-weight: bold; letter-spacing: 6px">{{ .Token }}</p>
+    <p style="color: #555">Link und Code sind eine Stunde gültig. Wenn Sie keine Anmeldung angefordert haben, können Sie diese E-Mail ignorieren.</p>
+  </body>
+</html>

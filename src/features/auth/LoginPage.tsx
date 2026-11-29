@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useLocation } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { Mail } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -23,6 +23,10 @@ export function LoginPage() {
   const [email, setEmail] = useState('')
   const [status, setStatus] = useState<Status>('idle')
   const [error, setError] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [checking, setChecking] = useState(false)
+  const [codeError, setCodeError] = useState<string | null>(null)
+  const navigate = useNavigate()
 
   if (session) return <Navigate to={next ?? '/'} replace />
 
@@ -48,6 +52,19 @@ export function LoginPage() {
     setStatus('sent')
   }
 
+  // The 6-digit code from the same e-mail: works on any device, also where the link cannot open the app.
+  async function onCode(e: FormEvent) {
+    e.preventDefault()
+    const token = code.replace(/\D/g, '')
+    if (token.length !== 6) return setCodeError(t('auth:codeInvalid'))
+    setChecking(true)
+    setCodeError(null)
+    const { error: verifyError } = await supabase.auth.verifyOtp({ email: email.trim(), token, type: 'email' })
+    setChecking(false)
+    if (verifyError) return setCodeError(t('auth:codeInvalid'))
+    navigate(next ?? '/', { replace: true })
+  }
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col justify-center gap-6 px-4 py-10">
       <div className="flex items-center gap-3">
@@ -69,6 +86,28 @@ export function LoginPage() {
             <Mail className="size-10 text-primary" aria-hidden />
             <CardTitle>{t('auth:sentTitle')}</CardTitle>
             <CardDescription>{t('auth:sentBody', { email: email.trim() })}</CardDescription>
+            <form onSubmit={onCode} noValidate className="mt-2 flex flex-col gap-3">
+              <Label htmlFor="code">{t('auth:codeLabel')}</Label>
+              <Input
+                id="code"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={7}
+                className="text-2xl tracking-[0.4em]"
+                value={code}
+                onChange={(e) => setCode(e.target.value)}
+                aria-invalid={codeError ? true : undefined}
+                aria-describedby={codeError ? 'code-error' : undefined}
+              />
+              {codeError && (
+                <p id="code-error" role="alert" className="font-semibold text-destructive">
+                  {codeError}
+                </p>
+              )}
+              <Button type="submit" size="lg" disabled={checking || code.replace(/\D/g, '').length !== 6}>
+                {checking ? t('auth:codeChecking') : t('auth:codeSubmit')}
+              </Button>
+            </form>
             <Button variant="link" className="self-start px-0" onClick={() => setStatus('idle')}>
               {t('auth:useOtherEmail')}
             </Button>
