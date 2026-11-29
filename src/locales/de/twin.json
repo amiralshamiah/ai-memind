@@ -36,5 +36,12 @@
   "errors": {
     "consent_required": "Dafür fehlt eine Einwilligung (KI-Verarbeitung oder Familienzugang).",
     "rate_limited": "Zu viele Fragen. Bitte eine Minute warten."
+  },
+  "drift": {
+    "title": "Die KI-Kopie weicht ab",
+    "body": "Beim Vergleich im {{month}} hat die KI-Kopie viele Fragen anders beantwortet als {{name}} selbst. Vertrauen Sie ihren Antworten weniger.",
+    "show": "Unterschiede ansehen",
+    "own": "{{name}}:",
+    "copy": "KI-Kopie:"
   }
 }

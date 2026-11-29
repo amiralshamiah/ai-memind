@@ -54,5 +54,6 @@
   "medTitle": "Deine Tabletten",
   "medDue": "{{name}}, {{dose}}",
   "medTaken": "Genommen",
-  "medThanks": "Danke, ist notiert."
+  "medThanks": "Danke, ist notiert.",
+  "readToday": "Noch einmal vorlesen"
 }

@@ -1,0 +1,23 @@
+// The same 20 questions as supabase/functions/_shared/drift/questions.ts (a test keeps them equal).
+export const DRIFT_QUESTIONS = [
+  'Was ist dir im Leben am wichtigsten?',
+  'Wie beginnst du gern deinen Tag?',
+  'Was machst du, wenn du nervös bist?',
+  'Worauf bist du stolz?',
+  'Was isst du am liebsten?',
+  'Welche Musik hörst du gern?',
+  'Wo bist du am liebsten?',
+  'Was bedeutet dir deine Familie?',
+  'Wie gehst du mit Streit um?',
+  'Was hat dich als Kind glücklich gemacht?',
+  'Was war deine Arbeit, und was mochtest du daran?',
+  'Wem vertraust du?',
+  'Was bringt dich zum Lachen?',
+  'Was ärgert dich?',
+  'Wie verbringst du einen freien Sonntag?',
+  'Was würdest du einem jungen Menschen raten?',
+  'Woran glaubst du?',
+  'Was tröstet dich, wenn du traurig bist?',
+  'Welcher Ort war dein schönstes Zuhause?',
+  'Wie möchtest du, dass man sich an dich erinnert?',
+] as const

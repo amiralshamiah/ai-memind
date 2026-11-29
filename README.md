@@ -97,3 +97,19 @@ docs/                SPEC.md, processors.md
 - [x] Phase 8 — voice and digital twin (ElevenLabs behind one interface, mock locally; twin answers always labelled)
 - [x] Phase 9 — doctor area and reports (counts only, §10 wording checklist tested, PDF on request, not stored)
 - [x] Phase 10 — legacy and sealed box (will confirmed while well; death reported by the guardian, two confirmations; sealed messages enforced by RLS)
+- [x] Phase 11 — adaptive patient mode, nightly job (idempotent, tested), archive/retention, drift check
+
+## Nightly job (phase 11)
+
+`pg_cron` calls `public.nightly_tick()` every hour; at 02:00 Europe/Berlin it calls the Edge Function
+`nightly` with the service role key. It reads the URL and key from Supabase Vault — set them once in the
+hosted project (SQL editor), never in a migration or the repository:
+
+```sql
+select vault.create_secret('https://<project-ref>.supabase.co/functions/v1', 'memind_functions_url');
+select vault.create_secret('<service role key>', 'memind_service_role_key');
+```
+
+Without these secrets (local development) the tick does nothing. To run the night by hand for one circle:
+`POST /functions/v1/nightly {"circle_id": "...", "day": "YYYY-MM-DD"}` as the subject or active guardian.
+Per circle and day it is idempotent: a second run leaves everything as it was (tested).

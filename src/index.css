@@ -101,6 +101,14 @@
   .patient-mode {
     font-size: 1.25rem;
   }
+  /* adaptive view (§11): early → larger, advanced → largest */
+  /* Tailwind sizes are rem-based, so the content is zoomed as a whole */
+  .patient-mode.patient-size-large > main {
+    zoom: 1.12;
+  }
+  .patient-mode.patient-size-larger > main {
+    zoom: 1.25;
+  }
   :focus-visible {
     outline: 3px solid var(--ring);
     outline-offset: 2px;

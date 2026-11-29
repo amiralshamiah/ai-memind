@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Volume2 } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
 import { CalendarHeart, Mic, Moon, Pill, Sun, Users, X } from 'lucide-react'
@@ -18,6 +19,9 @@ import { HintLadder } from '@/features/hints/HintLadder'
 import { useDoses } from '@/features/family/useDoses'
 import { dayLabel, relativeDay, timeLabel } from '@/features/family/time'
 import type { HintView } from '@/features/hints/types'
+import { speak } from '@/features/hints/speech'
+import { allowedPatientPage, stageView, todaySentence } from './stage'
+import { useLocation } from 'react-router'
 
 /**
  * Patient mode shell (§11): base font 20px, tap targets ≥ 56px, max 3 actions per screen,
@@ -25,21 +29,30 @@ import type { HintView } from '@/features/hints/types'
  */
 export function PatientLayout() {
   const { t } = useTranslation('patient')
-  const { circle_id } = useCircle()
+  const circle = useCircle()
+  const { circle_id } = circle
   const navigate = useNavigate()
+  const location = useLocation()
   const [unlocking, setUnlocking] = useState(false)
+  const view = stageView(circle.disease_stage)
   // Reloading or opening any other page keeps the device in patient mode.
   useEffect(() => {
     setPatientLock(circle_id)
   }, [circle_id])
   const base = areaPath(circle_id, 'patient')
+  const page = location.pathname.startsWith(`${base}/remember`) ? 'remember' : location.pathname.startsWith(`${base}/evening`) ? 'evening'
+    : location.pathname.startsWith(`${base}/person`) ? 'person' : 'today'
+  // pages the chosen view does not offer lead back to "Heute"
+  useEffect(() => {
+    if (!allowedPatientPage(view, page)) navigate(base, { replace: true })
+  }, [view, page, base, navigate])
   const tabs = [
     { to: base, label: t('tabs.today'), icon: Sun, end: true },
     { to: `${base}/remember`, label: t('tabs.remember'), icon: Mic, end: false },
     { to: `${base}/evening`, label: t('tabs.evening'), icon: Moon, end: false },
   ]
   return (
-    <div className="patient-mode flex min-h-dvh flex-col" data-testid="area-patient">
+    <div className={cn('patient-mode flex min-h-dvh flex-col', view.sizeClass)} data-testid="area-patient" data-stage={circle.disease_stage ?? 'well'}>
       {/* Leaving patient mode needs the PIN (§9.3). */}
       <div className="flex justify-end px-4 pt-3">
         <button
@@ -61,9 +74,16 @@ export function PatientLayout() {
           }}
         />
       )}
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4 pb-32">
+      <main className={cn('mx-auto flex w-full max-w-lg flex-1 flex-col gap-6 px-4', view.tabs ? 'pb-32' : 'pb-10')}>
+        {!view.tabs && page !== 'today' && (
+          <Link to={base} className="inline-flex min-h-14 items-center gap-2 self-start text-xl font-extrabold text-primary">
+            <Sun className="size-7" aria-hidden />
+            {t('tabs.today')}
+          </Link>
+        )}
         <Outlet />
       </main>
+      {view.tabs && (
       <nav
         aria-label={t('tabs.today')}
         className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)]"
@@ -85,6 +105,7 @@ export function PatientLayout() {
           </NavLink>
         ))}
       </nav>
+      )}
     </div>
   )
 }
@@ -93,24 +114,42 @@ export function PatientToday() {
   const { t } = useTranslation('patient')
   const circle = useCircle()
   const navigate = useNavigate()
-  const now = new Date()
+  const [now] = useState(() => new Date())
   const name = circle.nickname ?? circle.subject_name.split(' ')[0] ?? circle.subject_name
+  const view = stageView(circle.disease_stage)
+  const [visitText, setVisitText] = useState<string | null>(null)
+  const greeting = t(`greeting.${dayPart(now)}`, { name })
+  const sentence = todaySentence(greeting, formatPatientDate(now), visitText)
+  // audio first (§11 "advanced"): the screen reads itself once it is ready
+  const spoken = useRef(false)
+  useEffect(() => {
+    if (!view.autoRead || spoken.current || visitText === null) return
+    spoken.current = true
+    speak(sentence)
+  }, [view.autoRead, visitText, sentence])
   return (
     <>
       <header className="flex flex-col gap-1">
         <p className="text-xl font-semibold capitalize text-muted-foreground">{formatPatientDate(now)}</p>
-        <h1 className="text-4xl font-extrabold leading-tight">{t(`greeting.${dayPart(now)}`, { name })}</h1>
+        <h1 className="text-4xl font-extrabold leading-tight">{greeting}</h1>
       </header>
 
-      <Button size="patient" className="min-h-28" onClick={() => navigate(`${areaPath(circle.circle_id, 'patient')}/remember`, { state: { autoStart: true } })}>
-        <Mic aria-hidden />
-        {t('helpMeRemember')}
-      </Button>
+      {view.ask && (
+        <Button size="patient" className="min-h-28" onClick={() => navigate(`${areaPath(circle.circle_id, 'patient')}/remember`, { state: { autoStart: true } })}>
+          <Mic aria-hidden />
+          {t('helpMeRemember')}
+        </Button>
+      )}
+      {view.autoRead && (
+        <Button size="patient" className="min-h-28 justify-center" onClick={() => speak(sentence)} data-testid="read-today">
+          <Volume2 aria-hidden />
+          {t('readToday')}
+        </Button>
+      )}
 
-      <NextVisit />
-      <DueMedication />
-
-      <FacesGrid />
+      {view.visit && <NextVisit onText={setVisitText} />}
+      {view.medication && <DueMedication />}
+      {view.faces && <FacesGrid />}
     </>
   )
 }
@@ -342,17 +381,27 @@ interface Visit {
 }
 
 /** Next visit card with photo (§11, §12 phase 6). */
-function NextVisit() {
+function NextVisit({ onText }: { onText?: (text: string) => void }) {
   const { t } = useTranslation('patient')
   const { circle_id } = useCircle()
   const [visit, setVisit] = useState<Visit | null | undefined>(undefined)
+  const [prepared, setPrepared] = useState<{ person_id: string; appointment_id: string }[]>([])
   const urls = usePhotoUrls([visit?.photo_path])
   useEffect(() => {
-    void supabase.rpc('next_visit', { p_circle_id: circle_id }).then(({ data }) => setVisit(((data ?? []) as Visit[])[0] ?? null))
+    void Promise.all([supabase.rpc('next_visit', { p_circle_id: circle_id }), supabase.rpc('prepared_today', { p_circle_id: circle_id })]).then(([v, p]) => {
+      setVisit(((v.data ?? []) as Visit[])[0] ?? null)
+      setPrepared((p.data ?? []) as { person_id: string; appointment_id: string }[])
+    })
   }, [circle_id])
-  if (visit === undefined) return null
   const rel = visit ? relativeDay(visit.starts_at) : null
   const day = rel === 'today' ? t('today_word') : rel === 'tomorrow' ? t('tomorrow_word') : visit ? dayLabel(visit.starts_at) : ''
+  useEffect(() => {
+    if (visit === undefined || !onText) return
+    onText(visit ? `${t('visitAt', { day, time: timeLabel(visit.starts_at) })}${visit.person_name ? ` ${visit.person_name.split(' ')[0]}.` : '.'}` : '')
+  }, [visit, day, onText, t])
+  if (visit === undefined) return null
+  // the night prepared today's visitor (§7.6): one tap to their person card
+  const preparedPerson = visit && prepared.find((p) => p.appointment_id === visit.id)?.person_id
   return (
     <section className="flex flex-col gap-3 rounded-card bg-card p-6 shadow-sm" data-testid="next-visit">
       <h2 className="flex items-center gap-2 text-2xl font-extrabold">
@@ -372,7 +421,12 @@ function NextVisit() {
             <span className="text-lg text-muted-foreground">{visit.title}</span>
           </div>
         </div>
-      ) : (
+      ) : null}
+      {visit && preparedPerson ? (
+        <Button asChild size="patient" variant="outline" className="justify-center text-center">
+          <Link to={`${areaPath(circle_id, 'patient')}/person/${preparedPerson}`} data-testid="prepared-visitor">{t('hint.whoIsThis')}</Link>
+        </Button>
+      ) : visit ? null : (
         <p className="text-muted-foreground">{t('noVisit')}</p>
       )}
     </section>

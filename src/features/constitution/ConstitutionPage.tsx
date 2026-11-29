@@ -15,6 +15,7 @@ import { ReauthPanel } from '@/features/auth/ReauthPanel'
 import { ErrorText, PageHeader, Section } from '@/features/manage/PageHeader'
 import { formatDate } from '@/features/manage/format'
 import { canDecide, groupRules, lastReviewed, type Rule, type RuleStatus } from './logic'
+import { DriftQuestions } from './DriftQuestions'
 
 interface EvidenceMemory {
   id: string
@@ -176,6 +177,7 @@ export function ConstitutionPage({ backTo }: { backTo?: string }) {
       )}
 
       {isSubject && !circle.locked && <AddRule circleId={circle.circle_id} onAdded={load} />}
+      {isSubject && !circle.locked && <DriftQuestions circleId={circle.circle_id} hasConfirmed={groups.confirmed.length > 0} />}
     </div>
   )
 }

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import { TwinCard } from '@/features/twin/TwinPage'
+import { DriftAlert } from '@/features/twin/DriftAlert'
 import { DeathConfirmCard } from '@/features/legacy/LegacyPage'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -127,6 +128,7 @@ export function FamilyOverview() {
           <p className="text-muted-foreground">{t('overview.noVisit')}</p>
         )}
       </Section>
+      <DriftAlert />
       <TwinCard to={`${base}/twin`} />
       <Section title={t('overview.missingTitle')}>
         <p className="text-muted-foreground">{missing.length ? t('overview.missingIntro') : t('overview.nothingMissing')}</p>

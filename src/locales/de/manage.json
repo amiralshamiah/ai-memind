@@ -376,6 +376,19 @@
     "wait": "Wartezeit bis zum nächsten Hinweis: {{seconds}} Sekunden",
     "waitHint": "Kürzer hilft schneller, länger gibt mehr Zeit zum Nachdenken. Es gibt keinen sichtbaren Countdown.",
     "readAloud": "Hinweise vorlesen",
-    "saved": "Gespeichert"
+    "saved": "Gespeichert",
+    "viewTitle": "Ansicht im Erinnerungsmodus",
+    "viewHint": "Das ist eine Einstellung der Ansicht, keine Einschätzung der Gesundheit. Ändern können sie die Person selbst und ihre aktive Vertrauensperson.",
+    "viewReadOnly": "Die Ansicht ändern die Person selbst oder ihre aktive Vertrauensperson.",
+    "view": {
+      "well": "Vollständig",
+      "wellDesc": "Heute, Erinnern und Abend, mit allen Karten.",
+      "early": "Größer",
+      "earlyDesc": "Wie vollständig, mit größerer Schrift.",
+      "moderate": "Einfach",
+      "moderateDesc": "Ein großer Knopf und die Gesichter. Keine Leiste unten.",
+      "advanced": "Nur heute",
+      "advancedDesc": "Nur der heutige Tag mit dem nächsten Besuch, wird vorgelesen."
+    }
   }
 }

@@ -456,6 +456,10 @@
   "functions": {
     "person-consent": {
       "verify_jwt": false
+    },
+    // authenticates itself: the service role key (pg_cron) or a signed-in subject / active guardian
+    "nightly": {
+      "verify_jwt": false
     }
   },
 

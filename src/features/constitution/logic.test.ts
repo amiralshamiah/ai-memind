@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { DRIFT_QUESTIONS as BROWSER } from './driftQuestions'
+import { DRIFT_QUESTIONS as SERVER } from '../../../supabase/functions/_shared/drift/questions'
 import { canDecide, groupRules, lastReviewed, type Rule } from './logic'
 
 const rule = (id: string, status: Rule['status'], extra: Partial<Rule> = {}): Rule => ({
@@ -25,5 +27,12 @@ describe('constitution screen logic', () => {
   it('finds the last review', () => {
     expect(lastReviewed([rule('1', 'confirmed', { reviewed_at: '2026-11-01' }), rule('2', 'rejected', { reviewed_at: '2026-11-20' }), rule('3', 'proposed')])).toBe('2026-11-20')
     expect(lastReviewed([rule('1', 'proposed')])).toBeNull()
+  })
+})
+
+
+describe('drift questions (§7.7)', () => {
+  it('the browser asks exactly the questions the server compares', () => {
+    expect([...BROWSER]).toEqual([...SERVER])
   })
 })

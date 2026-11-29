@@ -86,5 +86,13 @@
     "confirmed_one": "1 Regel bestätigt.",
     "confirmed_other": "{{count}} Regeln bestätigt.",
     "open": "Ansehen"
+  },
+  "drift": {
+    "title": "Fragen für den Vergleich",
+    "intro": "Beantworte diese Fragen in deinen eigenen Worten. Einmal im Monat beantwortet deine KI-Kopie dieselben Fragen. Weicht sie stark ab, sieht deine Familie den Unterschied und weiß, dass sie der Kopie weniger trauen sollte.",
+    "progress": "{{done}} von {{total}} beantwortet",
+    "save": "Speichern",
+    "saved": "Gespeichert",
+    "needRules": "Sobald du die erste Regel bestätigt hast, kannst du diese Fragen beantworten."
   }
 }

@@ -27,7 +27,7 @@ export function getProvider(): AiProvider {
 export async function auditAiCall(
   admin: SupabaseClient,
   circleId: string,
-  actor: string,
+  actor: string | null,
   purpose: string,
   provider: string,
   model: string,
