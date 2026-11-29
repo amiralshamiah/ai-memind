@@ -111,7 +111,8 @@
       "speech": "Gesagt",
       "audio": "Tonaufnahme",
       "photo": "Foto",
-      "presence": "Erkannt"
+      "presence": "Erkannt",
+      "assist": "MeMind hat geholfen"
     },
     "question": "Frage",
     "recognized": "Erkannt: {{names}}",

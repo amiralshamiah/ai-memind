@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Volume2 } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
@@ -50,13 +50,19 @@ export function PatientLayout() {
     if (!allowedPatientPage(view, page)) navigate(base, { replace: true })
   }, [view, page, base, navigate])
   // PROTOTYP Begleitmodus: runs while "Heute" is open and the family switched it on
-  const [ambient, setAmbient] = useState<{ enabled: boolean; photoSeconds: number }>({ enabled: false, photoSeconds: 60 })
+  const [ambient, setAmbient] = useState({ enabled: false, photoSeconds: 60, hesitationSeconds: 4, hintEverySeconds: 8 })
   const [people, setPeople] = useState<CompanionPerson[]>([])
   const [photoPaths, setPhotoPaths] = useState<string[]>([])
   const photoUrls = usePhotoUrls(photoPaths)
   useEffect(() => {
-    void supabase.from('patient_settings').select('ambient_enabled, ambient_photo_seconds').eq('circle_id', circle_id).maybeSingle().then(({ data }) => {
-      if (data) setAmbient({ enabled: Boolean(data.ambient_enabled), photoSeconds: data.ambient_photo_seconds ?? 60 })
+    void supabase.from('patient_settings').select('ambient_enabled, ambient_photo_seconds, ambient_hesitation_seconds, hint_wait_seconds').eq('circle_id', circle_id).maybeSingle().then(({ data }) => {
+      if (data)
+        setAmbient({
+          enabled: Boolean(data.ambient_enabled),
+          photoSeconds: data.ambient_photo_seconds ?? 60,
+          hesitationSeconds: data.ambient_hesitation_seconds ?? 4,
+          hintEverySeconds: data.hint_wait_seconds ?? 8,
+        })
     })
     void supabase.rpc('patient_people', { p_circle_id: circle_id }).then(({ data }) => {
       const list = ((data ?? []) as { id: string; name: string; relation: string | null; life_status: string; photo_path: string | null }[]).filter((p) => p.life_status === 'living')
@@ -67,7 +73,16 @@ export function PatientLayout() {
   }, [circle_id])
   const pathsById = useRef<Record<string, string | null>>({})
   const companionPeople = people.map((p) => ({ ...p, photoUrl: pathsById.current[p.id] ? photoUrls[pathsById.current[p.id]!] : undefined }))
-  const companion = useCompanion({ circleId: circle_id, enabled: ambient.enabled && page === 'today', photoSeconds: ambient.photoSeconds, people: companionPeople })
+  const patientNames = useMemo(() => [...new Set([circle.nickname, circle.subject_name.split(' ')[0]].filter(Boolean) as string[])], [circle.nickname, circle.subject_name])
+  const companion = useCompanion({
+    circleId: circle_id,
+    enabled: ambient.enabled && page === 'today',
+    photoSeconds: ambient.photoSeconds,
+    people: companionPeople,
+    hesitationSeconds: ambient.hesitationSeconds,
+    hintEverySeconds: ambient.hintEverySeconds,
+    patientNames,
+  })
 
   const tabs = [
     { to: base, label: t('tabs.today'), icon: Sun, end: true },

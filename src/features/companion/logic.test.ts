@@ -1,3 +1,4 @@
+import { assistStep, classifyUtterance, isFiller, isRecognition } from './logic'
 import { describe, expect, it } from 'vitest'
 import { brainState, looksLikeQuestion, readingMs, shouldAnnounce, yourRelation } from './logic'
 import { looksLikeQuestion as serverRule } from '../../../supabase/functions/_shared/ambient/digest'
@@ -30,5 +31,42 @@ describe('Begleitmodus rules', () => {
   it('gives the patient time to read', () => {
     expect(readingMs('kurz')).toBe(6000)
     expect(readingMs('eins zwei drei vier fünf sechs sieben acht neun zehn elf zwölf dreizehn vierzehn fünfzehn sechzehn')).toBeGreaterThan(6000)
+  })
+})
+
+
+describe('conversation assist (automatic)', () => {
+  const names = ['Peter']
+  it.each([
+    ['Wo ist meine Brille?', 'self_question'],
+    ['Wie heißt nochmal mein Enkel?', 'self_question'],
+    ['Wo ist die Brille', 'self_question'],
+    ['Weißt du, wo meine Brille ist?', 'self_question'],
+    ['Erinnerst du dich an die Hochzeit?', 'question_to_patient'],
+    ['Peter, wann warst du in Bremen?', 'question_to_patient'],
+    ['Weißt du, wer ich bin?', 'who_am_i'],
+    ['Kennst du mich noch?', 'who_am_i'],
+    ['Ähm …', 'filler'],
+    ['Hmm, wie heißt sie noch', 'filler'],
+    ['Weiß ich nicht', 'filler'],
+    ['Ach ja, natürlich!', 'recognised'],
+    ['Genau, die Julia', 'recognised'],
+    ['Wir waren im Mai in Bremen.', 'statement'],
+  ])('"%s" → %s', (text, kind) => expect(classifyUtterance(text, names)).toBe(kind))
+
+  it('fillers and recognition', () => {
+    expect(isFiller('')).toBe(true)
+    expect(isFiller('Ich habe Kuchen gebacken.')).toBe(false)
+    expect(isRecognition('Stimmt, das war Julia.')).toBe(true)
+    expect(isRecognition('Ich weiß es nicht')).toBe(false)
+  })
+
+  it('waits for the patient first, then hints step by step, then stops', () => {
+    const base = { waitingSince: 0, hesitationMs: 4000, hintEveryMs: 8000, level: 0, maxLevel: 4 }
+    expect(assistStep({ ...base, now: 2000, lastHintAt: null })).toBe('wait')
+    expect(assistStep({ ...base, now: 4000, lastHintAt: null })).toBe('first_hint')
+    expect(assistStep({ ...base, now: 9000, lastHintAt: 4000, level: 1 })).toBe('wait')
+    expect(assistStep({ ...base, now: 12_000, lastHintAt: 4000, level: 1 })).toBe('next_hint')
+    expect(assistStep({ ...base, now: 99_000, lastHintAt: 4000, level: 4 })).toBe('done')
   })
 })

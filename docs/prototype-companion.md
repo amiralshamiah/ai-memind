@@ -19,6 +19,24 @@ While "Heute" is open in patient mode and the companion is switched on (Mehr →
 | Backup brain | `ambient` digest: visits, things said, described photos → memories (`source = 'ambient'`, `trust_tag = 'told'`) | `memories` |
 | Answers | a question said aloud (or typed) runs the hint function; facts from today's protocol are answered directly, life-story memories keep the graded ladder | patient home card, read aloud |
 
+## Automatic help in conversations (no button)
+
+Everything heard is classified (`src/features/companion/logic.ts`, tested):
+
+| Heard | Example | What MeMind does |
+| --- | --- | --- |
+| the patient's own question | "Wo ist meine Brille?", "Wie heißt nochmal mein Enkel?" | helps at once: facts from today directly, memories as a graded ladder |
+| a question to the patient | "Erinnerst du dich an die Hochzeit?", "Peter, wann …?" | waits (setting: 2–10 s); if no answer comes, quiet hints in the patient's own (cloned) voice, one by one |
+| "who am I?" | "Weißt du, wer ich bin?" | the person the camera recognised in the last 15 minutes: name ladder (relation → first sound → name) |
+| searching sounds | "ähm", "weiß nicht", "wie heißt sie noch" | the hesitation ends at once: the first hint follows |
+| recognition | "ach ja", "genau", "stimmt" | the help stops; counted as remembered |
+| an answer | any statement | the help steps back quietly |
+
+Every hint said aloud is written to the protocol ("MeMind hat geholfen"). Objects seen on photos (with
+vision) are kept with their place ("Brille → auf dem Sideboard"); the newest place answers "Wo ist …?".
+Speaker separation is a heuristic (grammar, names); with glasses, the wearer's own microphone channel and
+the vendor's speaker detection make it reliable.
+
 The family sees everything under **Protokoll** (day by day, photos, audio, recognised people, delete,
 "Zu Erinnerungen zusammenfassen"). The nightly job digests leftovers and deletes entries older than the
 retention setting (7/30/90 days).

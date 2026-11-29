@@ -15,10 +15,26 @@ const Body = z.discriminatedUnion('action', [
 ])
 
 const DESCRIBE = [
-  'Beschreibe kurz und sachlich auf Deutsch, was auf diesem Foto aus dem Alltag eines Menschen zu sehen ist.',
-  'Nenne den Ort und auffällige Gegenstände, besonders wo etwas liegt (z. B. Brille, Schlüssel, Telefon).',
-  'Keine Namen, keine Vermutungen über Personen oder Gefühle. Höchstens zwei Sätze.',
+  'Dieses Foto stammt aus dem Alltag eines Menschen mit Gedächtnisproblemen. Antworte nur mit JSON:',
+  '{"description": "höchstens zwei sachliche Sätze: Ort und was zu sehen ist", "objects": [{"name": "Brille", "place": "auf dem Sideboard neben dem grünen Buch"}]}.',
+  'In "objects" alltägliche Gegenstände, die man verlegen kann (Brille, Schlüssel, Telefon, Portemonnaie, Fernbedienung, Hörgerät, Tabletten, Tasche, Jacke), mit genauer Stelle.',
+  'Keine Namen, keine Vermutungen über Personen oder Gefühle. Deutsch.',
 ].join(' ')
+
+function parseDescription(text: string): { description: string; objects: { name: string; place: string }[] } {
+  try {
+    const j = JSON.parse(text.replace(/^```(json)?|```$/g, '').trim()) as { description?: unknown; objects?: unknown }
+    const objects = Array.isArray(j.objects)
+      ? (j.objects as { name?: unknown; place?: unknown }[])
+          .filter((o) => typeof o.name === 'string' && typeof o.place === 'string')
+          .map((o) => ({ name: String(o.name).slice(0, 60), place: String(o.place).slice(0, 160) }))
+          .slice(0, 8)
+      : []
+    return { description: typeof j.description === 'string' ? j.description.slice(0, 2000) : '', objects }
+  } catch {
+    return { description: text.slice(0, 2000), objects: [] }
+  }
+}
 
 Deno.serve(
   handle(async (req) => {
@@ -43,10 +59,10 @@ Deno.serve(
     if (!file) throw new HttpError(404, 'not_found')
     try {
       const res = await provider.describeImage(new Uint8Array(await file.arrayBuffer()), file.type || 'image/jpeg', DESCRIBE)
-      const description = res.text.slice(0, 2000)
-      await ctx.admin.from('ambient_segments').update({ description }).eq('id', s.id)
+      const { description, objects } = parseDescription(res.text)
+      await ctx.admin.from('ambient_segments').update({ description, objects }).eq('id', s.id)
       await auditAiCall(ctx.admin, s.circle_id, ctx.userId, 'ambient.describe', res.provider, res.model, res.usage)
-      return json({ description })
+      return json({ description, objects })
     } catch (err) {
       if (err instanceof AiUnavailable) return json({ description: null, reason: 'ai_unavailable' })
       throw err

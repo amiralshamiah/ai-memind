@@ -6,7 +6,7 @@ import { buildDigest, type KnownPerson, type Segment } from './digest.ts'
 
 export async function digest(a: SupabaseClient, circleId: string, actor: string | null) {
   const { data: segs, error } = await a.from('ambient_segments')
-    .select('id, kind, at, transcript, is_question, people, description')
+    .select('id, kind, at, transcript, is_question, people, description, objects')
     .eq('circle_id', circleId).eq('processed', false).order('at').limit(500)
   if (error) throw new Error('load failed')
   if (!segs?.length) return { memories: 0, segments: 0 }

@@ -34,6 +34,12 @@ describe('Begleitmodus digest', () => {
     expect(said[0]!.summary).toBe('Um 12:18 Uhr hast du gesagt: „Ich lege meine Brille auf das Sideboard“ „neben das grüne Buch“')
     expect(said[0]!.segment_ids).toEqual(['s1', 's2'])
   })
+  it('objects on photos become "where is" memories', () => {
+    const d = buildDigest([seg('p', '2026-11-29T11:18:00Z', { kind: 'photo', objects: [{ name: 'Brille', place: 'auf dem Sideboard neben dem grünen Buch' }, { name: '', place: 'x' }] })], people)
+    expect(d.filter((x) => x.title.startsWith('Wo:'))).toEqual([
+      expect.objectContaining({ title: 'Wo: Brille', summary: 'Brille lag um 12:18 Uhr auf dem Sideboard neben dem grünen Buch.' }),
+    ])
+  })
   it('described photos name who was there', () => {
     const d = buildDigest([seg('p', '2026-11-29T11:18:00Z', { kind: 'photo', description: 'Eine Lesebrille liegt auf dem Sideboard.', people: ['thomas'] })], people)
     expect(d.find((x) => x.title === 'Foto um 12:18')!.summary).toBe('Um 12:18 Uhr: Eine Lesebrille liegt auf dem Sideboard. Dabei: Thomas.')

@@ -349,7 +349,11 @@ Deno.serve(
 
     // PROTOTYP Begleitmodus: a fact from today's protocol ("Wo ist meine Brille?", "Wer war da?") is answered
     // directly, as a reminder; life-story memories keep the graded ladder (§7.3).
-    const top = candidates[0]!.m
+    const best = candidates[0]!
+    // the newest of the close protocol facts: the glasses are where they were seen last
+    const top = best.m.source === 'ambient'
+      ? candidates.filter((x) => x.m.source === 'ambient' && x.sim >= best.sim * 0.85).sort((a, b) => b.m.created_at.localeCompare(a.m.created_at))[0]!.m
+      : best.m
     if (top.source === 'ambient' && !gentleTopic) {
       const r = await insertRequest(ctx, {
         circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: top.id,

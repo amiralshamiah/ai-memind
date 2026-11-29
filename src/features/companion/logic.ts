@@ -1,10 +1,12 @@
 // PROTOTYP Begleitmodus: small, testable rules of the companion screen.
 
-export type Stage = 'ambient' | 'hearing' | 'thinking' | 'speaking' | 'answer' | 'paused' | 'off'
+/** waiting: someone asked the patient, who gets time first; assisting: quiet hints in the patient's voice */
+export type Stage = 'ambient' | 'hearing' | 'thinking' | 'speaking' | 'answer' | 'waiting' | 'assisting' | 'paused' | 'off'
 
 /** The brain animation for each stage (DualBrain). */
 export function brainState(stage: Stage): 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused' {
-  if (stage === 'ambient' || stage === 'hearing') return 'listening'
+  if (stage === 'ambient' || stage === 'hearing' || stage === 'waiting') return 'listening'
+  if (stage === 'assisting') return 'speaking'
   if (stage === 'thinking') return 'thinking'
   if (stage === 'speaking') return 'speaking'
   if (stage === 'paused' || stage === 'off') return 'paused'
@@ -37,4 +39,46 @@ export function shouldAnnounce(lastSeen: number | undefined, now: number, quietM
 /** Time to show an answer: about 2.5 words per second, at least 6 s. */
 export function readingMs(text: string): number {
   return Math.max(6000, Math.round((text.split(/\s+/).length / 2.5) * 1000) + 2000)
+}
+
+// ---------------------------------------------------------------------------
+// Conversation assist: who asks whom, hesitation, recognition (all automatic).
+
+export type Utterance = 'self_question' | 'question_to_patient' | 'who_am_i' | 'filler' | 'recognised' | 'statement'
+
+const norm = (t: string) => t.toLowerCase().normalize('NFC').replace(/[.,!…]+/g, ' ').replace(/\s+/g, ' ').trim()
+
+/** Sounds of searching for a word: "ähm", "weiß nicht", "wie heißt das noch". */
+export function isFiller(text: string): boolean {
+  const t = norm(text)
+  if (!t) return true
+  return /^((äh+m*|ähm|öh+m*|hm+|mh+|tja|also|moment|warte|na ja|naja|keine ahnung|weiß (ich )?nicht|ich weiß (es )?nicht|ich komm(e)? nicht drauf|mir fällt (es|das|der name)? ?nicht ein|wie hieß (der|die|das|er|sie) (noch|gleich)|wie heißt (der|die|das|er|sie) (noch|gleich)|da war doch was|warte mal)( |$))+/.test(t) && t.split(' ').length <= 8
+}
+
+/** "Ach ja", "genau", "stimmt": the patient found it. */
+export function isRecognition(text: string): boolean {
+  return /(^| )(ach ja|ach so|genau|stimmt|richtig|natürlich|jetzt weiß ich|ich erinnere mich|ja klar|na klar)( |$)/.test(norm(text))
+}
+
+/**
+ * Who asks whom. Questions to the patient ("Weißt du …", "Erinnerst du dich …", the patient's name) give
+ * the patient time first; questions the patient asks (first person, or plain "Wo ist …") get help at once.
+ */
+export function classifyUtterance(text: string, names: string[] = []): Utterance {
+  const t = norm(text)
+  if (isRecognition(text)) return 'recognised'
+  if (isFiller(text)) return 'filler'
+  if (!looksLikeQuestion(text)) return 'statement'
+  if (/(weißt|erkennst|kennst) du (noch )?(wer|wie) ich (bin|heiße)|wer bin ich|kennst du mich( noch)?|erkennst du mich|weißt du (noch )?meinen namen/.test(t)) return 'who_am_i'
+  const toPatient = /(^| )(du|dich|dir|dein\w*|erinnerst|weißt du|kennst du|sie noch)( |$)/.test(t) || names.some((n) => n && new RegExp(`(^| )${n.toLowerCase()}( |$)`).test(t))
+  const selfFirst = /(^| )(ich|mein\w*|mir|mich|wir|unser\w*)( |$)/.test(t)
+  if (toPatient && !selfFirst) return 'question_to_patient'
+  return 'self_question'
+}
+
+/** The next automatic step while the patient is helped. */
+export function assistStep(input: { waitingSince: number; now: number; hesitationMs: number; lastHintAt: number | null; hintEveryMs: number; level: number; maxLevel: number }): 'wait' | 'first_hint' | 'next_hint' | 'done' {
+  if (input.lastHintAt === null) return input.now - input.waitingSince >= input.hesitationMs ? 'first_hint' : 'wait'
+  if (input.level >= input.maxLevel) return 'done'
+  return input.now - input.lastHintAt >= input.hintEveryMs ? 'next_hint' : 'wait'
 }

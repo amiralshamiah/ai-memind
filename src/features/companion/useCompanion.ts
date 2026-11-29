@@ -8,7 +8,7 @@ import { SILENT, computeLevels, smoothLevels, type AudioLevels } from '@/feature
 import { speak, speakHint } from '@/features/hints/speech'
 import type { HintView } from '@/features/hints/types'
 import { buildReferences, descriptorsOf, matchDescriptors, type Reference } from './faces'
-import { looksLikeQuestion, readingMs, shouldAnnounce, yourRelation, type Stage } from './logic'
+import { assistStep, classifyUtterance, readingMs, shouldAnnounce, yourRelation, type Stage } from './logic'
 
 export interface CompanionPerson {
   id: string
@@ -21,6 +21,18 @@ export interface Exchange {
   question: string
   view: HintView | null
   at: number
+  /** self: the patient asked; other: someone asked the patient (help only after hesitation) */
+  mode: 'self' | 'other'
+  /** the current hint has been said aloud and is shown */
+  revealed: boolean
+}
+
+interface Assist {
+  view: HintView
+  question: string
+  mode: 'self' | 'other'
+  since: number
+  lastHintAt: number | null
 }
 
 export interface Sighting {
@@ -47,8 +59,23 @@ function speechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
 }
 
-export function useCompanion(opts: { circleId: string; enabled: boolean; photoSeconds: number; people: CompanionPerson[] }) {
-  const { circleId, enabled, photoSeconds, people } = opts
+export function useCompanion(opts: {
+  circleId: string
+  enabled: boolean
+  photoSeconds: number
+  people: CompanionPerson[]
+  /** seconds the patient gets to answer a question before the quiet help starts */
+  hesitationSeconds?: number
+  /** seconds between two automatic hints */
+  hintEverySeconds?: number
+  /** how others address the patient ("Peter, weißt du …") */
+  patientNames?: string[]
+}) {
+  const { circleId, enabled, photoSeconds, people, hesitationSeconds = 4, hintEverySeconds = 8, patientNames = [] } = opts
+  const namesRef = useRef(patientNames)
+  useEffect(() => {
+    namesRef.current = patientNames
+  }, [patientNames])
   const [stage, setStage] = useState<Stage>('ambient')
   const [paused, setPaused] = useState(false)
   const [interim, setInterim] = useState('')
@@ -57,7 +84,7 @@ export function useCompanion(opts: { circleId: string; enabled: boolean; photoSe
   const [announced, setAnnounced] = useState<Sighting | null>(null)
   const [status, setStatus] = useState({ mic: 'off', camera: 'off', speech: 'off', faces: 'off' })
   const levelsRef = useRef<AudioLevels>(SILENT)
-  const busy = useRef(false)
+  const busy = useRef(false) // a question is being looked up
   const lastSeen = useRef(new Map<string, number>())
   const refs = useRef<Reference[]>([])
   const peopleRef = useRef(people)
@@ -91,67 +118,186 @@ export function useCompanion(opts: { circleId: string; enabled: boolean; photoSe
   }, [])
 
   const saveSegment = useCallback(
-    async (row: { kind: 'speech' | 'audio' | 'photo' | 'presence'; transcript?: string; is_question?: boolean; storage_path?: string; people?: string[] }) => {
+    async (row: { kind: 'speech' | 'audio' | 'photo' | 'presence' | 'assist'; transcript?: string; is_question?: boolean; storage_path?: string; people?: string[] }) => {
       const { data } = await supabase.from('ambient_segments').insert({ circle_id: circleId, at: new Date().toISOString(), ...row }).select('id').single()
       return (data?.id as string | undefined) ?? null
     },
     [circleId],
   )
 
-  /** A question said aloud (or typed): answer it from the day's protocol and the memories. */
-  const ask = useCallback(
-    async (question: string) => {
+  const assist = useRef<Assist | null>(null)
+  const sightingsRef = useRef<Sighting[]>([])
+  useEffect(() => {
+    sightingsRef.current = sightings
+  }, [sightings])
+
+  /** Says the current hint in the patient's own voice (cloned, if allowed) and logs it for the family. */
+  const sayStep = useCallback(
+    (view: HintView) => {
+      const step = view.steps[view.steps.length - 1]
+      if (!step) return
+      void speakHint({ requestId: view.request_id, level: step.level, text: step.text, cloned: Boolean(view.cloned_voice) })
+      void saveSegment({ kind: 'assist', transcript: `${view.max_level > 1 ? `Hinweis ${step.level} von ${view.max_level}: ` : ''}${step.text}` })
+    },
+    [saveSegment],
+  )
+
+  const finish = useCallback(
+    (how: 'remembered' | 'close' | 'keep') => {
+      const a = assist.current
+      assist.current = null
+      if (a && how !== 'keep') void callFunction('hints', { action: how, request_id: a.view.request_id }).catch(() => undefined)
+      if (how === 'remembered') setExchange(null)
+      setStage('answer')
+      later(4000, 'ambient')
+    },
+    [later],
+  )
+
+  const reveal = useCallback(() => {
+    const a = assist.current
+    if (!a) return
+    a.lastHintAt = Date.now()
+    setExchange((e) => (e ? { ...e, view: a.view, revealed: true } : e))
+    const single = a.view.max_level <= 1
+    setStage(single || a.mode === 'self' ? 'speaking' : 'assisting')
+    sayStep(a.view)
+    if (single) {
+      // a fact from today's protocol: said once, then calm again
+      assist.current = null
+      later(readingMs(a.view.steps[a.view.steps.length - 1]?.text ?? ''), 'answer')
+    }
+  }, [later, sayStep])
+
+  const nextHint = useCallback(async () => {
+    const a = assist.current
+    if (!a) return
+    a.lastHintAt = Date.now() // no double step while the request runs
+    try {
+      const view = await callFunction<HintView>('hints', { action: 'next', request_id: a.view.request_id })
+      if (assist.current !== a) return
+      a.view = view
+      a.lastHintAt = Date.now()
+      setExchange((e) => (e ? { ...e, view, revealed: true } : e))
+      setStage('assisting')
+      sayStep(view)
+    } catch {
+      finish('keep')
+    }
+  }, [finish, sayStep])
+
+  /**
+   * Help with a question, fully automatic. The patient's own question is helped at once; a question someone
+   * asked the patient first gives the patient time (hesitation), then hints follow one by one, in the
+   * patient's voice, until the patient answers or recognises it.
+   */
+  const help = useCallback(
+    async (question: string, mode: 'self' | 'other', personId?: string) => {
       if (busy.current) return
       busy.current = true
-      setStage('hearing')
-      setExchange({ question, view: null, at: Date.now() })
-      await new Promise((r) => setTimeout(r, 700))
-      setStage('thinking')
+      if (assist.current) finish('close')
+      setExchange({ question, view: null, at: Date.now(), mode, revealed: false })
+      setStage(mode === 'self' ? 'hearing' : 'waiting')
+      const since = Date.now()
+      if (mode === 'self') {
+        await new Promise((r) => setTimeout(r, 600))
+        setStage('thinking')
+      }
       let view: HintView | null
       try {
         await callFunction('ambient', { action: 'digest', circle_id: circleId }).catch(() => undefined)
-        view = await callFunction<HintView>('hints', { action: 'ask', circle_id: circleId, question })
+        view = personId
+          ? await callFunction<HintView>('hints', { action: 'person', circle_id: circleId, person_id: personId })
+          : await callFunction<HintView>('hints', { action: 'ask', circle_id: circleId, question })
       } catch {
         view = null
       }
-      setExchange({ question, view, at: Date.now() })
-      setStage('speaking')
-      const step = view?.steps[view.steps.length - 1]
-      const text = step?.text ?? 'Ich finde gerade nichts dazu. Frag gern später noch einmal.'
-      if (view && step) void speakHint({ requestId: view.request_id, level: step.level, text, cloned: Boolean(view.cloned_voice) })
-      else speak(text)
-      later(readingMs(text), 'answer')
-      window.setTimeout(() => (busy.current = false), 1500)
+      busy.current = false
+      if (!view || view.status !== 'open') {
+        if (mode === 'other') {
+          // nothing to help with: stay quiet, the conversation goes on
+          setExchange(null)
+          setStage('ambient')
+          return
+        }
+        const text = view?.steps[0]?.text ?? 'Ich finde gerade nichts dazu. Frag gern später noch einmal.'
+        setExchange({ question, view, at: Date.now(), mode, revealed: true })
+        setStage('speaking')
+        speak(text)
+        later(readingMs(text), 'answer')
+        return
+      }
+      assist.current = { view, question, mode, since, lastHintAt: null }
+      if (mode === 'self') reveal()
     },
-    [circleId, later],
+    [circleId, finish, later, reveal],
   )
 
+  // the automatic clock: first hint after the hesitation, then the next ones while the patient searches
+  useEffect(() => {
+    if (!enabled || paused) return
+    const id = window.setInterval(() => {
+      const a = assist.current
+      if (!a) return
+      const step = assistStep({
+        waitingSince: a.since,
+        now: Date.now(),
+        hesitationMs: a.mode === 'self' ? 0 : hesitationSeconds * 1000,
+        lastHintAt: a.lastHintAt,
+        hintEveryMs: hintEverySeconds * 1000,
+        level: a.lastHintAt === null ? 0 : a.view.level,
+        maxLevel: a.view.max_level,
+      })
+      if (step === 'first_hint') reveal()
+      else if (step === 'next_hint') void nextHint()
+      else if (step === 'done' && a.lastHintAt && Date.now() - a.lastHintAt > hintEverySeconds * 1000) finish('close')
+    }, 400)
+    return () => window.clearInterval(id)
+  }, [enabled, paused, hesitationSeconds, hintEverySeconds, reveal, nextHint, finish])
+
+  /** Everything heard (or typed) goes through here: the system decides by itself whether to help. */
   const hear = useCallback(
     async (text: string) => {
       const t = text.trim()
       if (!t) return
-      const isQuestion = looksLikeQuestion(t)
-      await saveSegment({ kind: 'speech', transcript: t, is_question: isQuestion })
-      if (isQuestion) await ask(t)
+      const kind = classifyUtterance(t, namesRef.current)
+      await saveSegment({ kind: 'speech', transcript: t, is_question: kind.endsWith('question') || kind === 'who_am_i' })
+      const a = assist.current
+      if (kind === 'recognised') {
+        if (a) finish('remembered')
+        return
+      }
+      if (kind === 'filler') {
+        // searching for the word: help now instead of waiting the full hesitation
+        if (a && a.lastHintAt === null) a.since = Date.now() - hesitationSeconds * 1000
+        return
+      }
+      if (kind === 'statement') {
+        // an answer (from the patient or the others): the help steps back quietly
+        if (a) finish('close')
+        return
+      }
+      if (kind === 'who_am_i') {
+        const recent = [...sightingsRef.current].reverse().find((x) => Date.now() - Date.parse(x.at) < 15 * 60_000)
+        await help(t, 'other', recent?.personId)
+        return
+      }
+      await help(t, kind === 'self_question' ? 'self' : 'other')
     },
-    [ask, saveSegment],
+    [finish, help, hesitationSeconds, saveSegment],
   )
 
-  /** Next step or "I remember" on the shown hint (same ladder as patient mode). */
-  const hintAction = useCallback(async (action: 'next' | 'remembered' | 'close') => {
-    const req = exchange?.view?.request_id
-    if (!req) return
-    try {
-      const view = await callFunction<HintView>('hints', { action, request_id: req })
-      if (action === 'next') {
-        setExchange((e) => (e ? { ...e, view } : e))
-        const step = view.steps[view.steps.length - 1]
-        if (step) void speakHint({ requestId: view.request_id, level: step.level, text: step.text, cloned: Boolean(view.cloned_voice) })
-      } else setExchange(null)
-    } catch {
+  /** Manual buttons on the card (optional; everything also happens by itself). */
+  const hintAction = useCallback(
+    async (action: 'next' | 'remembered' | 'close') => {
+      if (action === 'next') return void nextHint()
+      if (assist.current) return finish(action)
+      const req = exchange?.view?.request_id
+      if (req) void callFunction('hints', { action, request_id: req }).catch(() => undefined)
       setExchange(null)
-    }
-  }, [exchange])
+    },
+    [exchange, finish, nextHint],
+  )
 
   // references of close people for recognition (on the device)
   useEffect(() => {

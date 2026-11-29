@@ -67,7 +67,7 @@ export function CompanionHero({ name }: { name: string }) {
     e.preventDefault()
     const q = question.trim()
     if (q.length < 2) return
-    void c.hear(q.endsWith('?') ? q : `${q}?`)
+    void c.hear(q) // typed like spoken: the same automatic decision (question, answer, "ach ja")
     setQuestion('')
     setTyping(false)
   }
@@ -101,25 +101,35 @@ export function CompanionHero({ name }: { name: string }) {
         <div className="flex items-center justify-between">
           <span className="flex items-center gap-1.5 text-xs font-extrabold tracking-widest text-primary uppercase">
             <span className="inline-block size-2 rounded-full bg-primary" aria-hidden />
-            {c.exchange ? t('companion.cardAnswer') : t('companion.cardActive')}
+            {!c.exchange ? t('companion.cardActive') : stage === 'assisting' || stage === 'waiting' ? t('companion.cardAssist') : t('companion.cardAnswer')}
           </span>
           <span className="rounded bg-secondary px-2 py-0.5 text-xs font-bold text-muted-foreground">Prototyp</span>
         </div>
         {c.exchange ? (
           <>
-            <p className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-xl font-bold text-primary" data-testid="companion-question">
-              <Mic className="size-5 shrink-0" aria-hidden />
-              {c.exchange.question}
-            </p>
+            <div className="flex flex-col gap-1">
+              <span className="text-sm font-bold text-muted-foreground">{c.exchange.mode === 'other' ? t('companion.askedYou') : t('companion.youAsked')}</span>
+              <p className="flex items-center gap-2 rounded-xl bg-secondary px-3 py-2 text-xl font-bold text-primary" data-testid="companion-question" data-mode={c.exchange.mode}>
+                <Mic className="size-5 shrink-0" aria-hidden />
+                {c.exchange.question}
+              </p>
+            </div>
             <div className="flex items-start gap-3">
               <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary" aria-hidden>
                 <Brain className="size-6" />
               </span>
               <div className="flex min-w-0 flex-col gap-1">
+                {view && view.max_level > 1 && c.exchange.revealed && (
+                  <span className="self-start rounded-full bg-secondary px-3 py-0.5 text-sm font-bold text-primary" data-testid="companion-hint-level">
+                    {t('companion.hintOf', { level: view.level, max: view.max_level })}
+                  </span>
+                )}
                 <p className="text-2xl font-extrabold leading-snug" data-testid="companion-answer">
-                  {step?.text ?? (stage === 'thinking' || stage === 'hearing' ? t('companion.thinking') : 'Ich finde gerade nichts dazu. Frag gern später noch einmal.')}
+                  {c.exchange.mode === 'other' && !c.exchange.revealed
+                    ? t('companion.takeTime')
+                    : (step?.text ?? (stage === 'thinking' || stage === 'hearing' ? t('companion.thinking') : 'Ich finde gerade nichts dazu. Frag gern später noch einmal.'))}
                 </p>
-                {step && (
+                {step && c.exchange.revealed && (
                   <span className="flex items-center gap-1 text-sm text-muted-foreground">
                     <BookOpen className="size-4" aria-hidden />
                     {fromProtocol ? t('companion.fromDay') : t('companion.fromMemory')}
@@ -127,10 +137,10 @@ export function CompanionHero({ name }: { name: string }) {
                 )}
               </div>
             </div>
-            {view?.status === 'open' && fromProtocol && (
+            {view?.status === 'open' && c.exchange.revealed && fromProtocol && (
               <Button size="patient" variant="outline" className="justify-center text-center" onClick={() => void c.hintAction('close')}>{t('hint.thanks')}</Button>
             )}
-            {view?.status === 'open' && !fromProtocol && (
+            {view?.status === 'open' && c.exchange.revealed && !fromProtocol && (
               <div className="flex flex-col gap-2">
                 <Button size="patient" className="justify-center text-center" onClick={() => void c.hintAction('remembered')}>{t('hint.remembered')}</Button>
                 {canMore && (

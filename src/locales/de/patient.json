@@ -102,6 +102,16 @@
         "Verbunden",
         "MeMind ist bei dir.",
         "Dein Gedächtnis. Immer an deiner Seite."
+      ],
+      "waiting": [
+        "Ich höre mit",
+        "Du hast Zeit.",
+        "Ich helfe nur, wenn du nicht weiterweißt."
+      ],
+      "assisting": [
+        "Leise Hilfe",
+        "Ich helfe dir leise.",
+        "Mit deiner eigenen Stimme, Schritt für Schritt."
       ]
     },
     "cardActive": "Begleitung aktiv",
@@ -122,6 +132,11 @@
     "wasHere": "{{name}} war da.",
     "seenAt": "Erkannt · {{time}} Uhr",
     "whoIsThis": "Wer ist das?",
-    "prototype": "Prototyp – nur intern. Nimmt Ton und Bilder auf, solange diese Seite offen ist."
+    "prototype": "Prototyp – nur intern. Nimmt Ton und Bilder auf, solange diese Seite offen ist.",
+    "askedYou": "Frage an dich",
+    "youAsked": "Deine Frage",
+    "takeTime": "Lass dir Zeit. Wenn du nicht weiterweißt, helfe ich dir leise.",
+    "hintOf": "Hinweis {{level}} von {{max}}",
+    "cardAssist": "Leise Hilfe"
   }
 }

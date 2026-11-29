@@ -2,12 +2,13 @@
 // Pure functions (tested): presence of known people, things said, described photos.
 export interface Segment {
   id: string
-  kind: 'speech' | 'audio' | 'photo' | 'presence'
+  kind: 'speech' | 'audio' | 'photo' | 'presence' | 'assist'
   at: string
   transcript: string | null
   is_question: boolean
   people: string[]
   description: string | null
+  objects?: { name: string; place: string }[]
 }
 
 export interface KnownPerson {
@@ -104,6 +105,22 @@ export function buildDigest(segments: Segment[], people: KnownPerson[]): MemoryD
       people: s.people.filter((id) => byId.has(id)),
       segment_ids: [s.id],
     })
+  }
+  // 4. where things are (from photos with vision): one memory per object and sighting; the newest wins in answers
+  for (const s of sorted.filter((x) => x.kind === 'photo' && x.objects?.length)) {
+    for (const o of s.objects!.slice(0, 8)) {
+      const name = o.name.trim()
+      const place = o.place.trim()
+      if (!name || !place) continue
+      drafts.push({
+        title: `Wo: ${name}`,
+        summary: `${name[0]!.toUpperCase()}${name.slice(1)} lag um ${timeOf(s.at)} Uhr ${place}.`.slice(0, 2000),
+        quote: null,
+        when_text: `${dateOf(s.at)} ${timeOf(s.at)}`,
+        people: [],
+        segment_ids: [s.id],
+      })
+    }
   }
   return drafts
 }

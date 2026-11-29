@@ -15,7 +15,11 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await admin().from('ambient_segments').insert({ circle_id: DEMO_CIRCLE, kind: 'presence', at: new Date(Date.now() - 20_000).toISOString(), people: ['00000000-0000-4000-c000-000000000002'] })
   })
   test.afterAll(async () => {
-    await admin().from('patient_settings').update({ ambient_enabled: false, ambient_photo_seconds: 60 }).eq('circle_id', DEMO_CIRCLE)
+    const a = admin()
+    await a.from('patient_settings').update({ ambient_enabled: false, ambient_photo_seconds: 60, ambient_hesitation_seconds: 4, hint_wait_seconds: 8 }).eq('circle_id', DEMO_CIRCLE)
+    // later specs expect the library as seeded: remove what the protocol produced
+    await a.from('memories').delete().eq('circle_id', DEMO_CIRCLE).eq('source', 'ambient')
+    await a.from('ambient_segments').delete().eq('circle_id', DEMO_CIRCLE)
   })
 
   test('opens by itself: brains, "Begleitmodus läuft", no "Hilf mir" button, who was here today', async ({ page }) => {
@@ -39,12 +43,52 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await page.getByRole('button', { name: 'Frage eintippen' }).click()
     await page.getByLabel('Deine Frage').fill('Wo ist meine Brille')
     await page.getByRole('button', { name: 'Fragen', exact: true }).click()
-    await expect(page.getByTestId('companion-question')).toHaveText('Wo ist meine Brille?')
+    await expect(page.getByTestId('companion-question')).toHaveText('Wo ist meine Brille')
     await expect(page.getByTestId('companion-answer')).toContainText('Ich lege meine Brille auf das Sideboard neben das grüne Buch.', { timeout: 20_000 })
     await expect(page.getByTestId('companion-label')).toHaveText(/Automatische Antwort|Verbunden/i)
     await expect(page.getByText('Aus deinem Tag')).toBeVisible()
     await page.getByRole('button', { name: 'Danke' }).click()
     await expect(page.getByTestId('companion-question')).toHaveCount(0)
+  })
+
+  test('someone asks the patient: time first, then quiet hints by themselves, stop on "ach ja"', async ({ page }) => {
+    await admin().from('patient_settings').update({ ambient_hesitation_seconds: 2, hint_wait_seconds: 5 }).eq('circle_id', DEMO_CIRCLE)
+    await admin().from('ambient_segments').insert({ circle_id: DEMO_CIRCLE, kind: 'presence', at: new Date(Date.now() - 10_000).toISOString(), people: ['00000000-0000-4000-c000-000000000002'] })
+    await signInWithMagicLink(page, USERS.subject)
+    await page.goto(`${C}/patient`)
+    await page.getByRole('button', { name: 'Frage eintippen' }).click()
+    await page.getByLabel('Deine Frage').fill('Weißt du, wer ich bin?')
+    await page.getByRole('button', { name: 'Fragen', exact: true }).click()
+
+    // the question was for the patient: MeMind waits first
+    await expect(page.getByTestId('companion-question')).toHaveAttribute('data-mode', 'other')
+    await expect(page.getByTestId('companion-answer')).toHaveText(/Lass dir Zeit/)
+    // no answer: the first quiet hint comes by itself, then the next one
+    await expect(page.getByTestId('companion-hint-level')).toHaveText(/^Hinweis \d von 4$/, { timeout: 15_000 })
+    const first = await page.getByTestId('companion-hint-level').innerText()
+    await expect(page.getByTestId('companion-hint-level')).not.toHaveText(first, { timeout: 15_000 })
+    await expect(page.getByTestId('companion-hero')).toHaveAttribute('data-stage', 'assisting')
+
+    // the patient remembers: the help stops
+    await page.getByRole('button', { name: 'Frage eintippen' }).click()
+    await page.getByLabel('Deine Frage').fill('Ach ja, Julia!')
+    await page.getByRole('button', { name: 'Fragen', exact: true }).click()
+    await expect(page.getByTestId('companion-question')).toHaveCount(0)
+
+    // the patient answers in time: no hint at all
+    await page.getByRole('button', { name: 'Frage eintippen' }).click()
+    await page.getByLabel('Deine Frage').fill('Erinnerst du dich an die Hochzeit?')
+    await page.getByRole('button', { name: 'Fragen', exact: true }).click()
+    await expect(page.getByTestId('companion-answer')).toHaveText(/Lass dir Zeit/)
+    await page.getByRole('button', { name: 'Frage eintippen' }).click()
+    await page.getByLabel('Deine Frage').fill('Ja, im Mai in Bremen.')
+    await page.getByRole('button', { name: 'Fragen', exact: true }).click()
+    await page.waitForTimeout(4000)
+    await expect(page.getByTestId('companion-hint-level')).toHaveCount(0)
+
+    // the family sees what MeMind did
+    const { data } = await admin().from('ambient_segments').select('transcript').eq('circle_id', DEMO_CIRCLE).eq('kind', 'assist')
+    expect((data ?? []).length).toBeGreaterThanOrEqual(2)
   })
 
   test('pause stops the recording', async ({ page }) => {
@@ -61,7 +105,8 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await page.getByRole('link', { name: 'Protokoll' }).first().click()
     await expect(page.getByTestId('protocol-page')).toBeVisible()
     await expect(page.getByTestId('protocol-list')).toContainText('Ich lege meine Brille auf das Sideboard')
-    await expect(page.getByTestId('protocol-entry').filter({ hasText: 'Frage' }).first()).toContainText('Wo ist meine Brille?')
+    await expect(page.getByTestId('protocol-entry').filter({ hasText: 'Wo ist meine Brille' }).first()).toContainText('Frage')
+    await expect(page.getByTestId('protocol-entry').filter({ hasText: 'MeMind hat geholfen' }).first()).toBeVisible()
     await expect(page.getByTestId('protocol-memories')).toContainText('Julia war da')
     await expect(page.getByTestId('protocol-entry').and(page.locator('[data-kind="photo"]')).first()).toBeVisible()
   })

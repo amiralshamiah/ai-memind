@@ -1,7 +1,7 @@
 // PROTOTYP – nur intern: the day's protocol of the Begleitmodus, for family and the subject.
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Camera, FileAudio, MessageSquareText, Trash2, UserCheck } from 'lucide-react'
+import { Brain, Camera, FileAudio, MessageSquareText, Trash2, UserCheck } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { supabase } from '@/lib/supabase'
@@ -12,7 +12,7 @@ import { timeLabel } from '@/features/family/time'
 
 interface Row {
   id: string
-  kind: 'speech' | 'audio' | 'photo' | 'presence'
+  kind: 'speech' | 'audio' | 'photo' | 'presence' | 'assist'
   at: string
   transcript: string | null
   is_question: boolean
@@ -21,7 +21,7 @@ interface Row {
   description: string | null
 }
 
-const ICON = { speech: MessageSquareText, audio: FileAudio, photo: Camera, presence: UserCheck } as const
+const ICON = { speech: MessageSquareText, audio: FileAudio, photo: Camera, presence: UserCheck, assist: Brain } as const
 const berlinDay = (d: Date) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin' }).format(d)
 
 export function ProtocolPage({ backTo }: { backTo?: string }) {
@@ -121,6 +121,7 @@ export function ProtocolPage({ backTo }: { backTo?: string }) {
                     {r.is_question && <Badge>{t('protocol.question')}</Badge>}
                   </div>
                   {r.kind === 'speech' && <p className="text-lg">„{r.transcript}“</p>}
+                  {r.kind === 'assist' && <p className="text-lg font-bold text-primary">{r.transcript}</p>}
                   {r.kind === 'presence' && <p className="text-lg font-bold">{t('protocol.presence', { names: who(r.people) })}</p>}
                   {r.kind === 'photo' && r.storage_path && urls[r.storage_path] && (
                     <img src={urls[r.storage_path]} alt="" className="max-h-60 w-full rounded-xl object-cover" />
