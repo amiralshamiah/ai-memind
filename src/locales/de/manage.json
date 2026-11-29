@@ -82,6 +82,8 @@
     "voiceDesc": "KI-Kopie der Stimme für Hinweise",
     "twin": "KI-Kopie ausprobieren",
     "twinDesc": "Fragen stellen und Antworten prüfen",
+    "protocol": "Tagesprotokoll",
+    "protocolDesc": "Was der Begleitmodus heute aufgezeichnet hat (Prototyp)",
     "reports": "Berichte",
     "reportsDesc": "Wie Memind genutzt wurde, pro Woche und Monat",
     "legacy": "Vermächtnis",
@@ -389,6 +391,14 @@
       "moderateDesc": "Ein großer Knopf und die Gesichter. Keine Leiste unten.",
       "advanced": "Nur heute",
       "advancedDesc": "Nur der heutige Tag mit dem nächsten Besuch, wird vorgelesen."
-    }
+    },
+    "companionTitle": "Begleitmodus (Prototyp – nur intern)",
+    "companionBody": "Solange „Heute“ im Erinnerungsmodus offen ist, nimmt das Gerät Ton auf, schreibt Gesagtes mit, macht regelmäßig ein Foto der Umgebung und erkennt vertraute Menschen. Daraus entsteht das Tagesprotokoll. Nur für interne Tests: vor einer echten Nutzung ist eine rechtliche Prüfung nötig.",
+    "companionOn": "Begleitmodus einschalten",
+    "companionPhoto": "Foto der Umgebung alle",
+    "companionKeep": "Tagesprotokoll aufbewahren",
+    "seconds": "{{count}} Sekunden",
+    "minutes": "{{count}} Minuten",
+    "days": "{{count}} Tage"
   }
 }

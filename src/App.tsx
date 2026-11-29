@@ -56,6 +56,7 @@ const ReportsPage = lazy(() => manage().then((m) => ({ default: m.ReportsPage })
 const ReportPage = lazy(() => manage().then((m) => ({ default: m.ReportPage })))
 const LegacyPage = lazy(() => manage().then((m) => ({ default: m.LegacyPage })))
 const MessagesPage = lazy(() => manage().then((m) => ({ default: m.MessagesPage })))
+const ProtocolPage = lazy(() => manage().then((m) => ({ default: m.ProtocolPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
 const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
 const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
@@ -120,6 +121,7 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       {segment === 'family' && <Route path="constitution" element={page(ConstitutionPage)} />}
       {segment !== 'doctor' && <Route path="voice" element={page(VoicePage)} />}
       {segment === 'me' && <Route path="twin" element={page(TwinPage)} />}
+      {segment === 'me' && <Route path="protocol" element={page(ProtocolPage)} />}
       {segment !== 'doctor' && <Route path="legacy" element={page(LegacyPage)} />}
       {segment === 'family' && <Route path="messages" element={page(MessagesPage)} />}
       {segment !== 'doctor' && (
@@ -200,6 +202,7 @@ export function App() {
                 <Route path="appointments" element={<FamilyAppointments />} />
                 <Route path="medications" element={<FamilyMedications />} />
                 <Route path="twin" element={<TwinPage />} />
+                <Route path="protocol" element={<ProtocolPage />} />
                 {hubRoutes('family', 'more', { consents: true })}
               </Route>
             </Route>

@@ -9,7 +9,8 @@ import { SILENT, type AudioLevels } from './audioLevels'
  * listening – receiving: bits flow human → digital, driven by the voice
  * thinking  – recalling: bits flow digital → human
  */
-export type BrainState = 'idle' | 'listening' | 'thinking'
+/** speaking: signals flow to the human brain (an answer); paused: calm and dim (companion paused) */
+export type BrainState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'paused'
 
 // Scene coordinates (the layout is scaled to the element width).
 const W = 760
@@ -135,8 +136,10 @@ export function DualBrain({
       let r = Math.random() * w.reduce((x, y) => x + y, 0)
       let link = 0
       while (link < w.length - 1 && (r -= w[link] as number) > 0) link++
-      const dur = state === 'listening' ? 2.1 - lv.level * 0.9 : state === 'thinking' ? 1.5 : 3.4
-      bits.push({ link, born: t, dur, glyph: Math.random() < 0.5 ? '0' : '1', reverse: state === 'thinking' })
+      const dur = state === 'listening' ? 2.1 - lv.level * 0.9 : state === 'thinking' ? 1.5 : state === 'speaking' ? 1.8 : state === 'paused' ? 5 : 3.4
+      // thinking: both directions (connecting memories); speaking: the answer flows to the human brain
+      const reverse = state === 'speaking' ? true : state === 'thinking' ? Math.random() < 0.5 : false
+      bits.push({ link, born: t, dur, glyph: Math.random() < 0.5 ? '0' : '1', reverse })
       if (bits.length > 40) bits.shift()
     }
 
@@ -246,7 +249,7 @@ export function DualBrain({
       last = now
       const lv = state === 'listening' ? (levelsRef?.current ?? SILENT) : SILENT
 
-      const rate = state === 'listening' ? 0.8 + lv.level * 14 : state === 'thinking' ? 6 : 0.45
+      const rate = state === 'listening' ? 0.8 + lv.level * 14 : state === 'thinking' ? 6 : state === 'speaking' ? 4 : state === 'paused' ? 0.15 : 0.45
       spawnAcc += rate * dt
       while (spawnAcc >= 1) {
         spawnAcc -= 1
@@ -267,10 +270,10 @@ export function DualBrain({
         }
       }
       // idle twinkles: the digital brain is always quietly "on"
-      if (Math.random() < dt * (state === 'idle' ? 1.2 : 2.5)) addSpark(t, 'digital', DIGITAL_NODES, DIGITAL, 12)
+      if (Math.random() < dt * (state === 'idle' ? 1.2 : state === 'paused' ? 0.3 : 2.5)) addSpark(t, 'digital', DIGITAL_NODES, DIGITAL, 12)
       if (state === 'listening' && Math.random() < dt * lv.level * 10) addSpark(t, 'human', HUMAN_NODES, HUMAN, 14)
 
-      const targetWarm = state === 'listening' ? lv.level : 0
+      const targetWarm = state === 'listening' ? lv.level : state === 'speaking' ? 0.55 : 0
       warm += (targetWarm - warm) * Math.min(1, dt * (targetWarm > warm ? 8 : 1.5))
       flash *= Math.exp(-dt * 2.2)
 
@@ -315,7 +318,7 @@ export function DualBrain({
       aria-hidden
       data-testid="dual-brain"
       data-state={state}
-      className={cn('relative aspect-[760/300] w-full select-none', className)}
+      className={cn('relative aspect-[760/300] w-full select-none transition-[filter,opacity] duration-700', state === 'paused' && 'opacity-60 saturate-50', className)}
     >
       <canvas ref={backRef} className="absolute inset-0 size-full" />
       <img

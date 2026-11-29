@@ -1,0 +1,357 @@
+// PROTOTYP – nur intern: Begleitmodus. While patient mode is open: microphone (levels, audio chunks,
+// live speech-to-text in the browser), camera photos of the surroundings, recognition of close people,
+// and automatic answers to questions said aloud. See docs/prototype-companion.md.
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { supabase } from '@/lib/supabase'
+import { callFunction } from '@/lib/functions'
+import { SILENT, computeLevels, smoothLevels, type AudioLevels } from '@/features/voice/audioLevels'
+import { speak, speakHint } from '@/features/hints/speech'
+import type { HintView } from '@/features/hints/types'
+import { buildReferences, descriptorsOf, matchDescriptors, type Reference } from './faces'
+import { looksLikeQuestion, readingMs, shouldAnnounce, yourRelation, type Stage } from './logic'
+
+export interface CompanionPerson {
+  id: string
+  name: string
+  relation: string | null
+  photoUrl?: string
+}
+
+export interface Exchange {
+  question: string
+  view: HintView | null
+  at: number
+}
+
+export interface Sighting {
+  personId: string
+  at: string
+}
+
+interface SpeechRecognitionLike {
+  lang: string
+  continuous: boolean
+  interimResults: boolean
+  onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null
+  onend: (() => void) | null
+  onstart: (() => void) | null
+  onerror: ((e: { error: string }) => void) | null
+  start(): void
+  stop(): void
+}
+
+const AUDIO_CHUNK_MS = 60_000
+
+function speechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
+  const w = window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike }
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null
+}
+
+export function useCompanion(opts: { circleId: string; enabled: boolean; photoSeconds: number; people: CompanionPerson[] }) {
+  const { circleId, enabled, photoSeconds, people } = opts
+  const [stage, setStage] = useState<Stage>('ambient')
+  const [paused, setPaused] = useState(false)
+  const [interim, setInterim] = useState('')
+  const [exchange, setExchange] = useState<Exchange | null>(null)
+  const [sightings, setSightings] = useState<Sighting[]>([])
+  const [announced, setAnnounced] = useState<Sighting | null>(null)
+  const [status, setStatus] = useState({ mic: 'off', camera: 'off', speech: 'off', faces: 'off' })
+  const levelsRef = useRef<AudioLevels>(SILENT)
+  const busy = useRef(false)
+  const lastSeen = useRef(new Map<string, number>())
+  const refs = useRef<Reference[]>([])
+  const peopleRef = useRef(people)
+  useEffect(() => {
+    peopleRef.current = people
+  }, [people])
+  const stageTimer = useRef<number | undefined>(undefined)
+
+  // today's sightings (also those before this screen was opened)
+  useEffect(() => {
+    if (!enabled) return
+    const start = new Date()
+    start.setHours(0, 0, 0, 0)
+    void supabase
+      .from('ambient_segments')
+      .select('people, at')
+      .eq('circle_id', circleId)
+      .eq('kind', 'presence')
+      .gte('at', start.toISOString())
+      .order('at')
+      .then(({ data }) => {
+        const list = ((data ?? []) as { people: string[]; at: string }[]).flatMap((r) => r.people.map((personId) => ({ personId, at: r.at })))
+        for (const s of list) lastSeen.current.set(s.personId, Date.parse(s.at))
+        setSightings(list)
+      })
+  }, [circleId, enabled])
+
+  const later = useCallback((ms: number, next: Stage) => {
+    window.clearTimeout(stageTimer.current)
+    stageTimer.current = window.setTimeout(() => setStage((s) => (s === 'paused' || s === 'off' ? s : next)), ms)
+  }, [])
+
+  const saveSegment = useCallback(
+    async (row: { kind: 'speech' | 'audio' | 'photo' | 'presence'; transcript?: string; is_question?: boolean; storage_path?: string; people?: string[] }) => {
+      const { data } = await supabase.from('ambient_segments').insert({ circle_id: circleId, at: new Date().toISOString(), ...row }).select('id').single()
+      return (data?.id as string | undefined) ?? null
+    },
+    [circleId],
+  )
+
+  /** A question said aloud (or typed): answer it from the day's protocol and the memories. */
+  const ask = useCallback(
+    async (question: string) => {
+      if (busy.current) return
+      busy.current = true
+      setStage('hearing')
+      setExchange({ question, view: null, at: Date.now() })
+      await new Promise((r) => setTimeout(r, 700))
+      setStage('thinking')
+      let view: HintView | null
+      try {
+        await callFunction('ambient', { action: 'digest', circle_id: circleId }).catch(() => undefined)
+        view = await callFunction<HintView>('hints', { action: 'ask', circle_id: circleId, question })
+      } catch {
+        view = null
+      }
+      setExchange({ question, view, at: Date.now() })
+      setStage('speaking')
+      const step = view?.steps[view.steps.length - 1]
+      const text = step?.text ?? 'Ich finde gerade nichts dazu. Frag gern später noch einmal.'
+      if (view && step) void speakHint({ requestId: view.request_id, level: step.level, text, cloned: Boolean(view.cloned_voice) })
+      else speak(text)
+      later(readingMs(text), 'answer')
+      window.setTimeout(() => (busy.current = false), 1500)
+    },
+    [circleId, later],
+  )
+
+  const hear = useCallback(
+    async (text: string) => {
+      const t = text.trim()
+      if (!t) return
+      const isQuestion = looksLikeQuestion(t)
+      await saveSegment({ kind: 'speech', transcript: t, is_question: isQuestion })
+      if (isQuestion) await ask(t)
+    },
+    [ask, saveSegment],
+  )
+
+  /** Next step or "I remember" on the shown hint (same ladder as patient mode). */
+  const hintAction = useCallback(async (action: 'next' | 'remembered' | 'close') => {
+    const req = exchange?.view?.request_id
+    if (!req) return
+    try {
+      const view = await callFunction<HintView>('hints', { action, request_id: req })
+      if (action === 'next') {
+        setExchange((e) => (e ? { ...e, view } : e))
+        const step = view.steps[view.steps.length - 1]
+        if (step) void speakHint({ requestId: view.request_id, level: step.level, text: step.text, cloned: Boolean(view.cloned_voice) })
+      } else setExchange(null)
+    } catch {
+      setExchange(null)
+    }
+  }, [exchange])
+
+  // references of close people for recognition (on the device)
+  useEffect(() => {
+    if (!enabled || paused) return
+    const withPhotos = people.filter((p) => p.photoUrl) as Required<CompanionPerson>[]
+    if (!withPhotos.length || refs.current.length) return
+    let active = true
+    setStatus((s) => ({ ...s, faces: 'loading' }))
+    buildReferences(withPhotos.map((p) => ({ id: p.id, photoUrl: p.photoUrl })))
+      .then((r) => {
+        if (!active) return
+        refs.current = r
+        setStatus((s) => ({ ...s, faces: r.length ? 'ready' : 'none' }))
+      })
+      .catch(() => active && setStatus((s) => ({ ...s, faces: 'error' })))
+    return () => {
+      active = false
+    }
+  }, [enabled, paused, people])
+
+  // capture: microphone, speech recognition, camera
+  useEffect(() => {
+    if (!enabled || paused) {
+      levelsRef.current = SILENT
+      return
+    }
+    let stopped = false
+    const cleanups: (() => void)[] = []
+
+    // 1. microphone: levels for the brain + audio chunks
+    void (async () => {
+      if (!navigator.mediaDevices?.getUserMedia) return setStatus((s) => ({ ...s, mic: 'unsupported' }))
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } })
+        if (stopped) return stream.getTracks().forEach((t) => t.stop())
+        setStatus((s) => ({ ...s, mic: 'on' }))
+        const ctx = new AudioContext()
+        const src = ctx.createMediaStreamSource(stream)
+        const an = ctx.createAnalyser()
+        an.fftSize = 512
+        src.connect(an)
+        const time = new Uint8Array(an.fftSize)
+        const freq = new Uint8Array(an.frequencyBinCount)
+        let raf = 0
+        const tick = () => {
+          an.getByteTimeDomainData(time)
+          an.getByteFrequencyData(freq)
+          levelsRef.current = smoothLevels(levelsRef.current, computeLevels(time, freq))
+          raf = requestAnimationFrame(tick)
+        }
+        raf = requestAnimationFrame(tick)
+        let recorder: MediaRecorder | null = null
+        let chunkTimer = 0
+        const record = () => {
+          if (stopped || typeof MediaRecorder === 'undefined') return
+          const parts: Blob[] = []
+          recorder = new MediaRecorder(stream)
+          recorder.ondataavailable = (e) => e.data.size && parts.push(e.data)
+          recorder.onstop = () => {
+            const blob = new Blob(parts, { type: recorder?.mimeType || 'audio/webm' })
+            if (blob.size > 2000) {
+              const path = `${circleId}/ambient/${crypto.randomUUID()}.webm`
+              void supabase.storage.from('audio').upload(path, blob, { contentType: blob.type }).then(({ error }) => {
+                if (!error) void saveSegment({ kind: 'audio', storage_path: path })
+              })
+            }
+            if (!stopped) record()
+          }
+          recorder.start()
+          chunkTimer = window.setTimeout(() => recorder?.state === 'recording' && recorder.stop(), AUDIO_CHUNK_MS)
+        }
+        record()
+        cleanups.push(() => {
+          cancelAnimationFrame(raf)
+          window.clearTimeout(chunkTimer)
+          if (recorder?.state === 'recording') recorder.stop()
+          stream.getTracks().forEach((t) => t.stop())
+          void ctx.close()
+          levelsRef.current = SILENT
+        })
+      } catch {
+        setStatus((s) => ({ ...s, mic: 'denied' }))
+      }
+    })()
+
+    // 2. speech → text in the browser (Chrome, Safari)
+    const Ctor = speechRecognitionCtor()
+    if (Ctor) {
+      const rec = new Ctor()
+      rec.lang = 'de-DE'
+      rec.continuous = true
+      rec.interimResults = true
+      rec.onresult = (e) => {
+        let partial = ''
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i]!
+          if (r.isFinal) void hear(r[0].transcript)
+          else partial += r[0].transcript
+        }
+        setInterim(partial)
+        if (partial && !busy.current) setStage('hearing')
+        else if (!partial && !busy.current) setStage((s) => (s === 'hearing' ? 'ambient' : s))
+      }
+      rec.onerror = (e) => setStatus((s) => ({ ...s, speech: e.error === 'not-allowed' ? 'denied' : 'error' }))
+      rec.onend = () => {
+        if (!stopped) window.setTimeout(() => !stopped && rec.start(), 400)
+      }
+      rec.onstart = () => setStatus((s) => ({ ...s, speech: 'on' }))
+      try {
+        rec.start()
+      } catch {
+        queueMicrotask(() => setStatus((s) => ({ ...s, speech: 'error' })))
+      }
+      cleanups.push(() => {
+        rec.onend = null
+        rec.stop()
+      })
+    } else queueMicrotask(() => setStatus((s) => ({ ...s, speech: 'unsupported' })))
+
+    // 3. camera: a photo of the surroundings every photoSeconds; recognise close people
+    void (async () => {
+      if (!navigator.mediaDevices?.getUserMedia) return
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment', width: { ideal: 1280 } } })
+        if (stopped) return stream.getTracks().forEach((t) => t.stop())
+        const video = document.createElement('video')
+        video.muted = true
+        video.playsInline = true
+        video.srcObject = stream
+        await video.play()
+        setStatus((s) => ({ ...s, camera: 'on' }))
+        const snap = async () => {
+          if (stopped || !video.videoWidth) return
+          const scale = Math.min(1, 1024 / Math.max(video.videoWidth, video.videoHeight))
+          const canvas = document.createElement('canvas')
+          canvas.width = Math.round(video.videoWidth * scale)
+          canvas.height = Math.round(video.videoHeight * scale)
+          canvas.getContext('2d')?.drawImage(video, 0, 0, canvas.width, canvas.height)
+          let found: string[] = []
+          if (refs.current.length) {
+            try {
+              found = matchDescriptors(await descriptorsOf(canvas), refs.current)
+            } catch {
+              found = []
+            }
+          }
+          const blob = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/jpeg', 0.8))
+          if (blob) {
+            const path = `${circleId}/ambient/${crypto.randomUUID()}.jpg`
+            const { error } = await supabase.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg' })
+            if (!error) {
+              const id = await saveSegment({ kind: 'photo', storage_path: path, people: found })
+              if (id) void callFunction('ambient', { action: 'describe', segment_id: id }).catch(() => undefined)
+            }
+          }
+          const now = Date.now()
+          const fresh = found.filter((id) => shouldAnnounce(lastSeen.current.get(id), now))
+          for (const id of found) lastSeen.current.set(id, now)
+          if (fresh.length) {
+            await saveSegment({ kind: 'presence', people: fresh })
+            const at = new Date().toISOString()
+            setSightings((list) => [...list, ...fresh.map((personId) => ({ personId, at }))])
+            const p = peopleRef.current.find((x) => x.id === fresh[0])
+            if (p) {
+              setAnnounced({ personId: p.id, at })
+              const rel = yourRelation(p.relation)
+              if (!busy.current) speak(`${p.name.split(' ')[0]} ist da.${rel ? ` ${rel}.` : ''}`)
+            }
+          }
+        }
+        const first = window.setTimeout(() => void snap(), 4000)
+        const every = window.setInterval(() => void snap(), photoSeconds * 1000)
+        cleanups.push(() => {
+          window.clearTimeout(first)
+          window.clearInterval(every)
+          stream.getTracks().forEach((t) => t.stop())
+        })
+      } catch {
+        setStatus((s) => ({ ...s, camera: 'denied' }))
+      }
+    })()
+
+    return () => {
+      stopped = true
+      cleanups.forEach((c) => c())
+      setStage('ambient') // the next start begins calm
+      setStatus({ mic: 'off', camera: 'off', speech: 'off', faces: refs.current.length ? 'ready' : 'off' })
+    }
+  }, [enabled, paused, circleId, photoSeconds, hear, saveSegment])
+
+  // the screen is hidden: pause (the browser would cut the microphone anyway)
+  useEffect(() => {
+    const onVis = () => document.hidden && setPaused(true)
+    document.addEventListener('visibilitychange', onVis)
+    return () => document.removeEventListener('visibilitychange', onVis)
+  }, [])
+
+  useEffect(() => () => window.clearTimeout(stageTimer.current), [])
+
+  // what the screen shows: off and paused come from the switches, the rest from the conversation
+  const shown: Stage = !enabled ? 'off' : paused ? 'paused' : stage
+  return { stage: shown, paused, setPaused, levelsRef, interim, exchange, hintAction, sightings, announced, status, hear }
+}

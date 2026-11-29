@@ -122,3 +122,48 @@
     }
   }
 }
+
+/* PROTOTYP Begleitmodus (design "memind-pulse") */
+@layer components {
+  .companion-pulse::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 9999px;
+    border: 2px solid var(--primary);
+    opacity: 0.5;
+    animation: companion-ring 2.4s ease-out infinite;
+  }
+  .companion-dot {
+    animation: companion-blink 1.8s ease-in-out infinite;
+  }
+  .neural-wave span {
+    display: block;
+    width: 3px;
+    border-radius: 2px;
+    opacity: 0.75;
+    transform-origin: center;
+    animation: neural-bar 1.4s ease-in-out infinite;
+  }
+  .neural-wave.wave-thinking span { animation-duration: 0.6s; }
+  .neural-wave.wave-hearing span,
+  .neural-wave.wave-speaking span { animation-duration: 0.9s; }
+  .neural-wave.wave-paused span { animation: none; opacity: 0.3; }
+  .companion-stage {
+    transition: box-shadow 0.8s ease, background 0.8s ease;
+  }
+  .companion-stage.glow-hearing { background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, #e2876b 14%, transparent), transparent 70%); }
+  .companion-stage.glow-thinking { background: radial-gradient(ellipse at 50% 50%, color-mix(in srgb, var(--primary) 16%, transparent), transparent 70%); }
+  .companion-stage.glow-speaking { background: radial-gradient(ellipse at 70% 50%, color-mix(in srgb, var(--primary) 20%, transparent), transparent 70%); }
+}
+@keyframes companion-ring {
+  0% { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+@keyframes companion-blink {
+  50% { opacity: 0.35; }
+}
+@keyframes neural-bar {
+  0%, 100% { transform: scaleY(0.35); }
+  50% { transform: scaleY(1); }
+}

@@ -15,6 +15,7 @@ import { proposeForCircle } from '../_shared/constitution/propose.ts'
 import { runDriftCheck } from '../_shared/drift/check.ts'
 import { deleteCircle } from '../_shared/circleDelete.ts'
 import { purgeVoice } from '../_shared/voice/index.ts'
+import { digest as ambientDigest } from '../_shared/ambient/run.ts'
 
 const Body = z.object({
   circle_id: z.string().uuid().optional(),
@@ -69,6 +70,17 @@ export async function runNight(a: SupabaseClient, circleId: string, day: string,
     const { data: links } = await a.rpc('link_memories', { p_circle_id: circleId })
     result.linked = links ?? 0
   }
+  // PROTOTYP Begleitmodus: what was not digested during the day, and the protocol's retention
+  result.ambient = (await ambientDigest(a, circleId, actor)).memories
+  const { data: expired } = await a.rpc('ambient_expired', { p_circle_id: circleId })
+  if (expired?.length) {
+    const paths = (expired as { storage_path: string | null }[]).map((e) => e.storage_path).filter(Boolean) as string[]
+    if (paths.length) await a.storage.from('photos').remove(paths.filter((p) => !p.endsWith('.webm')))
+    if (paths.length) await a.storage.from('audio').remove(paths.filter((p) => p.endsWith('.webm')))
+    await a.from('ambient_segments').delete().in('id', (expired as { id: string }[]).map((e) => e.id))
+  }
+  result.ambient_expired = expired?.length ?? 0
+
   const dayEnd = new Date(`${day}T23:59:59+01:00`).toISOString()
   result.audio_removed = granted.has('audio_keep') ? 0 : await sweepInterviewAudio(a, circleId, dayEnd)
 

@@ -160,3 +160,10 @@ insert into public.sealed_messages (id, circle_id, kind, recipient_user_id, reci
    'Wenn du Vater wirst', null, 'Geburt seines ersten Kindes', 'Lieber Thomas, jetzt weißt du, wie es sich anfühlt.'),
   ('00000000-0000-4000-5000-000000000004', '00000000-0000-4000-b000-000000000001', 'after_death', null, null,
    'An meine Familie', null, null, 'Seid nicht zu lange traurig. Trinkt einen Kaffee auf mich.');
+
+-- PROTOTYP Begleitmodus (fictitious): switched on for Peter, with a few entries from today's protocol.
+update public.patient_settings set ambient_enabled = true where circle_id = '00000000-0000-4000-b000-000000000001';
+insert into public.ambient_segments (circle_id, kind, at, transcript, is_question, people) values
+  ('00000000-0000-4000-b000-000000000001', 'speech', now() - interval '3 hours', 'Ich lege meine Brille auf das Sideboard neben das grüne Buch.', false, '{}'),
+  ('00000000-0000-4000-b000-000000000001', 'presence', now() - interval '90 minutes', null, false, array['00000000-0000-4000-c000-000000000002'::uuid]),
+  ('00000000-0000-4000-b000-000000000001', 'speech', now() - interval '85 minutes', 'Schön, dass du da bist, Julia. Wollen wir Kaffee trinken?', false, '{}');

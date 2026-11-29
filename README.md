@@ -104,6 +104,7 @@ docs/                SPEC.md, processors.md
 - [x] Phase 8 — voice and digital twin (ElevenLabs behind one interface, mock locally; twin answers always labelled)
 - [x] Phase 9 — doctor area and reports (counts only, §10 wording checklist tested, PDF on request, not stored)
 - [x] Phase 10 — legacy and sealed box (will confirmed while well; death reported by the guardian, two confirmations; sealed messages enforced by RLS)
+- [x] Prototype (internal only) — Begleitmodus: recording, recognition of close people, day protocol, automatic answers (docs/prototype-companion.md)
 - [x] Phase 11 — adaptive patient mode, nightly job (idempotent, tested), archive/retention, drift check
 
 ## Nightly job (phase 11)

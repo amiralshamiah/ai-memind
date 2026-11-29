@@ -55,5 +55,73 @@
   "medDue": "{{name}}, {{dose}}",
   "medTaken": "Genommen",
   "medThanks": "Danke, ist notiert.",
-  "readToday": "Noch einmal vorlesen"
+  "readToday": "Noch einmal vorlesen",
+  "companion": {
+    "running": "Begleitmodus läuft",
+    "paused": "Begleitmodus pausiert",
+    "sub": "Automatisch · Prototyp",
+    "subPaused": "Keine Aufnahme",
+    "pause": "Pausieren",
+    "resume": "Fortsetzen",
+    "hello": "Hallo, {{name}}.",
+    "welcome": "Schön, dass du da bist.",
+    "human": "Mensch",
+    "ai": "KI",
+    "stage": {
+      "ambient": [
+        "Verbunden",
+        "MeMind ist bei dir.",
+        "Dein Gedächtnis. Immer an deiner Seite."
+      ],
+      "hearing": [
+        "Signal erkannt",
+        "Ich höre dir zu.",
+        "MeMind hört genau hin."
+      ],
+      "thinking": [
+        "Erinnerungen verbinden",
+        "Ich denke mit dir.",
+        "MeMind sucht in deinem Tag und deinen Erinnerungen."
+      ],
+      "speaking": [
+        "Automatische Antwort",
+        "Ich bin für dich da.",
+        "Dein digitales Gedächtnis antwortet."
+      ],
+      "answer": [
+        "Verbunden",
+        "MeMind ist bei dir.",
+        "Bereit für den nächsten Moment."
+      ],
+      "paused": [
+        "Pausiert",
+        "MeMind macht Pause.",
+        "Deine Begleitung ist angehalten."
+      ],
+      "off": [
+        "Verbunden",
+        "MeMind ist bei dir.",
+        "Dein Gedächtnis. Immer an deiner Seite."
+      ]
+    },
+    "cardActive": "Begleitung aktiv",
+    "cardAnswer": "Automatische Antwort",
+    "cardIdleTitle": "Alles läuft automatisch.",
+    "cardIdleBody": "Ich helfe, wenn du mich brauchst.",
+    "fromDay": "Aus deinem Tag",
+    "fromMemory": "Erinnerung",
+    "thinking": "Einen Moment …",
+    "type": "Frage eintippen",
+    "typeLabel": "Deine Frage",
+    "send": "Fragen",
+    "status": "Mikrofon {{mic}} · Kamera {{camera}}",
+    "on": "an",
+    "off": "aus",
+    "todayWithYou": "Heute bei dir",
+    "isHere": "{{name}} ist da.",
+    "wasHere": "{{name}} war da.",
+    "seenAt": "Erkannt · {{time}} Uhr",
+    "whoIsThis": "Wer ist das?",
+    "prototype": "Prototyp – nur intern. Nimmt Ton und Bilder auf, solange diese Seite offen ist."
+  }
 }

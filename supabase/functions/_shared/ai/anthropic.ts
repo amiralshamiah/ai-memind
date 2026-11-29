@@ -65,3 +65,40 @@ export function createClaudeChat(options: AnthropicChatOptions) {
     }
   }
 }
+
+function toBase64(bytes: Uint8Array): string {
+  let s = ''
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000))
+  return btoa(s)
+}
+
+/** One photo plus an instruction; returns text (PROTOTYP Begleitmodus: scene description). */
+export function createClaudeVision(options: AnthropicChatOptions) {
+  const client = new Anthropic({ apiKey: options.apiKey, timeout: options.timeoutMs ?? 90_000, maxRetries: 1, ...(options.fetch ? { fetch: options.fetch } : {}) })
+  const model = options.model ?? CLAUDE_MODEL
+  return async function describeImage(image: Uint8Array, mimeType: string, instruction: string): Promise<ChatResult> {
+    let res: Anthropic.Beta.BetaMessage
+    try {
+      res = await client.beta.messages.create({
+        model,
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: [
+            { type: 'image', source: { type: 'base64', media_type: mimeType as 'image/jpeg' | 'image/png' | 'image/webp', data: toBase64(image) } },
+            { type: 'text', text: instruction },
+          ],
+        }],
+        output_config: { effort: 'low' },
+        betas: ['server-side-fallback-2026-07-01'],
+        fallbacks: 'default',
+      })
+    } catch (err) {
+      throw new AiUnavailable('error', err instanceof Error ? err.message : 'request failed')
+    }
+    if (res.stop_reason === 'refusal') throw new AiUnavailable('refusal')
+    const text = res.content.filter((b): b is Anthropic.Beta.BetaTextBlock => b.type === 'text').map((b) => b.text).join('').trim()
+    if (!text) throw new AiUnavailable('invalid_output')
+    return { text, provider: 'anthropic', model: res.model, usage: { inputTokens: res.usage.input_tokens, outputTokens: res.usage.output_tokens } }
+  }
+}

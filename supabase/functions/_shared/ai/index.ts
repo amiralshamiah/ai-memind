@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { AI_PROVIDER, EMBED_PROVIDER, STT_PROVIDER } from './config.ts'
 import { mockProvider } from './mock.ts'
-import { createClaudeChat } from './anthropic.ts'
+import { createClaudeChat, createClaudeVision } from './anthropic.ts'
 import type { AiProvider, Usage } from './types.ts'
 import { writeAudit } from '../audit.ts'
 
@@ -12,15 +12,17 @@ function unknown(kind: string, name: string): never {
 
 export function getProvider(): AiProvider {
   let chat: AiProvider['chat']
+  let describeImage: AiProvider['describeImage']
   if (AI_PROVIDER === 'mock') chat = mockProvider.chat
   else if (AI_PROVIDER === 'anthropic') {
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY')
     if (!apiKey) throw new Error('ANTHROPIC_API_KEY is not set (supabase secrets set ANTHROPIC_API_KEY=...)')
     chat = createClaudeChat({ apiKey })
+    describeImage = createClaudeVision({ apiKey })
   } else unknown('Chat', AI_PROVIDER)
   if (EMBED_PROVIDER !== 'mock') unknown('Embedding', EMBED_PROVIDER)
   if (STT_PROVIDER !== 'mock') unknown('Speech-to-text', STT_PROVIDER)
-  return { name: AI_PROVIDER, chat, embed: mockProvider.embed, transcribe: mockProvider.transcribe }
+  return { name: AI_PROVIDER, chat, describeImage, embed: mockProvider.embed, transcribe: mockProvider.transcribe }
 }
 
 /** Every AI call is audited with purpose, provider, model and token counts — never content (§8.1). */

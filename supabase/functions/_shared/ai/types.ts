@@ -38,6 +38,8 @@ export interface AiProvider {
   embed(texts: string[]): Promise<EmbedResult>
   chat(messages: ChatMessage[], opts?: ChatOptions): Promise<ChatResult>
   transcribe(audio: Uint8Array, mimeType: string): Promise<TranscribeResult>
+  /** Describes a photo (PROTOTYP Begleitmodus). Missing when the chat provider has no vision (mock). */
+  describeImage?(image: Uint8Array, mimeType: string, instruction: string): Promise<ChatResult>
 }
 
 /** The model declined or could not answer; callers fall back calmly (§8.1). */

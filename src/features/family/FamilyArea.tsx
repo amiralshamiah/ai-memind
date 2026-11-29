@@ -1,4 +1,4 @@
-import { BookHeart, CalendarDays, Home, Menu, Pill } from 'lucide-react'
+import { BookHeart, CalendarDays, Home, Menu, Pill, ScrollText } from 'lucide-react'
 import { AppShell, type NavItem } from '@/features/shell/AppShell'
 import { canManage, useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
@@ -9,6 +9,7 @@ export function FamilyLayout() {
   const base = areaPath(circle_id, 'family')
   const nav: NavItem[] = [
     { to: base, labelKey: 'family:nav.overview', icon: Home, end: true },
+    { to: `${base}/protocol`, labelKey: 'family:nav.protocol', icon: ScrollText },
     { to: `${base}/memories`, labelKey: 'family:nav.memories', icon: BookHeart },
     { to: `${base}/appointments`, labelKey: 'family:nav.appointments', icon: CalendarDays },
     { to: `${base}/medications`, labelKey: 'family:nav.medications', icon: Pill },

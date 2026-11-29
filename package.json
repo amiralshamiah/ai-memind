@@ -7,8 +7,11 @@
     "node": ">=20"
   },
   "scripts": {
+    "predev": "node scripts/copy-face-models.mjs",
     "dev": "vite",
+    "predev:phone": "node scripts/copy-face-models.mjs",
     "dev:phone": "vite --host",
+    "prebuild": "node scripts/copy-face-models.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint . && tsc -b --noEmit",
@@ -28,6 +31,7 @@
     "@fontsource-variable/nunito-sans": "^5.3.0",
     "@radix-ui/react-slot": "^1.5.0",
     "@supabase/supabase-js": "^2.119.2",
+    "@vladmandic/face-api": "1.7.15",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "i18next": "^27.2.10",

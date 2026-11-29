@@ -34,3 +34,6 @@ credentials.json
 # Logs
 *.log
 
+
+# PROTOTYP Begleitmodus: copied from node_modules by scripts/copy-face-models.mjs
+public/face-models/

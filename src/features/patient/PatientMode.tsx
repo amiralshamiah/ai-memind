@@ -21,6 +21,9 @@ import { dayLabel, relativeDay, timeLabel } from '@/features/family/time'
 import type { HintView } from '@/features/hints/types'
 import { speak } from '@/features/hints/speech'
 import { allowedPatientPage, stageView, todaySentence } from './stage'
+import { useCompanion, type CompanionPerson } from '@/features/companion/useCompanion'
+import { CompanionContext, useCompanionCtx } from '@/features/companion/context'
+import { CompanionBar, CompanionHero, TodayWithYou } from '@/features/companion/CompanionUI'
 import { useLocation } from 'react-router'
 
 /**
@@ -46,12 +49,33 @@ export function PatientLayout() {
   useEffect(() => {
     if (!allowedPatientPage(view, page)) navigate(base, { replace: true })
   }, [view, page, base, navigate])
+  // PROTOTYP Begleitmodus: runs while "Heute" is open and the family switched it on
+  const [ambient, setAmbient] = useState<{ enabled: boolean; photoSeconds: number }>({ enabled: false, photoSeconds: 60 })
+  const [people, setPeople] = useState<CompanionPerson[]>([])
+  const [photoPaths, setPhotoPaths] = useState<string[]>([])
+  const photoUrls = usePhotoUrls(photoPaths)
+  useEffect(() => {
+    void supabase.from('patient_settings').select('ambient_enabled, ambient_photo_seconds').eq('circle_id', circle_id).maybeSingle().then(({ data }) => {
+      if (data) setAmbient({ enabled: Boolean(data.ambient_enabled), photoSeconds: data.ambient_photo_seconds ?? 60 })
+    })
+    void supabase.rpc('patient_people', { p_circle_id: circle_id }).then(({ data }) => {
+      const list = ((data ?? []) as { id: string; name: string; relation: string | null; life_status: string; photo_path: string | null }[]).filter((p) => p.life_status === 'living')
+      setPeople(list.map((p) => ({ id: p.id, name: p.name, relation: p.relation })))
+      setPhotoPaths(list.map((p) => p.photo_path).filter(Boolean) as string[])
+      pathsById.current = Object.fromEntries(list.map((p) => [p.id, p.photo_path]))
+    })
+  }, [circle_id])
+  const pathsById = useRef<Record<string, string | null>>({})
+  const companionPeople = people.map((p) => ({ ...p, photoUrl: pathsById.current[p.id] ? photoUrls[pathsById.current[p.id]!] : undefined }))
+  const companion = useCompanion({ circleId: circle_id, enabled: ambient.enabled && page === 'today', photoSeconds: ambient.photoSeconds, people: companionPeople })
+
   const tabs = [
     { to: base, label: t('tabs.today'), icon: Sun, end: true },
     { to: `${base}/remember`, label: t('tabs.remember'), icon: Mic, end: false },
     { to: `${base}/evening`, label: t('tabs.evening'), icon: Moon, end: false },
   ]
   return (
+    <CompanionContext.Provider value={{ ...companion, enabled: ambient.enabled && page === 'today', people: companionPeople }}>
     <div className={cn('patient-mode flex min-h-dvh flex-col', view.sizeClass)} data-testid="area-patient" data-stage={circle.disease_stage ?? 'well'}>
       {/* Leaving patient mode needs the PIN (§9.3). */}
       <div className="flex justify-end px-4 pt-3">
@@ -64,6 +88,7 @@ export function PatientLayout() {
           <X className="size-6" aria-hidden />
         </button>
       </div>
+      <CompanionBar />
       {unlocking && (
         <UnlockSheet
           circleId={circle_id}
@@ -107,6 +132,7 @@ export function PatientLayout() {
       </nav>
       )}
     </div>
+    </CompanionContext.Provider>
   )
 }
 
@@ -127,6 +153,19 @@ export function PatientToday() {
     spoken.current = true
     speak(sentence)
   }, [view.autoRead, visitText, sentence])
+  const companion = useCompanionCtx()
+  if (companion?.enabled) {
+    return (
+      <>
+        <p className="text-sm font-extrabold tracking-widest text-primary uppercase">{formatPatientDate(now)}</p>
+        <CompanionHero name={name} />
+        <TodayWithYou base={areaPath(circle.circle_id, 'patient')} urls={{}} />
+        {view.visit && <NextVisit onText={setVisitText} />}
+        {view.medication && <DueMedication />}
+        <p className="text-center text-sm text-muted-foreground">{t('companion.prototype')}</p>
+      </>
+    )
+  }
   return (
     <>
       <header className="flex flex-col gap-1">

@@ -5,7 +5,8 @@
     "memories": "Erinnerungen",
     "appointments": "Termine",
     "medications": "Medikamente",
-    "more": "Mehr"
+    "more": "Mehr",
+    "protocol": "Protokoll"
   },
   "overview": {
     "title": "Kreis von {{name}}",
@@ -98,5 +99,29 @@
     "daily_summary": "Tageszusammenfassung",
     "visit_reminder": "Erinnerung an Besuche",
     "saved": "Gespeichert"
+  },
+  "protocol": {
+    "title": "Tagesprotokoll",
+    "intro": "Was der Begleitmodus aufgezeichnet hat: Gesagtes, Fotos der Umgebung und erkannte Menschen. Prototyp – nur intern.",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "empty": "Für diesen Tag gibt es keine Einträge.",
+    "off": "Der Begleitmodus ist ausgeschaltet. Einschalten unter Mehr → Erinnerungsmodus.",
+    "kind": {
+      "speech": "Gesagt",
+      "audio": "Tonaufnahme",
+      "photo": "Foto",
+      "presence": "Erkannt"
+    },
+    "question": "Frage",
+    "recognized": "Erkannt: {{names}}",
+    "presence": "{{names}} war da",
+    "delete": "Löschen",
+    "digest": "Zu Erinnerungen zusammenfassen",
+    "digested_one": "1 neue Erinnerung aus dem Tag.",
+    "digested_other": "{{count}} neue Erinnerungen aus dem Tag.",
+    "digestedNone": "Nichts Neues zusammenzufassen.",
+    "memories": "Erinnerungen aus dem Tag",
+    "described": "Beschreibung (KI)"
   }
 }

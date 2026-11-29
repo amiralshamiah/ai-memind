@@ -12,6 +12,7 @@ export function PatientSettingsPage({ backTo }: { backTo?: string }) {
   const circle = useCircle()
   const { reload } = useCircleCtx()
   const [stage, setStage] = useState<DiseaseStage>(circle.disease_stage ?? 'well')
+  const [companion, setCompanion] = useState({ ambient_enabled: false, ambient_photo_seconds: 60, ambient_keep_days: 30 })
   const [wait, setWait] = useState(8)
   const [readAloud, setReadAloud] = useState(true)
   const [saved, setSaved] = useState(false)
@@ -19,18 +20,26 @@ export function PatientSettingsPage({ backTo }: { backTo?: string }) {
   useEffect(() => {
     void supabase
       .from('patient_settings')
-      .select('hint_wait_seconds, read_aloud')
+      .select('hint_wait_seconds, read_aloud, ambient_enabled, ambient_photo_seconds, ambient_keep_days')
       .eq('circle_id', circle.circle_id)
       .maybeSingle()
       .then(({ data }) => {
         if (data) {
           setWait(data.hint_wait_seconds)
           setReadAloud(data.read_aloud)
+          setCompanion({ ambient_enabled: data.ambient_enabled, ambient_photo_seconds: data.ambient_photo_seconds, ambient_keep_days: data.ambient_keep_days })
         }
       })
   }, [circle.circle_id])
 
   async function save(next: { hint_wait_seconds: number; read_aloud: boolean }) {
+    setSaved(false)
+    const { error } = await supabase.from('patient_settings').upsert({ circle_id: circle.circle_id, ...next })
+    if (!error) setSaved(true)
+  }
+
+  async function saveCompanion(next: typeof companion) {
+    setCompanion(next)
     setSaved(false)
     const { error } = await supabase.from('patient_settings').upsert({ circle_id: circle.circle_id, ...next })
     if (!error) setSaved(true)
@@ -50,6 +59,27 @@ export function PatientSettingsPage({ backTo }: { backTo?: string }) {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t('patientSettings.title')} backTo={backTo} />
+      <Section title={t('patientSettings.companionTitle')}>
+        <p className="text-sm text-muted-foreground">{t('patientSettings.companionBody')}</p>
+        <label className="flex min-h-12 items-center gap-3 font-bold">
+          <input type="checkbox" checked={companion.ambient_enabled} onChange={(e) => void saveCompanion({ ...companion, ambient_enabled: e.target.checked })} className="size-6 accent-[var(--primary)]" data-testid="companion-enabled" />
+          {t('patientSettings.companionOn')}
+        </label>
+        <div className="flex flex-wrap gap-4">
+          <label className="flex flex-col gap-1">
+            <span className="font-bold">{t('patientSettings.companionPhoto')}</span>
+            <select value={companion.ambient_photo_seconds} onChange={(e) => void saveCompanion({ ...companion, ambient_photo_seconds: Number(e.target.value) })} className="min-h-11 rounded-md border bg-background px-3">
+              {[30, 60, 120, 300].map((n) => <option key={n} value={n}>{n < 120 ? t('patientSettings.seconds', { count: n }) : t('patientSettings.minutes', { count: n / 60 })}</option>)}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="font-bold">{t('patientSettings.companionKeep')}</span>
+            <select value={companion.ambient_keep_days} onChange={(e) => void saveCompanion({ ...companion, ambient_keep_days: Number(e.target.value) })} className="min-h-11 rounded-md border bg-background px-3">
+              {[7, 30, 90].map((n) => <option key={n} value={n}>{t('patientSettings.days', { count: n })}</option>)}
+            </select>
+          </label>
+        </div>
+      </Section>
       <Section title={t('patientSettings.viewTitle')}>
         <p className="text-sm text-muted-foreground">{mayChangeView ? t('patientSettings.viewHint') : t('patientSettings.viewReadOnly')}</p>
         <fieldset className="flex flex-col gap-2" disabled={!mayChangeView} data-testid="stage-select">

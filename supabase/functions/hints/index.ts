@@ -50,6 +50,7 @@ interface Memory {
   last_recalled_at: string | null
   created_at: string
   embedding: string | null
+  source: string
   memory_people: { person_id: string }[]
 }
 interface Request {
@@ -79,7 +80,7 @@ async function loadContext(ctx: Ctx, circleId: string) {
     ctx.admin.from('close_people').select('id, name, relation, relation_group, notes, photo_path, consent_status, life_status').eq('circle_id', circleId),
     ctx.admin
       .from('memories')
-      .select('id, title, summary, quote, place, when_text, life_area, intensity, repetitions, last_recalled_at, created_at, embedding, memory_people(person_id)')
+      .select('id, title, summary, quote, place, when_text, life_area, intensity, repetitions, last_recalled_at, created_at, embedding, source, memory_people(person_id)')
       .eq('circle_id', circleId)
       .eq('archived', false)
       .in('trust_tag', ['remember', 'told']), // never guess/unknown (principle 2)
@@ -345,6 +346,17 @@ Deno.serve(
       return json(await publicView(ctx, r, extra))
     }
     if (!candidates.length) return unknown('unknown')
+
+    // PROTOTYP Begleitmodus: a fact from today's protocol ("Wo ist meine Brille?", "Wer war da?") is answered
+    // directly, as a reminder; life-story memories keep the graded ladder (§7.3).
+    const top = candidates[0]!.m
+    if (top.source === 'ambient' && !gentleTopic) {
+      const r = await insertRequest(ctx, {
+        circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: top.id,
+        level: 1, max_level: 1, steps: [{ level: 1, text: (top.summary ?? top.title).slice(0, 300), item_ids: [top.id] }], status: 'open',
+      })
+      return json(await publicView(ctx, r, { ...extra, from_protocol: true }))
+    }
 
     const photoPeople = new Set(c.people.filter((p) => p.photo_path && p.life_status === 'living').map((p) => p.id))
     let steps: Step[]
