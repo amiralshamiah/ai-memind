@@ -7,11 +7,52 @@
   },
   "reports": {
     "title": "Berichte für {{name}}",
+    "intro": "Die Berichte zeigen, wie Memind genutzt wurde. Sie enthalten keine Inhalte aus Erinnerungen.",
     "emptyTitle": "Noch keine Berichte",
-    "emptyBody": "Berichte beschreiben die Nutzung von Memind, zum Beispiel genutzte Hinweise und Besuche. Sie enthalten keine Gesundheitsbewertung."
+    "emptyBody": "Berichte beschreiben die Nutzung von Memind, zum Beispiel genutzte Hinweise und Besuche. Sie enthalten keine Inhalte aus Erinnerungen.",
+    "noConsent": "{{name}} hat Berichte für Ärztinnen und Ärzte nicht freigegeben. Ohne diese Einwilligung zeigt Memind hier nichts.",
+    "week": "Wochen",
+    "month": "Monate",
+    "periodWeek": "Woche {{from}} – {{to}}",
+    "running": "läuft noch",
+    "open": "Bericht öffnen",
+    "back": "Alle Berichte",
+    "pdf": "Als PDF herunterladen",
+    "pdfBusy": "PDF wird erstellt …",
+    "note": "Dieser Bericht beschreibt nur, wie Memind genutzt wurde. Er enthält keine Inhalte aus Erinnerungen und keine Bewertung der Gesundheit.",
+    "purpose": "Memind unterstützt Menschen und ihre Familien im Alltag beim Erinnern und Dokumentieren der Lebensgeschichte. Memind stellt keine Diagnosen, misst keinen Krankheitsverlauf und gibt keine Behandlungsempfehlungen.",
+    "lines": {
+      "days": "Tage mit Nutzung: {{used}} von {{days}}",
+      "hints": "Hinweise genutzt: {{total}} (Fragen: {{question}}, Personenkarten: {{person}}, Abendrunde: {{evening}})",
+      "interviews": "Biografie-Gespräche: {{count}}",
+      "memories": "Neu eingetragene Erinnerungen: {{count}}",
+      "visits": "Besuche: {{count}}",
+      "doctor": "Arzttermine: {{count}}",
+      "meds": "Medikamente: {{confirmed}} von {{recorded}} erfassten Einnahmen bestätigt",
+      "medsNone": "Medikamente: keine Einnahmen erfasst"
+    },
+    "short": {
+      "hints": "Hinweise",
+      "visits": "Besuche",
+      "days": "Tage mit Nutzung"
+    }
   },
   "notes": {
+    "title": "Notizen",
     "emptyTitle": "Noch keine Notizen",
-    "emptyBody": "Hier können Sie Notizen zu Berichten hinterlegen."
+    "emptyBody": "Notizen schreiben Sie direkt bei einem Bericht. Sie sehen nur Sie, andere Ärztinnen und Ärzte im Kreis, die Person selbst und ihre aktive Vertrauensperson.",
+    "add": "Notiz hinzufügen",
+    "label": "Ihre Notiz",
+    "placeholder": "Zum Beispiel: Beim Termin am Freitag besprochen.",
+    "save": "Notiz speichern",
+    "delete": "Notiz löschen",
+    "visibility": "Sichtbar für Ärztinnen und Ärzte im Kreis, die Person selbst und ihre aktive Vertrauensperson.",
+    "forReport": "Zu: {{period}}",
+    "own": "Ihre Notiz"
+  },
+  "guardian": {
+    "title": "Bestätigung der Vertrauensperson",
+    "body": "{{name}} hat eine Vertrauensperson gewählt. Sie wird erst aktiv, wenn Sie und ein weiteres Familienmitglied bestätigen.",
+    "open": "Zur Bestätigung"
   }
 }

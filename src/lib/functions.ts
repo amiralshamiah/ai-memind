@@ -46,8 +46,8 @@ export function errorCode(err: unknown): string {
   return 'generic'
 }
 
-/** Calls an Edge Function that answers with audio (the cloned voice). Errors as in callFunction. */
-export async function callFunctionAudio(name: string, body: unknown): Promise<Blob> {
+/** Calls an Edge Function that answers with a file (audio, PDF). Errors as in callFunction. */
+export async function callFunctionBlob(name: string, body: unknown): Promise<Blob> {
   const { data } = await supabase.auth.getSession()
   let res: Response
   try {
@@ -69,3 +69,6 @@ export async function callFunctionAudio(name: string, body: unknown): Promise<Bl
   }
   return res.blob()
 }
+
+/** The cloned voice answers with audio. */
+export const callFunctionAudio = callFunctionBlob

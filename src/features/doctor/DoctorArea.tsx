@@ -1,10 +1,10 @@
-import { useTranslation } from 'react-i18next'
 import { FileText, Menu, NotebookPen } from 'lucide-react'
 import { AppShell, type NavItem } from '@/features/shell/AppShell'
-import { SectionPage } from '@/features/shell/SectionPage'
 import { useCircle } from '@/features/circles/circleContext'
 import { areaPath } from '@/features/circles/routing'
+import { NotesPage, ReportPage, ReportsPage } from '@/features/reports/ReportsPages'
 
+// Doctor area (§3): reports, notes and the guardianship confirmation step. No memory content anywhere.
 export function DoctorLayout() {
   const { circle_id } = useCircle()
   const base = areaPath(circle_id, 'doctor')
@@ -17,18 +17,14 @@ export function DoctorLayout() {
 }
 
 export function DoctorReports() {
-  const { t } = useTranslation('doctor')
-  const circle = useCircle()
-  return (
-    <SectionPage
-      title={t('reports.title', { name: circle.subject_name })}
-      icon={FileText}
-      emptyTitle={t('reports.emptyTitle')}
-      emptyBody={t('reports.emptyBody')}
-    />
-  )
+  const base = areaPath(useCircle().circle_id, 'doctor')
+  return <ReportsPage base={`${base}/reports`} moreBase={`${base}/more`} />
 }
+
+export function DoctorReport() {
+  return <ReportPage backTo={areaPath(useCircle().circle_id, 'doctor')} />
+}
+
 export function DoctorNotes() {
-  const { t } = useTranslation('doctor')
-  return <SectionPage title={t('nav.notes')} icon={NotebookPen} emptyTitle={t('notes.emptyTitle')} emptyBody={t('notes.emptyBody')} />
+  return <NotesPage reportsBase={`${areaPath(useCircle().circle_id, 'doctor')}/reports`} />
 }

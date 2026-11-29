@@ -16,3 +16,4 @@ export { AppointmentsPage, MedicationsPage, NotificationsPage } from '@/features
 export { ConstitutionPage } from '@/features/constitution/ConstitutionPage'
 export { VoicePage } from '@/features/voice/VoicePage'
 export { TwinPage } from '@/features/twin/TwinPage'
+export { ReportsPage, ReportPage } from '@/features/reports/ReportsPages'

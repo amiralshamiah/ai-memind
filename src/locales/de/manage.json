@@ -72,6 +72,8 @@
     "voiceDesc": "KI-Kopie der Stimme für Hinweise",
     "twin": "KI-Kopie ausprobieren",
     "twinDesc": "Fragen stellen und Antworten prüfen",
+    "reports": "Berichte",
+    "reportsDesc": "Wie Memind genutzt wurde, pro Woche und Monat",
     "consents": "Einwilligungen",
     "consentsDesc": "Was Memind speichern und verarbeiten darf",
     "audit": "Protokoll",

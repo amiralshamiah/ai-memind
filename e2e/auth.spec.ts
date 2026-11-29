@@ -34,7 +34,7 @@ test('doctor sees only the doctor area', async ({ page }) => {
   await signInWithMagicLink(page, USERS.doctor)
   await expect(page).toHaveURL(new RegExp(`/c/${DEMO_CIRCLE}/doctor$`))
   await expect(page.getByRole('heading', { name: 'Berichte für Peter Brandt' })).toBeVisible()
-  await expect(page.getByText(/keine Gesundheitsbewertung/)).toBeVisible()
+  await expect(page.getByText('Die Berichte zeigen, wie Memind genutzt wurde. Sie enthalten keine Inhalte aus Erinnerungen.')).toBeVisible()
 
   for (const area of ['me', 'family', 'patient']) {
     await page.goto(`/c/${DEMO_CIRCLE}/${area}`)

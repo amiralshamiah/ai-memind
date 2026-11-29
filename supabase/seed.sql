@@ -131,3 +131,16 @@ insert into public.constitution_rules (circle_id, text, evidence_memory_ids) val
   ('00000000-0000-4000-b000-000000000001', 'Hilft anderen gern, ohne etwas dafür zu wollen.', array['00000000-0000-4000-e000-000000000003'::uuid]),
   ('00000000-0000-4000-b000-000000000001', 'Ist stolz auf ehrliche Handarbeit.',
    array['00000000-0000-4000-e000-000000000003'::uuid]);
+
+-- Phase 9: some past use (fictitious), so the usage reports are not empty.
+insert into public.hint_requests (circle_id, kind, question_text, level, max_level, steps, status, created_at, closed_at)
+select '00000000-0000-4000-b000-000000000001', k, case when k = 'question' then 'Demo-Frage' else null end, 2, 5, '[]'::jsonb, 'closed',
+       now() - make_interval(days => d, hours => 3), now() - make_interval(days => d, hours => 3) + interval '2 minutes'
+from (values ('question', 2), ('question', 3), ('person', 3), ('evening', 4), ('question', 6), ('evening', 9), ('person', 12)) x(k, d);
+insert into public.appointments (circle_id, title, kind, person_id, starts_at, created_by) values
+  ('00000000-0000-4000-b000-000000000001', 'Thomas zum Mittagessen', 'visit', null, now() - interval '5 days', '00000000-0000-4000-a000-000000000002'),
+  ('00000000-0000-4000-b000-000000000001', 'Julia zum Spaziergang', 'visit', '00000000-0000-4000-c000-000000000002', now() - interval '2 days', '00000000-0000-4000-a000-000000000002');
+insert into public.medication_events (circle_id, medication_id, due_at, confirmed_at)
+select m.circle_id, m.id, (current_date - d) + interval '8 hours', case when d % 4 = 0 then null else (current_date - d) + interval '8 hours 10 minutes' end
+from public.medications m, generate_series(1, 10) d
+where m.circle_id = '00000000-0000-4000-b000-000000000001' and m.name = 'Blutdrucktablette';

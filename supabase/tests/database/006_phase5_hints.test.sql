@@ -25,7 +25,7 @@ select :circle, id, now(), 1 from public.memories where circle_id = :circle limi
 select is((select count(*)::int from pg_tables where schemaname = 'public' and not rowsecurity), 0, 'every public table has RLS');
 
 select pg_temp.login(:peter);
-select is((select count(*)::int from public.hint_requests), 1, 'subject reads hint requests');
+select ok((select count(*)::int from public.hint_requests where question_text = 'Wer saß neben mir?') = 1, 'subject reads hint requests');
 select throws_ok($$ select steps from public.hint_requests $$, '42501', null, 'the full ladder is never readable by clients');
 select throws_ok(format($$ insert into public.hint_requests (circle_id, kind, status) values (%L, 'question', 'open') $$, :circle), '42501', null,
   'hint requests are written only by the hints function');
@@ -33,7 +33,7 @@ select is((select count(*)::int from public.review_queue), 1, 'subject reads the
 select throws_ok($$ delete from public.review_queue $$, '42501', null, 'the review queue is server-managed');
 
 select pg_temp.login(:julia);
-select is((select question_text from public.hint_requests), 'Wer saß neben mir?', 'family reads hint requests (§3)');
+select ok(exists (select 1 from public.hint_requests where question_text = 'Wer saß neben mir?'), 'family reads hint requests (§3)');
 select lives_ok(format($$ update public.patient_settings set hint_wait_seconds = 12 where circle_id = %L $$, :circle), 'family sets the wait time');
 select throws_ok(format($$ update public.patient_settings set hint_wait_seconds = 30 where circle_id = %L $$, :circle), '23514', null, 'wait time stays between 5 and 20 s');
 

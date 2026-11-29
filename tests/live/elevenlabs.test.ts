@@ -37,7 +37,7 @@ describe.skipIf(!live)('ElevenLabs live: clone → speak → delete', () => {
           body: JSON.stringify({ text: 'Hallo.', model_id: 'eleven_multilingual_v2' }),
         })
         const detail = raw.ok ? 'ok on retry' : JSON.stringify(((await raw.json()) as { detail?: unknown }).detail)
-        throw new Error(`speak with the clone failed: ${(err as { status?: number }).status} ${detail}`)
+        throw new Error(`speak with the clone failed: ${(err as { status?: number }).status} ${detail}`, { cause: err })
       }
       expect(speech.mimeType).toBe('audio/mpeg')
       expect(speech.audio.length).toBeGreaterThan(5_000)

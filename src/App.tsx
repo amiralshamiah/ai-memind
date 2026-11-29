@@ -30,6 +30,7 @@ const FamilyMedications = area(family, 'FamilyMedications')
 const DoctorLayout = area(doctor, 'DoctorLayout')
 const DoctorReports = area(doctor, 'DoctorReports')
 const DoctorNotes = area(doctor, 'DoctorNotes')
+const DoctorReport = area(doctor, 'DoctorReport')
 const PatientLayout = area(patient, 'PatientLayout')
 const PatientToday = area(patient, 'PatientToday')
 const PatientRemember = area(patient, 'PatientRemember')
@@ -51,6 +52,8 @@ const NotificationsPage = lazy(() => manage().then((m) => ({ default: m.Notifica
 const ConstitutionPage = lazy(() => manage().then((m) => ({ default: m.ConstitutionPage })))
 const VoicePage = lazy(() => manage().then((m) => ({ default: m.VoicePage })))
 const TwinPage = lazy(() => manage().then((m) => ({ default: m.TwinPage })))
+const ReportsPage = lazy(() => manage().then((m) => ({ default: m.ReportsPage })))
+const ReportPage = lazy(() => manage().then((m) => ({ default: m.ReportPage })))
 const PeoplePage = lazy(() => manage().then((m) => ({ default: m.PeoplePage })))
 const LibraryPage = lazy(() => manage().then((m) => ({ default: m.LibraryPage })))
 const MemoryPage = lazy(() => manage().then((m) => ({ default: m.MemoryPage })))
@@ -85,6 +88,17 @@ function Back({ segment, hub, page: Page }: { segment: HubSegment; hub: string; 
   return <Page backTo={`/c/${c.circle_id}/${segment}/${hub}`} />
 }
 
+function HubReports({ segment, hub }: { segment: HubSegment; hub: string }) {
+  const c = useCircle()
+  const base = `/c/${c.circle_id}/${segment}/${hub}`
+  return <ReportsPage base={`${base}/reports`} backTo={base} />
+}
+
+function HubReport({ segment, hub }: { segment: HubSegment; hub: string }) {
+  const c = useCircle()
+  return <ReportPage backTo={`/c/${c.circle_id}/${segment}/${hub}/reports`} />
+}
+
 /** Shared pages (consents, members, …) under a hub: /me/settings, /family/more, /doctor/more. */
 function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }) {
   const page = (Page: React.ComponentType<{ backTo?: string }>) => <Back segment={segment} hub={hub} page={Page} />
@@ -104,6 +118,12 @@ function hubRoutes(segment: HubSegment, hub: string, opts: { consents: boolean }
       {segment === 'family' && <Route path="constitution" element={page(ConstitutionPage)} />}
       {segment !== 'doctor' && <Route path="voice" element={page(VoicePage)} />}
       {segment === 'me' && <Route path="twin" element={page(TwinPage)} />}
+      {segment !== 'doctor' && (
+        <Route path="reports">
+          <Route index element={<HubReports segment={segment} hub={hub} />} />
+          <Route path=":reportId" element={<HubReport segment={segment} hub={hub} />} />
+        </Route>
+      )}
       {segment === 'me' && <Route path="appointments" element={page(AppointmentsPage)} />}
       {segment === 'me' && <Route path="medications" element={page(MedicationsPage)} />}
       {segment === 'family' && (
@@ -183,6 +203,7 @@ export function App() {
             <Route path="c/:circleId/doctor" element={<AreaGate area="doctor" />}>
               <Route element={<DoctorLayout />}>
                 <Route index element={<DoctorReports />} />
+                <Route path="reports/:reportId" element={<DoctorReport />} />
                 <Route path="notes" element={<DoctorNotes />} />
                 {hubRoutes('doctor', 'more', { consents: false })}
               </Route>
