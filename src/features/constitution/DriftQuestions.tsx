@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
 import { supabase } from '@/lib/supabase'
 import { Section } from '@/features/manage/PageHeader'
-import { DRIFT_QUESTIONS } from './driftQuestions'
+import { DRIFT_QUESTIONS } from './driftQuestionList'
 
 /** The subject's own answers to the 20 fixed questions (§7.7). */
 export function DriftQuestions({ circleId, hasConfirmed }: { circleId: string; hasConfirmed: boolean }) {

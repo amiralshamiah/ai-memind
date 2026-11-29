@@ -5,13 +5,16 @@ import '@/i18n'
 import './index.css'
 import { App } from './App'
 import { AuthProvider } from '@/features/auth/AuthProvider'
+import { ErrorBoundary } from '@/features/shell/ErrorBoundary'
 
 createRoot(document.getElementById('root') as HTMLElement).render(
   <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <App />
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <App />
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   </StrictMode>,
 )

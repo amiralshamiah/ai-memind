@@ -12,7 +12,11 @@
     "notFoundBody": "Vielleicht wurde der Link falsch kopiert.",
     "noAccessTitle": "Kein Zugriff",
     "noAccessBody": "Dieser Bereich ist für Ihre Rolle in diesem Kreis nicht freigegeben.",
-    "backHome": "Zur Startseite"
+    "backHome": "Zur Startseite",
+    "crashTitle": "Da ist etwas schiefgegangen",
+    "crashBody": "Bitte laden Sie die Seite neu. Ihre Daten sind sicher gespeichert.",
+    "reload": "Neu laden",
+    "details": "Technische Details"
   },
   "roles": {
     "subject": "Ich selbst",

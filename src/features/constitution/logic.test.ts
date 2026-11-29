@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { DRIFT_QUESTIONS as BROWSER } from './driftQuestions'
+import { DRIFT_QUESTIONS as BROWSER } from './driftQuestionList'
 import { DRIFT_QUESTIONS as SERVER } from '../../../supabase/functions/_shared/drift/questions'
 import { canDecide, groupRules, lastReviewed, type Rule } from './logic'
 
