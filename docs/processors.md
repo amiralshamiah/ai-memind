@@ -48,5 +48,10 @@ The product owner chose Claude through the **Anthropic API directly** over the E
 - Revoking `voice_clone` blocks use in the same database transaction and deletes the voice at the
   provider through the `voice` function (also on full delete). A failed provider delete is audited and
   retried; the voice is never used again in between.
+- Live check (opt-in, costs a few hundred characters): `NODE_USE_ENV_PROXY=1 ELEVENLABS_LIVE=1
+  ELEVENLABS_API_KEY=... npx vitest run -c vitest.live.config.ts tests/live/elevenlabs.test.ts` clones a
+  synthetic voice (an ElevenLabs premade voice reads the sample texts), speaks one phrase and deletes it.
+  First run 2026-11-29: passed. It found that ElevenLabs answers 400 `voice_not_found` (not 404) for a
+  voice that is already gone; the client now counts that as deleted, so retried deletions finish.
 - Before real users: ElevenLabs DPA with SCCs, decide on EU data residency, and cover voice biometrics
   in the DSFA (§9.2).

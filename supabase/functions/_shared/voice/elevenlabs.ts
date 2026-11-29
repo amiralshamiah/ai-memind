@@ -45,6 +45,11 @@ export function createElevenLabs({ apiKey, baseUrl = 'https://api.elevenlabs.io'
     async deleteVoice(voiceId: string) {
       const res = await call(`/v1/voices/${encodeURIComponent(voiceId)}`, { method: 'DELETE' })
       if (res.ok || res.status === 404) return
+      // ElevenLabs answers 400 with code "voice_not_found" for a voice that no longer exists (checked live 2026-11-29)
+      if (res.status === 400) {
+        const body = (await res.json().catch(() => null)) as { detail?: { code?: string; type?: string } } | null
+        if (body?.detail?.code === 'voice_not_found' || body?.detail?.type === 'not_found') return
+      }
       throw new VoiceProviderError(res.status, 'delete_failed')
     },
     async speak(voiceId: string, text: string): Promise<SpeechAudio> {

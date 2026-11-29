@@ -34,6 +34,13 @@ describe('ElevenLabs client', () => {
     expect(f.calls[0]!.url).toBe('https://api.eu.residency.elevenlabs.io/v1/voices/v1')
     expect(f.calls[0]!.init.method).toBe('DELETE')
   })
+  it('counts the live answer for a missing voice (400 voice_not_found) as deleted, other 400s not', async () => {
+    const notFound = () => Response.json({ detail: { type: 'not_found', code: 'voice_not_found' } }, { status: 400 })
+    const f = fakeFetch([notFound(), Response.json({ detail: { type: 'validation_error', code: 'invalid' } }, { status: 400 })])
+    const p = createElevenLabs({ apiKey: 'k', fetchImpl: f.impl })
+    await p.deleteVoice('gone')
+    await expect(p.deleteVoice('x')).rejects.toThrow('delete_failed')
+  })
   it('speaks with the multilingual model and returns mp3', async () => {
     const f = fakeFetch([new Response(new Uint8Array([9, 9, 9]), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } })])
     const p = createElevenLabs({ apiKey: 'k', fetchImpl: f.impl })
