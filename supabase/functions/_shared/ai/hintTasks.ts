@@ -29,7 +29,7 @@ export async function judgeSensitive(
       { role: 'system', content: sensitivePrompt() },
       { role: 'user', content: payload },
     ],
-    { jsonSchema: SENSITIVE_SCHEMA, effort: 'medium', maxTokens: 8000 },
+    { jsonSchema: SENSITIVE_SCHEMA, effort: 'low', maxTokens: 8000 },
   )
   let parsed: { items?: { id: string; topic_ids: string[] }[] }
   try {
@@ -68,7 +68,7 @@ export async function writeLadder(
       { role: 'system', content: ladderPrompt(maxLevel, gentle) },
       { role: 'user', content: payload },
     ],
-    { jsonSchema: LADDER_SCHEMA, effort: 'medium', maxTokens: 8000 },
+    { jsonSchema: LADDER_SCHEMA, effort: 'low', maxTokens: 8000 },
   )
   let parsed: { found?: boolean; steps?: Step[] }
   try {

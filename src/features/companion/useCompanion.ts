@@ -467,8 +467,8 @@ export function useCompanion(opts: {
       start()
       const watchdog = window.setInterval(() => {
         if (stopped) return
-        // no start and no result for 25 s: assume it died silently
-        if (!running || Date.now() - lastEvent > 25_000) {
+        // no start and no result for 12 s: assume it died silently
+        if (!running || Date.now() - lastEvent > 12_000) {
           try {
             rec?.abort()
           } catch {

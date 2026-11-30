@@ -34,10 +34,19 @@ const firstName = (n: string) => n.split(' ')[0] ?? n
 
 /** A question the patient said aloud: ends with "?" or starts like one. */
 export function looksLikeQuestion(text: string): boolean {
-  const t = text.trim().toLowerCase()
+  const t = text.trim().toLowerCase().replace(/[.,!…]+/g, ' ').replace(/\s+/g, ' ').trim()
   if (!t) return false
-  if (t.endsWith('?')) return true
-  return /^(wer|wo|wohin|woher|was|wann|wie|welche[rsnm]?|warum|wieso|weißt du|hab ich|habe ich|ist|war|kommt|kommt heute|wann kommt)\b/u.test(t) && t.split(/\s+/).length >= 2
+  if (text.trim().endsWith('?')) return true
+  if (t.split(' ').length < 2) return false
+  // a question word at the start
+  if (/^(wer|wo|wohin|woher|was|wann|wie|welche[rsnm]?|warum|wieso|weshalb|weißt du|hab ich|habe ich|hatte ich|bin ich|war ich|ist|war|sind|kommt|kommt heute|wann kommt|muss ich|soll ich|darf ich|kann ich)\b/u.test(t)) return true
+  // spoken without "?": "…, habe ich gegessen oder nicht", "ob ich …", "… wo meine Brille ist"
+  if (/(^| )(habe|hab|hatte|bin|war|muss|soll|darf|kann|hast|bist|ist|sind|kommt|kommen) (ich|du|wir|er|sie|es|julia|heute)( |$)/u.test(t) && !/^(ich|du|wir|er|sie|es) /u.test(t.replace(/^(ich habe vergessen|ich weiß nicht( mehr)?|ich erinnere mich nicht( mehr)?) ?/u, ''))) return true
+  if (/(^| )(ob|wo|wohin|wann|warum|wieso) /u.test(t)) return true
+  if (/ (oder nicht|oder|nicht wahr|ne|gell)$/u.test(t)) return true
+  // a memory gap said aloud is a request for help
+  if (/(ich habe|hab) (es |das )?vergessen|ich weiß (es )?nicht mehr|ich erinnere mich nicht|fällt mir nicht (mehr )?ein/u.test(t)) return true
+  return false
 }
 
 export function buildDigest(segments: Segment[], people: KnownPerson[]): MemoryDraft[] {
