@@ -203,7 +203,7 @@ export function CompanionHero({ name }: { name: string }) {
 
       <div className="auto-private">
         <ShieldCheck aria-hidden />
-        <span>{t('companion.status', { mic: c.status.mic === 'on' ? t('companion.on') : t('companion.off'), camera: c.status.camera === 'on' ? t('companion.on') : t('companion.off') })}</span>
+        <span>{t('companion.status', { mic: c.status.mic === 'on' ? t('companion.on') : t('companion.off'), camera: c.status.camera === 'on' ? t('companion.on') : t('companion.off') })} · {t('companion.listening', { state: c.status.speech === 'on' ? t('companion.on') : c.status.speech === 'denied' ? t('companion.blocked') : c.status.speech === 'unsupported' ? t('companion.unsupported') : t('companion.off') })}</span>
         {!typing && (
           <>
             <span aria-hidden>·</span>

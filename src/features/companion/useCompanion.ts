@@ -416,78 +416,92 @@ export function useCompanion(opts: {
     // 2. speech → text in the browser (Chrome, Safari)
     const Ctor = speechRecognitionCtor()
     if (Ctor) {
-      // Browsers end recognition often (silence, own audio, Safari after each phrase). It is restarted every
-      // time, a fresh session after each final phrase, and a watchdog revives it if it died without notice.
+      // Browsers end recognition often (silence, own audio, Safari after each phrase). Exactly one session runs
+      // at a time: every session carries its own generation, events of an older one are ignored, and a new
+      // one starts only after the current one has ended. A watchdog revives a session that hangs.
       let rec: InstanceType<typeof Ctor> | null = null
-      let running = false
+      let gen = 0
+      let state: 'idle' | 'starting' | 'running' | 'ending' = 'idle'
       let lastEvent = Date.now()
+      let retry = 0
+      const schedule = (ms: number) => {
+        window.clearTimeout(retry)
+        retry = window.setTimeout(start, ms)
+      }
       const start = () => {
-        if (stopped || running) return
-        rec = new Ctor()
-        rec.lang = 'de-DE'
-        rec.continuous = true
-        rec.interimResults = true
-        rec.onstart = () => {
-          running = true
+        if (stopped || state !== 'idle') return
+        const my = ++gen
+        const r = new Ctor()
+        rec = r
+        r.lang = 'de-DE'
+        r.continuous = true
+        r.interimResults = true
+        r.onstart = () => {
+          if (my !== gen) return
+          state = 'running'
           lastEvent = Date.now()
           setStatus((s) => ({ ...s, speech: 'on' }))
         }
-        rec.onresult = (e) => {
+        r.onresult = (e) => {
+          if (my !== gen) return
           lastEvent = Date.now()
           // what MeMind says itself is not heard as the patient
           if (isSpeaking()) return setInterim('')
           let partial = ''
-          let final = false
           for (let i = e.resultIndex; i < e.results.length; i++) {
-            const r = e.results[i]!
-            if (r.isFinal) {
-              final = true
-              void hear(r[0].transcript)
-            } else partial += r[0].transcript
+            const x = e.results[i]!
+            if (x.isFinal) void hear(x[0].transcript)
+            else partial += x[0].transcript
           }
           setInterim(partial)
           if (partial && !busy.current) setStage('hearing')
-          else if (!partial && !busy.current) setStage((s) => (s === 'hearing' ? 'ambient' : s))
-          if (final) rec?.stop() // fresh session for the next phrase
+          else if (!partial && !busy.current) setStage((st) => (st === 'hearing' ? 'ambient' : st))
         }
-        rec.onerror = (e) => {
-          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setStatus((s) => ({ ...s, speech: 'denied' }))
+        r.onerror = (e) => {
+          if (my !== gen) return
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setStatus((st) => ({ ...st, speech: 'denied' }))
         }
-        rec.onend = () => {
-          running = false
-          if (!stopped) window.setTimeout(start, 250)
+        r.onend = () => {
+          if (my !== gen) return
+          state = 'idle'
+          setInterim('')
+          if (!stopped) schedule(300)
         }
+        state = 'starting'
+        lastEvent = Date.now()
         try {
-          rec.start()
+          r.start()
         } catch {
-          running = false
-          window.setTimeout(start, 1000)
+          state = 'idle'
+          schedule(1500)
         }
       }
       start()
       const watchdog = window.setInterval(() => {
         if (stopped) return
-        // no start and no result for 12 s: assume it died silently
-        if (!running || Date.now() - lastEvent > 12_000) {
+        const quiet = Date.now() - lastEvent
+        if (state === 'idle') return start()
+        // a session that never started, or has been silent for a long time without ending: replace it
+        if ((state === 'starting' && quiet > 8000) || (state === 'running' && quiet > 45_000)) {
+          const old = rec
+          gen++ // ignore everything the old session still sends
+          state = 'idle'
           try {
-            rec?.abort()
+            old?.abort()
           } catch {
             /* already ended */
           }
-          running = false
-          lastEvent = Date.now()
-          start()
+          schedule(500)
         }
-      }, 5000)
+      }, 4000)
       cleanups.push(() => {
         window.clearInterval(watchdog)
-        if (rec) {
-          rec.onend = null
-          try {
-            rec.abort()
-          } catch {
-            /* already ended */
-          }
+        window.clearTimeout(retry)
+        gen++
+        try {
+          rec?.abort()
+        } catch {
+          /* already ended */
         }
       })
     } else queueMicrotask(() => setStatus((s) => ({ ...s, speech: 'unsupported' })))

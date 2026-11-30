@@ -7,6 +7,12 @@ export function speak(text: string) {
   const synth = window.speechSynthesis
   synth.cancel()
   const u = new SpeechSynthesisUtterance(text)
+  // own bookkeeping: speechSynthesis.speaking can stay true in some browsers
+  deviceUntil = Date.now() + Math.min(30_000, 1500 + text.split(/\s+/).length * 450)
+  u.onend = () => {
+    deviceUntil = Date.now()
+  }
+  u.onerror = u.onend
   u.lang = 'de-DE'
   u.rate = 0.9
   const voice = synth.getVoices().find((v) => v.lang?.startsWith('de'))
@@ -27,10 +33,11 @@ const listeners = new Set<(on: boolean) => void>()
 export const isAudioUnlocked = () => unlocked
 
 let quietAfter = 0
+let deviceUntil = 0
 /** True while MeMind speaks (device voice or cloned voice), and one second after. */
 export function isSpeaking() {
   const now = Date.now()
-  const active = Boolean((current && !current.paused && !current.ended) || (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking))
+  const active = Boolean(current && !current.paused && !current.ended && current.src.startsWith('blob:')) || now < deviceUntil
   if (active) quietAfter = now + 1000
   return active || now < quietAfter
 }
@@ -48,11 +55,7 @@ export function unlockAudio() {
     unlocked = true
     for (const fn of listeners) fn(true)
   }).catch(() => undefined)
-  if ('speechSynthesis' in window) {
-    const u = new SpeechSynthesisUtterance(' ')
-    u.volume = 0
-    window.speechSynthesis.speak(u)
-  }
+  if ('speechSynthesis' in window) window.speechSynthesis.getVoices() // warms up the voice list
 }
 
 function stopAudio() {

@@ -52,6 +52,68 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await expect(page.getByTestId('companion-question')).toHaveCount(0)
   })
 
+  test('spoken questions one after another are all answered (recognition restarts, speechSynthesis.speaking stuck)', async ({ page }) => {
+    // a fake recogniser that behaves like Chrome: one session at a time (a new one aborts the old one, whose
+    // "end" arrives late), and a session ends by itself after a few seconds of silence
+    await page.addInitScript(() => {
+      type Rec = { onstart?: () => void; onend?: () => void; onresult?: (e: unknown) => void; onerror?: (e: unknown) => void; alive: boolean; timer?: number }
+      const w = window as unknown as { __active: Rec | null; __say: (t: string) => boolean; __starts: number; webkitSpeechRecognition: unknown; SpeechRecognition: unknown }
+      w.__active = null
+      w.__starts = 0
+      const end = (r: Rec, ms: number) => {
+        if (!r.alive) return
+        r.alive = false
+        if (w.__active === r) w.__active = null
+        setTimeout(() => r.onend?.(), ms)
+      }
+      class Fake {
+        lang = ''; continuous = false; interimResults = false
+        onstart?: () => void; onend?: () => void; onresult?: (e: unknown) => void; onerror?: (e: unknown) => void
+        alive = false; timer?: number
+        start() {
+          if (this.alive) throw new Error('InvalidStateError')
+          if (w.__active) end(w.__active, 600) // Chrome aborts the other session, late
+          this.alive = true
+          w.__active = this as unknown as Rec
+          w.__starts++
+          setTimeout(() => this.alive && this.onstart?.(), 50)
+          this.timer = window.setTimeout(() => end(this as unknown as Rec, 150), 3000)
+        }
+        stop() { end(this as unknown as Rec, 100) }
+        abort() { end(this as unknown as Rec, 100) }
+      }
+      w.webkitSpeechRecognition = Fake
+      w.SpeechRecognition = undefined
+      // some browsers keep reporting speechSynthesis.speaking after speech has ended
+      if ('speechSynthesis' in window) Object.defineProperty(window.speechSynthesis, 'speaking', { get: () => true })
+      w.__say = (text: string) => {
+        const r = w.__active as (Rec & Fake) | null
+        if (!r) return false
+        window.clearTimeout(r.timer)
+        r.onresult?.({ resultIndex: 0, results: [Object.assign([{ transcript: text }], { isFinal: true, 0: { transcript: text } })] })
+        r.timer = window.setTimeout(() => end(r, 150), 3000)
+        return true
+      }
+    })
+    await signInWithMagicLink(page, USERS.subject)
+    await page.goto(`${C}/patient`)
+    await expect(page.getByText(/Zuhören an/)).toBeVisible()
+    const say = async (text: string) => {
+      await expect.poll(() => page.evaluate((t) => (window as unknown as { __say: (t: string) => boolean }).__say(t), text), { timeout: 15_000 }).toBe(true)
+    }
+    await say('wo ist meine Brille')
+    await expect(page.getByTestId('companion-question')).toHaveText('wo ist meine Brille')
+    await expect(page.getByTestId('companion-answer')).toContainText('Sideboard', { timeout: 20_000 })
+    // sessions end and restart in the meantime; MeMind keeps listening
+    await page.waitForTimeout(12_000)
+    await say('ich habe vergessen habe ich heute gegessen oder nicht')
+    await expect(page.getByTestId('companion-question')).toHaveText('ich habe vergessen habe ich heute gegessen oder nicht', { timeout: 10_000 })
+    await page.waitForTimeout(12_000)
+    await say('wer war heute da')
+    await expect(page.getByTestId('companion-question')).toHaveText('wer war heute da', { timeout: 10_000 })
+    await expect(page.getByText(/Zuhören an/)).toBeVisible()
+  })
+
   test('someone asks the patient: time first, then quiet hints by themselves, stop on "ach ja"', async ({ page }) => {
     await admin().from('patient_settings').update({ ambient_hesitation_seconds: 2, hint_wait_seconds: 5 }).eq('circle_id', DEMO_CIRCLE)
     await admin().from('ambient_segments').insert({ circle_id: DEMO_CIRCLE, kind: 'presence', at: new Date(Date.now() - 10_000).toISOString(), people: ['00000000-0000-4000-c000-000000000002'] })
