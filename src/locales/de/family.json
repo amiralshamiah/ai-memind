@@ -2,11 +2,12 @@
   "areaName": "Familie",
   "nav": {
     "overview": "Übersicht",
-    "memories": "Erinnerungen",
+    "protocol": "Protokoll",
+    "ask": "{{name}} fragen",
     "appointments": "Termine",
+    "memories": "Erinnerungen",
     "medications": "Medikamente",
-    "more": "Mehr",
-    "protocol": "Protokoll"
+    "more": "Mehr"
   },
   "overview": {
     "title": "Kreis von {{name}}",
@@ -102,7 +103,7 @@
   },
   "protocol": {
     "title": "Tagesprotokoll",
-    "intro": "Was der Begleitmodus aufgezeichnet hat: Gesagtes, Fotos der Umgebung und erkannte Menschen. Prototyp – nur intern.",
+    "intro": "Erinnerungen aus Text, Bild und Begegnungen. Prototyp – nur intern.",
     "today": "Heute",
     "yesterday": "Gestern",
     "empty": "Für diesen Tag gibt es keine Einträge.",
@@ -123,6 +124,17 @@
     "digested_other": "{{count}} neue Erinnerungen aus dem Tag.",
     "digestedNone": "Nichts Neues zusammenzufassen.",
     "memories": "Erinnerungen aus dem Tag",
-    "described": "Beschreibung (KI)"
+    "described": "Beschreibung (KI)",
+    "pickDay": "Tag wählen",
+    "filterLabel": "Einträge filtern",
+    "live": "Begleitmodus läuft",
+    "paused": "Begleitmodus aus",
+    "emptyFilter": "Keine Einträge für diese Auswahl.",
+    "filter": {
+      "all": "Alle",
+      "visit": "Besuche",
+      "photo": "Bilder",
+      "talk": "Gespräche"
+    }
   }
 }

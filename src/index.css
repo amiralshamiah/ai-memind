@@ -198,6 +198,29 @@
 .auto-action.primary { color: #fff; background: var(--forest); border-color: var(--forest); }
 .auto-action:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
 
+/* family Tagesprotokoll (v10 timeline) */
+.v10-card { padding: 14px; border-radius: 22px; background: var(--card); border: 1px solid var(--line); box-shadow: 0 6px 18px #143b290a; }
+.v10-filters { display: flex; gap: 7px; overflow-x: auto; padding: 1px 0 4px; scrollbar-width: none; }
+.v10-filter { flex: none; min-height: 44px; border-radius: 99px; padding: 9px 14px; border: 1px solid var(--line); background: var(--card); font-size: 14px; font-weight: 800; color: var(--ink); }
+.v10-filter.on { color: #fff; background: var(--forest); border-color: var(--forest); }
+.v10-filter:focus-visible, .v10-delete:focus-visible { outline: 3px solid var(--forest); outline-offset: 2px; }
+.v10-status-dot { width: 8px; height: 8px; border-radius: 50%; background: #1bb181; box-shadow: 0 0 0 4px #26b68a1f; }
+.v10-status-dot.off { background: var(--muted); box-shadow: none; }
+.v10-timeline { position: relative; padding-left: 40px; display: flex; flex-direction: column; gap: 12px; }
+.v10-timeline::before { content: ''; position: absolute; left: 13px; top: 18px; bottom: 15px; width: 1px; background: var(--line); }
+.v10-event { position: relative; }
+.v10-event::before { content: ''; position: absolute; left: -31px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: var(--forest); box-shadow: 0 0 0 4px var(--mint); }
+.v10-event-time { display: block; font-size: 12px; font-weight: 800; color: var(--forest); margin: 0 0 6px; }
+.v10-event-title { font-size: 17px; font-weight: 800; margin: 6px 0 2px; }
+.v10-event-text { font-size: 17px; line-height: 1.45; margin-top: 6px; }
+.v10-tile-icon, .v10-avatar { display: grid; place-items: center; flex-shrink: 0; width: 42px; height: 42px; border-radius: 14px; background: var(--mint); color: var(--forest); }
+.v10-tile-icon svg { width: 22px; height: 22px; }
+.v10-avatar { border-radius: 50%; font-weight: 800; font-size: 18px; }
+.v10-delete { display: grid; place-items: center; min-width: 44px; min-height: 44px; border-radius: 12px; background: var(--raised); color: var(--muted); }
+.v10-delete svg { width: 18px; height: 18px; }
+.chip-v10.strong { background: var(--forest); color: #fff; }
+.v10-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 12px; color: var(--muted); text-align: center; border: 1px dashed var(--line); border-radius: 22px; }
+
 /* title block of patient pages (v10 title(): eyebrow, h1, sub) */
 .v10-title .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--forest); margin-bottom: 6px; }
 .v10-title h1 { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.1; margin: 2px 0 5px; }

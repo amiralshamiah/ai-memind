@@ -37,6 +37,7 @@ export function AppShell({
   const { signOut } = useAuth()
   const circle = useCircle()
 
+  const label = (key: string) => t(key, { name: circle.subject_name.split(' ')[0] })
   const bottomNav = nav.filter((item) => !item.phoneHeader)
   const headerNav = nav.filter((item) => item.phoneHeader)
 
@@ -65,7 +66,7 @@ export function AppShell({
           {nav.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.end} className={linkClass}>
               <item.icon className="size-5" aria-hidden />
-              {t(item.labelKey)}
+              {label(item.labelKey)}
             </NavLink>
           ))}
         </nav>
@@ -93,7 +94,7 @@ export function AppShell({
               <NavLink
                 key={item.to}
                 to={item.to}
-                aria-label={t(item.labelKey)}
+                aria-label={label(item.labelKey)}
                 className={({ isActive }) =>
                   cn('flex size-11 items-center justify-center rounded-md', isActive ? 'bg-secondary text-primary' : 'hover:bg-secondary')
                 }
@@ -115,7 +116,7 @@ export function AppShell({
         {/* Phone bottom navigation */}
         <nav
           aria-label={t(areaNameKey)}
-          className="fixed inset-x-0 bottom-0 z-10 grid border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
+          className="fixed inset-x-0 bottom-0 z-10 grid gap-1 border-t bg-card px-2 pb-[env(safe-area-inset-bottom)] md:hidden"
           style={{ gridTemplateColumns: `repeat(${bottomNav.length}, minmax(0, 1fr))` }}
         >
           {bottomNav.map((item) => (
@@ -125,13 +126,13 @@ export function AppShell({
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-bold',
-                  isActive ? 'text-primary' : 'text-muted-foreground',
+                  'my-1.5 flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-2xl px-0.5 text-[11px] font-bold',
+                  isActive ? 'bg-[var(--mint)] text-[var(--forest)]' : 'text-[var(--muted)]',
                 )
               }
             >
               <item.icon className="size-6" aria-hidden />
-              <span className="max-w-full truncate">{t(item.labelKey)}</span>
+              <span className="max-w-full truncate">{label(item.labelKey)}</span>
             </NavLink>
           ))}
         </nav>
