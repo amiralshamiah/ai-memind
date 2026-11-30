@@ -147,6 +147,7 @@
     "soundOn": "Ton einschalten – einmal tippen",
     "listening": "Zuhören {{state}}",
     "blocked": "gesperrt",
-    "unsupported": "nicht möglich (Chrome nutzen)"
+    "unsupported": "nicht möglich (Chrome nutzen)",
+    "fromPeople": "Deine Menschen"
   }
 }

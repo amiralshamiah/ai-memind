@@ -171,7 +171,7 @@ export function CompanionHero({ name }: { name: string }) {
                 {view && view.max_level > 1 ? (
                   <span data-testid="companion-hint-level">{t('companion.hintOf', { level: view.level, max: view.max_level })}</span>
                 ) : (
-                  <span>{fromProtocol ? t('companion.fromDay') : t('companion.fromMemory')}</span>
+                  <span>{(view as { from_people?: boolean } | null | undefined)?.from_people ? t('companion.fromPeople') : fromProtocol ? t('companion.fromDay') : t('companion.fromMemory')}</span>
                 )}
               </div>
             )}

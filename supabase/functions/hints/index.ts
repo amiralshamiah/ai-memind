@@ -1,6 +1,7 @@
 // Patient mode: hint ladder (§7.3), sensitive topics (§7.5), evening review (§7.4), grounding (§8.2).
 // Only the person's own account (patient mode runs on it). Only remember/told memories and people whose
 // consent is granted (or not required) ever reach the patient. On any AI failure: a calm fixed text, no hint.
+import { findPerson, whoIsText } from '../_shared/hints/whoIs.ts'
 import { findObject, isWhereQuestion, type Sighting } from '../_shared/ambient/objects.ts'
 import { z } from 'zod'
 import { handle, HttpError, json } from '../_shared/http.ts'
@@ -96,6 +97,7 @@ async function loadContext(ctx: Ctx, circleId: string) {
     readAloud: settings.data?.read_aloud ?? true,
     topics: (topics.data ?? []) as Topic[],
     people: visiblePeople,
+    allPeople,
     known: allPeople.map((p) => ({ name: p.name, relation: p.relation })) as KnownPerson[],
     memories: usable,
   }
@@ -298,6 +300,19 @@ Deno.serve(
         return json(await publicView(ctx, r, { ...extra, from_protocol: true }))
       }
     }
+    // PROTOTYP Begleitmodus: "Wer ist Luisa?" — answered directly from the person's record
+    // (relation always; the note only when the person has consented).
+    if (!matchTopicsLexically(question, c.topics, c.known).some((t) => t.mode === 'never')) {
+      const who = findPerson(question, c.allPeople.filter((p) => p.consent_status !== 'declined').map((p) => ({ id: p.id, name: p.name, relation: p.relation, notes: p.notes, life_status: p.life_status, shown: shown(p) })))
+      if (who) {
+        const r = await insertRequest(ctx, {
+          circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null,
+          level: 1, max_level: 1, steps: [{ level: 1, text: whoIsText(who), item_ids: [] }], status: 'open',
+        })
+        return json(await publicView(ctx, r, { ...extra, from_protocol: true, from_people: true }))
+      }
+    }
+
     // Retrieval (§8.2): top 8 by similarity × strength, only usable memories
     const missing = c.memories.filter((m) => !m.embedding)
     if (missing.length) {

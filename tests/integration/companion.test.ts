@@ -38,6 +38,19 @@ describe('Begleitmodus (prototype)', () => {
     expect(JSON.stringify(res.body!.steps)).toContain('auf dem Wohnzimmertisch neben der Tasse')
   })
 
+  it('"Wer ist Julia?" is answered from the close person\'s record, even misspelled', async () => {
+    const peter = await signIn('peter.brandt@demo.memind.test')
+    for (const q of ['wer ist Julia', 'wer ist Julja']) {
+      const res = await callFn(peter, 'hints', { action: 'ask', circle_id: CIRCLE, question: q })
+      expect(res.status).toBe(200)
+      expect(res.body).toMatchObject({ from_people: true, max_level: 1 })
+      expect(JSON.stringify(res.body!.steps)).toMatch(/Julia (ist|war) deine/)
+    }
+    // someone who declined is never named
+    const no = await callFn(peter, 'hints', { action: 'ask', circle_id: CIRCLE, question: 'wer ist Ayşe' })
+    expect(no.body).not.toMatchObject({ from_people: true })
+  })
+
   it('photo descriptions need a model with vision (the local mock has none)', async () => {
     const peter = await signIn('peter.brandt@demo.memind.test')
     const { data: seg } = await peter.from('ambient_segments').insert({ circle_id: CIRCLE, kind: 'photo', storage_path: `${CIRCLE}/ambient/none.jpg` }).select('id').single()
