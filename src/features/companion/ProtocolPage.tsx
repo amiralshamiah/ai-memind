@@ -18,6 +18,7 @@ interface Row {
   storage_path: string | null
   people: string[]
   description: string | null
+  objects: { name: string; place: string }[] | null
 }
 
 const ICON = { speech: MessageSquareText, audio: FileAudio, photo: Camera, presence: UserCheck, assist: Brain } as const
@@ -47,7 +48,7 @@ export function ProtocolPage({ backTo }: { backTo?: string }) {
     const from = new Date(`${day}T00:00:00`)
     const to = new Date(from.getTime() + 86_400_000)
     const [{ data }, { data: ppl }, { data: s }, { data: mem }] = await Promise.all([
-      supabase.from('ambient_segments').select('id, kind, at, transcript, is_question, storage_path, people, description')
+      supabase.from('ambient_segments').select('id, kind, at, transcript, is_question, storage_path, people, description, objects')
         .eq('circle_id', circle.circle_id).gte('at', from.toISOString()).lt('at', to.toISOString()).order('at', { ascending: false }),
       supabase.from('close_people').select('id, name').eq('circle_id', circle.circle_id),
       supabase.from('patient_settings').select('ambient_enabled').eq('circle_id', circle.circle_id).maybeSingle(),
@@ -175,6 +176,10 @@ export function ProtocolPage({ backTo }: { backTo?: string }) {
                     <img src={urls[r.storage_path]} alt={r.description ?? ''} className="mt-3 max-h-60 w-full rounded-2xl object-cover" />
                   )}
                   {r.description && <p className="mt-2 text-sm text-[var(--muted)]"><span className="font-bold">{t('protocol.described')}:</span> {r.description}</p>}
+                  {r.kind === 'photo' && r.objects && r.objects.length > 0 && (
+                    <p className="mt-1 text-sm text-[var(--muted)]"><span className="font-bold">{t('protocol.objects')}:</span> {r.objects.map((o) => o.name).join(', ')}</p>
+                  )}
+                  {r.kind === 'photo' && !r.description && <p className="mt-2 text-sm text-[var(--muted)]">{t('protocol.notDescribed')}</p>}
                   {r.kind === 'audio' && r.storage_path && urls[r.storage_path] && <audio controls src={urls[r.storage_path]} className="mt-2 w-full" />}
                 </div>
               </li>

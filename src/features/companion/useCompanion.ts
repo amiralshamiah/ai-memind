@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '@/lib/supabase'
 import { callFunction } from '@/lib/functions'
 import { SILENT, computeLevels, smoothLevels, type AudioLevels } from '@/features/voice/audioLevels'
-import { speak, speakHint } from '@/features/hints/speech'
+import { isSpeaking, speak, speakHint } from '@/features/hints/speech'
 import type { HintView } from '@/features/hints/types'
 import { buildReferences, descriptorsOf, matchDescriptors, type Reference } from './faces'
 import { assistStep, classifyUtterance, readingMs, shouldAnnounce, yourRelation, type Stage } from './logic'
@@ -57,6 +57,7 @@ interface SpeechRecognitionLike {
   onerror: ((e: { error: string }) => void) | null
   start(): void
   stop(): void
+  abort(): void
 }
 
 const AUDIO_CHUNK_MS = 60_000
@@ -415,34 +416,79 @@ export function useCompanion(opts: {
     // 2. speech → text in the browser (Chrome, Safari)
     const Ctor = speechRecognitionCtor()
     if (Ctor) {
-      const rec = new Ctor()
-      rec.lang = 'de-DE'
-      rec.continuous = true
-      rec.interimResults = true
-      rec.onresult = (e) => {
-        let partial = ''
-        for (let i = e.resultIndex; i < e.results.length; i++) {
-          const r = e.results[i]!
-          if (r.isFinal) void hear(r[0].transcript)
-          else partial += r[0].transcript
+      // Browsers end recognition often (silence, own audio, Safari after each phrase). It is restarted every
+      // time, a fresh session after each final phrase, and a watchdog revives it if it died without notice.
+      let rec: InstanceType<typeof Ctor> | null = null
+      let running = false
+      let lastEvent = Date.now()
+      const start = () => {
+        if (stopped || running) return
+        rec = new Ctor()
+        rec.lang = 'de-DE'
+        rec.continuous = true
+        rec.interimResults = true
+        rec.onstart = () => {
+          running = true
+          lastEvent = Date.now()
+          setStatus((s) => ({ ...s, speech: 'on' }))
         }
-        setInterim(partial)
-        if (partial && !busy.current) setStage('hearing')
-        else if (!partial && !busy.current) setStage((s) => (s === 'hearing' ? 'ambient' : s))
+        rec.onresult = (e) => {
+          lastEvent = Date.now()
+          // what MeMind says itself is not heard as the patient
+          if (isSpeaking()) return setInterim('')
+          let partial = ''
+          let final = false
+          for (let i = e.resultIndex; i < e.results.length; i++) {
+            const r = e.results[i]!
+            if (r.isFinal) {
+              final = true
+              void hear(r[0].transcript)
+            } else partial += r[0].transcript
+          }
+          setInterim(partial)
+          if (partial && !busy.current) setStage('hearing')
+          else if (!partial && !busy.current) setStage((s) => (s === 'hearing' ? 'ambient' : s))
+          if (final) rec?.stop() // fresh session for the next phrase
+        }
+        rec.onerror = (e) => {
+          if (e.error === 'not-allowed' || e.error === 'service-not-allowed') setStatus((s) => ({ ...s, speech: 'denied' }))
+        }
+        rec.onend = () => {
+          running = false
+          if (!stopped) window.setTimeout(start, 250)
+        }
+        try {
+          rec.start()
+        } catch {
+          running = false
+          window.setTimeout(start, 1000)
+        }
       }
-      rec.onerror = (e) => setStatus((s) => ({ ...s, speech: e.error === 'not-allowed' ? 'denied' : 'error' }))
-      rec.onend = () => {
-        if (!stopped) window.setTimeout(() => !stopped && rec.start(), 400)
-      }
-      rec.onstart = () => setStatus((s) => ({ ...s, speech: 'on' }))
-      try {
-        rec.start()
-      } catch {
-        queueMicrotask(() => setStatus((s) => ({ ...s, speech: 'error' })))
-      }
+      start()
+      const watchdog = window.setInterval(() => {
+        if (stopped) return
+        // no start and no result for 25 s: assume it died silently
+        if (!running || Date.now() - lastEvent > 25_000) {
+          try {
+            rec?.abort()
+          } catch {
+            /* already ended */
+          }
+          running = false
+          lastEvent = Date.now()
+          start()
+        }
+      }, 5000)
       cleanups.push(() => {
-        rec.onend = null
-        rec.stop()
+        window.clearInterval(watchdog)
+        if (rec) {
+          rec.onend = null
+          try {
+            rec.abort()
+          } catch {
+            /* already ended */
+          }
+        }
       })
     } else queueMicrotask(() => setStatus((s) => ({ ...s, speech: 'unsupported' })))
 

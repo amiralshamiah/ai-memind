@@ -25,6 +25,15 @@ let unlocked = false
 const listeners = new Set<(on: boolean) => void>()
 
 export const isAudioUnlocked = () => unlocked
+
+let quietAfter = 0
+/** True while MeMind speaks (device voice or cloned voice), and one second after. */
+export function isSpeaking() {
+  const now = Date.now()
+  const active = Boolean((current && !current.paused && !current.ended) || (typeof window !== 'undefined' && 'speechSynthesis' in window && window.speechSynthesis.speaking))
+  if (active) quietAfter = now + 1000
+  return active || now < quietAfter
+}
 export function onAudioUnlock(fn: (on: boolean) => void) {
   listeners.add(fn)
   return () => void listeners.delete(fn)

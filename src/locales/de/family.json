@@ -135,6 +135,8 @@
       "visit": "Besuche",
       "photo": "Bilder",
       "talk": "Gespräche"
-    }
+    },
+    "objects": "Gegenstände",
+    "notDescribed": "Noch keine KI-Beschreibung (wird gleich erstellt, oder die KI ist nicht verbunden)."
   }
 }
