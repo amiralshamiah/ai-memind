@@ -400,6 +400,10 @@
     "seconds": "{{count}} Sekunden",
     "minutes": "{{count}} Minuten",
     "days": "{{count}} Tage",
-    "companionHesitation": "Hilfe, wenn keine Antwort kommt, nach"
+    "companionHesitation": "Hilfe, wenn keine Antwort kommt, nach",
+    "devicesTitle": "Geräte",
+    "glassesTitle": "Smart Glasses",
+    "glassesBody": "Später: dieselbe Begleitung über eine Brille mit Kamera und Mikrofon, ins selbe Tagesprotokoll.",
+    "glassesPlanned": "Geplant"
   }
 }

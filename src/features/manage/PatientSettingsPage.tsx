@@ -1,3 +1,4 @@
+import { Glasses } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Label } from '@/components/ui/label'
@@ -7,6 +8,8 @@ import type { DiseaseStage } from '@/features/circles/types'
 import { PageHeader, Section } from './PageHeader'
 
 /** Wait time between hints (5–20 s, default 8) and reading aloud (§7.3). Subject and family. */
+const withCurrent = (opts: number[], current: number) => (opts.includes(current) ? opts : [...opts, current].sort((a, b) => a - b))
+
 export function PatientSettingsPage({ backTo }: { backTo?: string }) {
   const { t } = useTranslation('manage')
   const circle = useCircle()
@@ -69,7 +72,7 @@ export function PatientSettingsPage({ backTo }: { backTo?: string }) {
           <label className="flex flex-col gap-1">
             <span className="font-bold">{t('patientSettings.companionPhoto')}</span>
             <select value={companion.ambient_photo_seconds} onChange={(e) => void saveCompanion({ ...companion, ambient_photo_seconds: Number(e.target.value) })} className="min-h-11 rounded-md border bg-background px-3">
-              {[30, 60, 120, 300].map((n) => <option key={n} value={n}>{n < 120 ? t('patientSettings.seconds', { count: n }) : t('patientSettings.minutes', { count: n / 60 })}</option>)}
+              {withCurrent([60, 120, 300, 600], companion.ambient_photo_seconds).map((n) => <option key={n} value={n}>{n < 60 ? t('patientSettings.seconds', { count: n }) : t('patientSettings.minutes', { count: n / 60 })}</option>)}
             </select>
           </label>
           <label className="flex flex-col gap-1">
@@ -81,9 +84,19 @@ export function PatientSettingsPage({ backTo }: { backTo?: string }) {
           <label className="flex flex-col gap-1">
             <span className="font-bold">{t('patientSettings.companionKeep')}</span>
             <select value={companion.ambient_keep_days} onChange={(e) => void saveCompanion({ ...companion, ambient_keep_days: Number(e.target.value) })} className="min-h-11 rounded-md border bg-background px-3">
-              {[7, 30, 90].map((n) => <option key={n} value={n}>{t('patientSettings.days', { count: n })}</option>)}
+              {withCurrent([1, 7, 14, 30], companion.ambient_keep_days).map((n) => <option key={n} value={n}>{t('patientSettings.days', { count: n })}</option>)}
             </select>
           </label>
+        </div>
+      </Section>
+      <Section title={t('patientSettings.devicesTitle')}>
+        <div className="flex items-center gap-3" data-testid="glasses-card">
+          <span className="v10-tile-icon" aria-hidden><Glasses /></span>
+          <div className="flex-1">
+            <p className="font-bold">{t('patientSettings.glassesTitle')}</p>
+            <p className="text-sm text-muted-foreground">{t('patientSettings.glassesBody')}</p>
+          </div>
+          <span className="chip-v10">{t('patientSettings.glassesPlanned')}</span>
         </div>
       </Section>
       <Section title={t('patientSettings.viewTitle')}>
