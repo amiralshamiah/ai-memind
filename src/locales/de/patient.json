@@ -143,6 +143,7 @@
     "rememberTitle": "Ich erinnere mich mit dir.",
     "rememberSub": "MeMind begleitet dich automatisch.",
     "rememberEmpty": "Noch keine Antworten heute. Frag einfach laut, MeMind hört zu.",
-    "automatic": "Automatisch"
+    "automatic": "Automatisch",
+    "soundOn": "Ton einschalten – einmal tippen"
   }
 }

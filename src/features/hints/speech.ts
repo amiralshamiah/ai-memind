@@ -17,6 +17,35 @@ export function speak(text: string) {
 let current: HTMLAudioElement | null = null
 let currentUrl: string | null = null
 
+// Browsers (Safari above all) play sound only after a touch. The companion answers by itself, so one touch
+// unlocks a shared audio element and speech synthesis for the rest of the visit.
+const SILENCE = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='
+let shared: HTMLAudioElement | null = null
+let unlocked = false
+const listeners = new Set<(on: boolean) => void>()
+
+export const isAudioUnlocked = () => unlocked
+export function onAudioUnlock(fn: (on: boolean) => void) {
+  listeners.add(fn)
+  return () => void listeners.delete(fn)
+}
+
+/** Call from a user gesture (tap, key). Safe to call again. */
+export function unlockAudio() {
+  if (unlocked || typeof window === 'undefined') return
+  shared = shared ?? new Audio()
+  shared.src = SILENCE
+  void shared.play().then(() => {
+    unlocked = true
+    for (const fn of listeners) fn(true)
+  }).catch(() => undefined)
+  if ('speechSynthesis' in window) {
+    const u = new SpeechSynthesisUtterance(' ')
+    u.volume = 0
+    window.speechSynthesis.speak(u)
+  }
+}
+
 function stopAudio() {
   current?.pause()
   current = null
@@ -33,7 +62,8 @@ export function stopSpeaking() {
 export async function playBlob(blob: Blob): Promise<void> {
   stopSpeaking()
   currentUrl = URL.createObjectURL(blob)
-  current = new Audio(currentUrl)
+  current = shared ?? new Audio()
+  current.src = currentUrl
   await current.play()
 }
 

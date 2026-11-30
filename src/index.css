@@ -221,6 +221,9 @@
 .chip-v10.strong { background: var(--forest); color: #fff; }
 .v10-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 28px 12px; color: var(--muted); text-align: center; border: 1px dashed var(--line); border-radius: 22px; }
 
+.sound-unlock { display: flex; width: 100%; align-items: center; justify-content: center; gap: 8px; min-height: 56px; margin-top: 8px; border-radius: 18px; font-size: 18px; font-weight: 800; color: #fff; background: var(--forest); }
+.sound-unlock svg { width: 22px; height: 22px; }
+
 /* title block of patient pages (v10 title(): eyebrow, h1, sub) */
 .v10-title .eyebrow { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--forest); margin-bottom: 6px; }
 .v10-title h1 { font-size: 36px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.1; margin: 2px 0 5px; }

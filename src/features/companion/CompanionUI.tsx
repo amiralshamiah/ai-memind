@@ -1,12 +1,13 @@
 // PROTOTYP – nur intern: Begleitmodus screens, built to design v10 (MeMind-v10/dist, "homeLive").
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { AudioLines, BookOpen, Brain, Mic, Pause, Play, ShieldCheck, User } from 'lucide-react'
+import { AudioLines, BookOpen, Brain, Mic, Pause, Play, ShieldCheck, User, Volume2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { DualBrain } from '@/features/voice/DualBrain'
 import { Avatar } from '@/features/people/Avatar'
 import { timeLabel } from '@/features/family/time'
+import { isAudioUnlocked, onAudioUnlock, unlockAudio } from '@/features/hints/speech'
 import { useCompanionCtx } from './context'
 import { brainState, yourRelation, type Stage } from './logic'
 
@@ -14,9 +15,11 @@ import { brainState, yourRelation, type Stage } from './logic'
 export function CompanionBar() {
   const { t } = useTranslation('patient')
   const c = useCompanionCtx()
+  const sound = useAudioUnlocked()
   if (!c?.enabled) return null
   const active = !c.paused
   return (
+    <>
     <div className="companion-bar" data-testid="companion-bar">
       <div className="flex min-w-0 items-center gap-2.5">
         <span className={`companion-brain${active ? '' : ' resting'}`} aria-hidden>
@@ -33,7 +36,31 @@ export function CompanionBar() {
         {active ? t('companion.pause') : t('companion.resume')}
       </button>
     </div>
+    {!sound && (
+      <button type="button" className="sound-unlock" onClick={unlockAudio} data-testid="sound-unlock">
+        <Volume2 aria-hidden />
+        {t('companion.soundOn')}
+      </button>
+    )}
+    </>
   )
+}
+
+/** Sound is allowed after the first touch anywhere on the page (browser rule); until then a button asks for it. */
+function useAudioUnlocked() {
+  const [on, setOn] = useState(isAudioUnlocked)
+  useEffect(() => {
+    const off = onAudioUnlock(setOn)
+    const touch = () => unlockAudio()
+    window.addEventListener('pointerdown', touch, true)
+    window.addEventListener('keydown', touch, true)
+    return () => {
+      off()
+      window.removeEventListener('pointerdown', touch, true)
+      window.removeEventListener('keydown', touch, true)
+    }
+  }, [])
+  return on
 }
 
 /** 33 bars, heights and delays as in v10 neuralWave(). */
