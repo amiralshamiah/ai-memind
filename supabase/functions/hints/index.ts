@@ -1,6 +1,7 @@
 // Patient mode: hint ladder (§7.3), sensitive topics (§7.5), evening review (§7.4), grounding (§8.2).
 // Only the person's own account (patient mode runs on it). Only remember/told memories and people whose
 // consent is granted (or not required) ever reach the patient. On any AI failure: a calm fixed text, no hint.
+import { findObject, isWhereQuestion, type Sighting } from '../_shared/ambient/objects.ts'
 import { z } from 'zod'
 import { handle, HttpError, json } from '../_shared/http.ts'
 import { requireConsents, requireMember, requireUser, type Ctx } from '../_shared/context.ts'
@@ -325,6 +326,22 @@ Deno.serve(
       const steps = [{ level: 1, text: qTopic.gentle_reply || DEFAULT_GENTLE_REPLY, item_ids: [qTopic.id] }]
       const r = await insertRequest(ctx, { circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null, level: 1, max_level: 1, steps, status: 'gentle', matched_topic_id: qTopic.id })
       return json(await publicView(ctx, r, extra))
+    }
+    // PROTOTYP Begleitmodus: where is a thing? The newest photo of today that showed it answers directly.
+    if (!qTopic && isWhereQuestion(question)) {
+      const since = new Date(Date.now() - 2 * 86_400_000).toISOString()
+      const { data: photos } = await ctx.admin.from('ambient_segments').select('at, objects')
+        .eq('circle_id', body.circle_id).eq('kind', 'photo').gte('at', since).not('objects', 'is', null)
+      const hit = findObject(question, ((photos ?? []) as Sighting[]).filter((p) => Array.isArray(p.objects)))
+      if (hit) {
+        const time = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date(hit.at))
+        const text = `${hit.name[0]!.toUpperCase()}${hit.name.slice(1)}: um ${time} Uhr lag es ${hit.place}.`.slice(0, 300)
+        const r = await insertRequest(ctx, {
+          circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null,
+          level: 1, max_level: 1, steps: [{ level: 1, text, item_ids: [] }], status: 'open',
+        })
+        return json(await publicView(ctx, r, { ...extra, from_protocol: true }))
+      }
     }
     const candidates = ranked.filter((x) => topicOf(x.m.id)?.mode !== 'never')
     const gentleTopic = qTopic ?? candidates.map((x) => topicOf(x.m.id)).find((t) => t?.mode === 'gentle') ?? null

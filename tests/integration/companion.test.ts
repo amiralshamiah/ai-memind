@@ -27,6 +27,17 @@ describe('Begleitmodus (prototype)', () => {
     expect(JSON.stringify(res.body!.steps)).toContain('Schlüssel hängt am Haken')
   })
 
+  it('"Wo sind meine Zigaretten?" finds the newest photo that showed the pack', async () => {
+    const a = admin()
+    const peter = await signIn('peter.brandt@demo.memind.test')
+    await a.from('ambient_segments').insert({ circle_id: CIRCLE, kind: 'photo', at: new Date(Date.now() - 120_000).toISOString(), objects: [{ name: 'Zigarettenschachtel', place: 'im Flur auf der Kommode' }] })
+    await a.from('ambient_segments').insert({ circle_id: CIRCLE, kind: 'photo', at: new Date(Date.now() - 30_000).toISOString(), objects: [{ name: 'Zigarettenschachtel', place: 'auf dem Wohnzimmertisch neben der Tasse' }] })
+    const res = await callFn(peter, 'hints', { action: 'ask', circle_id: CIRCLE, question: 'Wo sind meine Zigaretten?' })
+    expect(res.status).toBe(200)
+    expect(res.body).toMatchObject({ from_protocol: true, max_level: 1 })
+    expect(JSON.stringify(res.body!.steps)).toContain('auf dem Wohnzimmertisch neben der Tasse')
+  })
+
   it('photo descriptions need a model with vision (the local mock has none)', async () => {
     const peter = await signIn('peter.brandt@demo.memind.test')
     const { data: seg } = await peter.from('ambient_segments').insert({ circle_id: CIRCLE, kind: 'photo', storage_path: `${CIRCLE}/ambient/none.jpg` }).select('id').single()

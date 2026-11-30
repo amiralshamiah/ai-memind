@@ -17,7 +17,7 @@ const Body = z.discriminatedUnion('action', [
 const DESCRIBE = [
   'Dieses Foto stammt aus dem Alltag eines Menschen mit Gedächtnisproblemen. Antworte nur mit JSON:',
   '{"description": "höchstens zwei sachliche Sätze: Ort und was zu sehen ist", "objects": [{"name": "Brille", "place": "auf dem Sideboard neben dem grünen Buch"}]}.',
-  'In "objects" alltägliche Gegenstände, die man verlegen kann (Brille, Schlüssel, Telefon, Portemonnaie, Fernbedienung, Hörgerät, Tabletten, Tasche, Jacke), mit genauer Stelle.',
+  'In "objects" alle beweglichen Alltagsgegenstände, die man verlegen oder suchen könnte (z. B. Brille, Schlüssel, Telefon, Portemonnaie, Fernbedienung, Hörgerät, Tabletten, Zigaretten, Feuerzeug, Tasche, Jacke, Buch, Tasse), mit genauer Stelle. "name" ist das einfache Alltagswort, wie die Person es sagen würde ("Zigaretten", nicht "Tabakerzeugnis").',
   'Keine Namen, keine Vermutungen über Personen oder Gefühle. Deutsch.',
 ].join(' ')
 
