@@ -87,6 +87,9 @@ export function useCompanion(opts: {
   const [stage, setStage] = useState<Stage>('ambient')
   const [paused, setPaused] = useState(false)
   const [interim, setInterim] = useState('')
+  /** the last phrase heard that was not a question: shown briefly, so one can see MeMind listens */
+  const [heard, setHeard] = useState<string | null>(null)
+  const heardTimer = useRef<number | undefined>(undefined)
   const [exchange, setExchange] = useState<Exchange | null>(null)
   const [sightings, setSightings] = useState<Sighting[]>([])
   const [announced, setAnnounced] = useState<Sighting | null>(null)
@@ -305,8 +308,12 @@ export function useCompanion(opts: {
       if (kind === 'statement') {
         // an answer (from the patient or the others): the help steps back quietly
         if (a) finish('close')
+        setHeard(t)
+        window.clearTimeout(heardTimer.current)
+        heardTimer.current = window.setTimeout(() => setHeard(null), 7000)
         return
       }
+      setHeard(null)
       if (kind === 'who_am_i') {
         const recent = [...sightingsRef.current].reverse().find((x) => Date.now() - Date.parse(x.at) < 15 * 60_000)
         await help(t, 'other', recent?.personId)
@@ -588,5 +595,5 @@ export function useCompanion(opts: {
 
   // what the screen shows: off and paused come from the switches, the rest from the conversation
   const shown: Stage = !enabled ? 'off' : paused ? 'paused' : stage
-  return { history, stage: shown, paused, setPaused, levelsRef, interim, exchange, hintAction, sightings, announced, status, hear }
+  return { heard, history, stage: shown, paused, setPaused, levelsRef, interim, exchange, hintAction, sightings, announced, status, hear }
 }

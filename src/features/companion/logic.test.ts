@@ -9,10 +9,14 @@ describe('Begleitmodus rules', () => {
       expect(looksLikeQuestion(t)).toBe(serverRule(t))
     }
     expect(looksLikeQuestion('Wo ist meine Brille')).toBe(true)
-    for (const q of ['ich habe vergessen habe ich gegessen oder nicht', 'habe ich heute schon gegessen', 'ich weiß nicht mehr ob ich die Tabletten genommen habe', 'Julia kommt heute oder', 'ich weiß nicht wo meine Brille ist', 'heute Mittag habe ich gegessen oder nicht']) {
+    for (const q of ['ich habe vergessen habe ich gegessen oder nicht', 'habe ich heute schon gegessen', 'ich weiß nicht mehr ob ich die Tabletten genommen habe', 'Julia kommt heute oder', 'ich weiß nicht wo meine Brille ist', 'heute Mittag habe ich gegessen oder nicht', 'sag mir wer Luisa ist', 'erzähl mir von Luisa']) {
       expect(looksLikeQuestion(q), q).toBe(true)
       expect(serverRule(q), q).toBe(true)
       expect(classifyUtterance(q), q).toBe('self_question')
+    }
+    for (const q of ['kennst du Luisa', 'erinnerst du dich an Anna', 'hast du meine Brille gesehen']) {
+      expect(looksLikeQuestion(q), q).toBe(true)
+      expect(serverRule(q), q).toBe(true)
     }
     for (const s of ['Ich habe Kuchen gebacken.', 'Ich lege die Brille auf das Sideboard', 'Das Wetter ist schön heute', 'ich bin müde']) expect(looksLikeQuestion(s), s).toBe(false)
   })

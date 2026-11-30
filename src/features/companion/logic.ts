@@ -24,6 +24,10 @@ export function looksLikeQuestion(text: string): boolean {
   // spoken without "?": "…, habe ich gegessen oder nicht", "ob ich …", "… wo meine Brille ist"
   if (/(^| )(habe|hab|hatte|bin|war|muss|soll|darf|kann|hast|bist|ist|sind|kommt|kommen) (ich|du|wir|er|sie|es|julia|heute)( |$)/u.test(t) && !/^(ich|du|wir|er|sie|es) /u.test(t.replace(/^(ich habe vergessen|ich weiß nicht( mehr)?|ich erinnere mich nicht( mehr)?) ?/u, ''))) return true
   if (/(^| )(ob|wo|wohin|wann|warum|wieso) /u.test(t)) return true
+  // "kennst du Luisa", "erinnerst du dich", "hast du gesehen": a verb ending in -st before "du"
+  if (/(^| )\p{L}+st du( |$)/u.test(t)) return true
+  // requests: "sag mir …", "erzähl mir von …", "erinnere mich an …"
+  if (/^(sag|sage|erzähl|erzähle|zeig|zeige|erinner|erinnere|hilf) (mir|mich|uns)\b/u.test(t)) return true
   if (/ (oder nicht|oder|nicht wahr|ne|gell)$/u.test(t)) return true
   // a memory gap said aloud is a request for help
   if (/(ich habe|hab) (es |das )?vergessen|ich weiß (es )?nicht mehr|ich erinnere mich nicht|fällt mir nicht (mehr )?ein/u.test(t)) return true

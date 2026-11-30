@@ -32,7 +32,7 @@ const similar = (a: string, b: string) => a === b || (Math.min(a.length, b.lengt
 
 /** The name asked about in "wer ist …", "wer war …", "kennst du …", "wer ist eigentlich …". */
 export function askedName(question: string): string | null {
-  const m = norm(question).match(/^(?:und )?(?:wer (?:ist|war)|kennst du|weisst du wer|wer genau ist)(?: (?:eigentlich|denn|nochmal|noch mal|nochmals|die|der|das))* (.+?)(?: (?:ist|war|nochmal|noch mal|eigentlich|denn))?$/)
+  const m = norm(question).match(/^(?:und )?(?:wer (?:ist|war)|kennst du|weisst du wer|wer genau ist|sag mir wer|sage mir wer|erzahl mir (?:von|uber)|erzahle mir (?:von|uber)|erinnerst du dich an)(?: (?:eigentlich|denn|nochmal|noch mal|nochmals|die|der|das))* (.+?)(?: (?:ist|war|nochmal|noch mal|eigentlich|denn))?$/)
   const name = m?.[1]?.trim()
   if (!name || /^(ich|das|da|du|er|sie|es|hier|heute|gekommen|gestern)( |$)/.test(name)) return null
   return name

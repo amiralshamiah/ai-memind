@@ -148,6 +148,7 @@
     "listening": "Zuhören {{state}}",
     "blocked": "gesperrt",
     "unsupported": "nicht möglich (Chrome nutzen)",
-    "fromPeople": "Deine Menschen"
+    "fromPeople": "Deine Menschen",
+    "heardNoQuestion": "Gehört – keine Frage erkannt. Frag einfach, z. B. „Wer ist …?“ oder „Wo ist …?“"
   }
 }

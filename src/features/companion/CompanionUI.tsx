@@ -134,7 +134,8 @@ export function CompanionHero({ name }: { name: string }) {
             </span>
             <div>
               <strong>{t('companion.cardIdleTitle')}</strong>
-              <p>{c.interim ? `„${c.interim}“` : t('companion.cardIdleBody', { name })}</p>
+              <p>{c.interim ? `„${c.interim}“` : c.heard ? `„${c.heard}“` : t('companion.cardIdleBody', { name })}</p>
+              {!c.interim && c.heard && <p className="auto-heard" data-testid="companion-heard">{t('companion.heardNoQuestion')}</p>}
             </div>
           </div>
         )}

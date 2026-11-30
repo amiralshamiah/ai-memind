@@ -53,6 +53,7 @@ test.describe.serial('Begleitmodus (prototype)', () => {
   })
 
   test('spoken questions one after another are all answered (recognition restarts, speechSynthesis.speaking stuck)', async ({ page }) => {
+    test.setTimeout(120_000)
     // a fake recogniser that behaves like Chrome: one session at a time (a new one aborts the old one, whose
     // "end" arrives late), and a session ends by itself after a few seconds of silence
     await page.addInitScript(() => {
@@ -112,6 +113,11 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await say('wer war heute da')
     await expect(page.getByTestId('companion-question')).toHaveText('wer war heute da', { timeout: 10_000 })
     await expect(page.getByText(/Zuhören an/)).toBeVisible()
+    // "kennst du …" is a question too, answered from the close people
+    await page.waitForTimeout(10_000)
+    await say('kennst du Julia')
+    await expect(page.getByTestId('companion-question')).toHaveText('kennst du Julia', { timeout: 10_000 })
+    await expect(page.getByTestId('companion-answer')).toContainText('Julia ist deine Tochter', { timeout: 25_000 })
   })
 
   test('someone asks the patient: time first, then quiet hints by themselves, stop on "ach ja"', async ({ page }) => {
