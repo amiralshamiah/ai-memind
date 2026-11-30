@@ -25,27 +25,8 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    --primary: #6fcfa8;
-    --primary-foreground: #0f1a16;
-    --background: #121a17;
-    --card: #1a2420;
-    --card-foreground: #eef2f0;
-    --foreground: #eef2f0;
-    --muted-foreground: #a9b5af;
-    --secondary: #24352e;
-    --secondary-foreground: #eef2f0;
-    --warning: #f0a85a;
-    --destructive: #f08a80;
-    --border: #2c3b35;
-    --ring: #6fcfa8;
-    --brain-human: #ff8a63;
-    --brain-digital: #3fe39b;
-    --brain-spark: #eafff4;
-    color-scheme: dark;
-  }
-}
+/* Always light (decision 2026-11-30): the phone's dark mode does not change MeMind.
+   The dark tokens below stay available for an explicit data-theme="dark" only. */
 :root[data-theme='dark'] {
   --primary: #6fcfa8;
   --primary-foreground: #0f1a16;
