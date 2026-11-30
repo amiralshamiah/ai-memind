@@ -81,7 +81,7 @@
       "thinking": [
         "Erinnerungen verbinden",
         "Ich denke mit dir.",
-        "MeMind sucht in deinem Tag und deinen Erinnerungen."
+        "MeMind sucht in deinem Tag."
       ],
       "speaking": [
         "Automatische Antwort",
@@ -120,7 +120,7 @@
     "cardIdleBody": "Ich helfe, wenn du mich brauchst.",
     "fromDay": "Aus deinem Tag",
     "fromMemory": "Erinnerung",
-    "thinking": "Einen Moment …",
+    "thinking": "MeMind sucht im Tagesprotokoll …",
     "type": "Frage eintippen",
     "typeLabel": "Deine Frage",
     "send": "Fragen",
@@ -137,6 +137,12 @@
     "youAsked": "Deine Frage",
     "takeTime": "Lass dir Zeit. Wenn du nicht weiterweißt, helfe ich dir leise.",
     "hintOf": "Hinweis {{level}} von {{max}}",
-    "cardAssist": "Leise Hilfe"
+    "cardAssist": "Leise Hilfe",
+    "nobodyYet": "Heute hat MeMind noch niemanden erkannt.",
+    "rememberKicker": "Deine Erinnerungen",
+    "rememberTitle": "Ich erinnere mich mit dir.",
+    "rememberSub": "MeMind begleitet dich automatisch.",
+    "rememberEmpty": "Noch keine Antworten heute. Frag einfach laut, MeMind hört zu.",
+    "automatic": "Automatisch"
   }
 }

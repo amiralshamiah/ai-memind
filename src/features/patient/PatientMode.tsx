@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Volume2 } from 'lucide-react'
 import { Link, NavLink, Outlet, useNavigate, useParams } from 'react-router'
 import { useTranslation } from 'react-i18next'
-import { CalendarHeart, Mic, Moon, Pill, Sun, Users, X } from 'lucide-react'
+import { Brain, CalendarHeart, Home as HomeIcon, Mic, MoonStar, Pill, Sun, Users, X } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { useCircle } from '@/features/circles/circleContext'
@@ -85,15 +85,23 @@ export function PatientLayout() {
   })
 
   const tabs = [
-    { to: base, label: t('tabs.today'), icon: Sun, end: true },
-    { to: `${base}/remember`, label: t('tabs.remember'), icon: Mic, end: false },
-    { to: `${base}/evening`, label: t('tabs.evening'), icon: Moon, end: false },
+    { to: base, label: t('tabs.today'), icon: HomeIcon, end: true },
+    { to: `${base}/remember`, label: t('tabs.remember'), icon: Brain, end: false },
+    { to: `${base}/evening`, label: t('tabs.evening'), icon: MoonStar, end: false },
   ]
   return (
-    <CompanionContext.Provider value={{ ...companion, enabled: ambient.enabled && page === 'today', people: companionPeople }}>
+    <CompanionContext.Provider value={{ ...companion, enabled: ambient.enabled && page === 'today', ambientOn: ambient.enabled, people: companionPeople }}>
     <div className={cn('patient-mode flex min-h-dvh flex-col', view.sizeClass)} data-testid="area-patient" data-stage={circle.disease_stage ?? 'well'}>
       {/* Leaving patient mode needs the PIN (§9.3). */}
-      <div className="flex justify-end px-4 pt-3">
+      <header className="flex h-[70px] shrink-0 items-center justify-between border-b border-[var(--line)] bg-background px-5">
+        <span className="flex items-center gap-2.5 text-[27px] leading-none font-extrabold tracking-[-1.2px]" aria-label="MeMind">
+          <span className="grid size-[34px] place-items-center rounded-[11px] bg-primary text-primary-foreground" aria-hidden>
+            <Brain className="size-6" />
+          </span>
+          <span>
+            Me<b className="text-primary">Mind</b>
+          </span>
+        </span>
         <button
           type="button"
           onClick={() => setUnlocking(true)}
@@ -102,7 +110,7 @@ export function PatientLayout() {
         >
           <X className="size-6" aria-hidden />
         </button>
-      </div>
+      </header>
       <CompanionBar />
       {unlocking && (
         <UnlockSheet
@@ -126,7 +134,7 @@ export function PatientLayout() {
       {view.tabs && (
       <nav
         aria-label={t('tabs.today')}
-        className="fixed inset-x-0 bottom-0 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)]"
+        className="fixed inset-x-0 bottom-0 grid grid-cols-3 gap-[5px] border-t border-[var(--line)] bg-card px-3 pt-2 pb-[calc(11px+env(safe-area-inset-bottom))]"
       >
         {tabs.map((tab) => (
           <NavLink
@@ -135,12 +143,12 @@ export function PatientLayout() {
             end={tab.end}
             className={({ isActive }) =>
               cn(
-                'flex min-h-20 flex-col items-center justify-center gap-1 text-lg font-extrabold',
-                isActive ? 'text-primary' : 'text-muted-foreground',
+                'flex min-h-[62px] flex-col items-center justify-center gap-[5px] rounded-[15px] px-0.5 py-1.5 text-sm font-extrabold whitespace-nowrap',
+                isActive ? 'bg-secondary text-primary' : 'text-[var(--muted)]',
               )
             }
           >
-            <tab.icon className="size-8" aria-hidden />
+            <tab.icon className="size-[23px]" aria-hidden />
             {tab.label}
           </NavLink>
         ))}
@@ -171,14 +179,20 @@ export function PatientToday() {
   const companion = useCompanionCtx()
   if (companion?.enabled) {
     return (
-      <>
-        <p className="text-sm font-extrabold tracking-widest text-primary uppercase">{formatPatientDate(now)}</p>
-        <CompanionHero name={name} />
-        <TodayWithYou base={areaPath(circle.circle_id, 'patient')} urls={{}} />
+      <div className="flex flex-col gap-4">
+        <div className="flex flex-col">
+          <div className="v10-title">
+            <p className="eyebrow">{formatPatientDate(now)}</p>
+            <h1>{t('companion.hello', { name })}</h1>
+            <p className="sub">{t('companion.welcome')}</p>
+          </div>
+          <CompanionHero name={name} />
+          <TodayWithYou base={areaPath(circle.circle_id, 'patient')} urls={{}} />
+        </div>
         {view.visit && <NextVisit onText={setVisitText} />}
         {view.medication && <DueMedication />}
         <p className="text-center text-sm text-muted-foreground">{t('companion.prototype')}</p>
-      </>
+      </div>
     )
   }
   return (
@@ -226,6 +240,8 @@ function useHintFlow() {
 export function PatientRemember() {
   const { t } = useTranslation('patient')
   const { circle_id } = useCircle()
+  const companion = useCompanionCtx()
+  const [typeInstead, setTypeInstead] = useState(false)
   const [question, setQuestion] = useState('')
   const flow = useHintFlow()
 
@@ -241,6 +257,38 @@ export function PatientRemember() {
   }
 
   const p = flow.phase
+  if (companion?.ambientOn && !typeInstead) {
+    return (
+      <section className="flex flex-1 flex-col gap-4 pt-2" data-testid="remember-history">
+        <div>
+          <p className="mb-1.5 text-xs font-extrabold tracking-[0.12em] text-primary uppercase">{t('companion.rememberKicker')}</p>
+          <h1 className="text-[36px] leading-tight font-extrabold tracking-[-1.2px]">{t('companion.rememberTitle')}</h1>
+          <p className="text-xl text-[var(--muted)]">{t('companion.rememberSub')}</p>
+        </div>
+        {companion.history.length === 0 ? (
+          <div className="visit-card text-[var(--muted)]">{t('companion.rememberEmpty')}</div>
+        ) : (
+          companion.history.map((h) => (
+            <article key={h.at} className="flex flex-col gap-3 rounded-[24px] border border-[var(--line)] bg-card p-4">
+              <div className="flex items-center gap-3">
+                <span className="grid size-[42px] shrink-0 place-items-center rounded-[14px] bg-secondary text-primary" aria-hidden>
+                  {h.kind === 'person' ? <Users className="size-[22px]" /> : <Brain className="size-[22px]" />}
+                </span>
+                <div className="flex min-w-0 flex-col gap-1">
+                  <span className="chip-v10 self-start">{t('companion.automatic')} · {timeLabel(new Date(h.at).toISOString())} Uhr</span>
+                  <h3 className="text-[19px] font-extrabold">{h.question}</h3>
+                </div>
+              </div>
+              <p className="text-lg leading-snug">{h.answer}</p>
+            </article>
+          ))
+        )}
+        <button type="button" className="min-h-11 self-start font-bold text-primary underline-offset-4 hover:underline" onClick={() => setTypeInstead(true)}>
+          {t('companion.type')}
+        </button>
+      </section>
+    )
+  }
   return (
     <section className="flex flex-1 flex-col gap-5 pt-2">
       <h1 className="text-4xl font-extrabold">{t('remember.title')}</h1>

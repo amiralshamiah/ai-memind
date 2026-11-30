@@ -35,6 +35,13 @@ interface Assist {
   lastHintAt: number | null
 }
 
+export interface HistoryItem {
+  question: string
+  answer: string
+  at: number
+  kind: 'protocol' | 'memory' | 'person'
+}
+
 export interface Sighting {
   personId: string
   at: string
@@ -82,6 +89,7 @@ export function useCompanion(opts: {
   const [exchange, setExchange] = useState<Exchange | null>(null)
   const [sightings, setSightings] = useState<Sighting[]>([])
   const [announced, setAnnounced] = useState<Sighting | null>(null)
+  const [history, setHistory] = useState<HistoryItem[]>([])
   const [status, setStatus] = useState({ mic: 'off', camera: 'off', speech: 'off', faces: 'off' })
   const levelsRef = useRef<AudioLevels>(SILENT)
   const busy = useRef(false) // a question is being looked up
@@ -158,6 +166,11 @@ export function useCompanion(opts: {
     const a = assist.current
     if (!a) return
     a.lastHintAt = Date.now()
+    const shown = a.view.steps[a.view.steps.length - 1]?.text
+    if (shown) {
+      const kind: HistoryItem['kind'] = (a.view as { from_protocol?: boolean }).from_protocol ? 'protocol' : a.view.kind === 'person' ? 'person' : 'memory'
+      setHistory((h) => [{ question: a.question, answer: shown, at: Date.now(), kind }, ...h].slice(0, 20))
+    }
     setExchange((e) => (e ? { ...e, view: a.view, revealed: true } : e))
     const single = a.view.max_level <= 1
     setStage(single || a.mode === 'self' ? 'speaking' : 'assisting')
@@ -499,5 +512,5 @@ export function useCompanion(opts: {
 
   // what the screen shows: off and paused come from the switches, the rest from the conversation
   const shown: Stage = !enabled ? 'off' : paused ? 'paused' : stage
-  return { stage: shown, paused, setPaused, levelsRef, interim, exchange, hintAction, sightings, announced, status, hear }
+  return { history, stage: shown, paused, setPaused, levelsRef, interim, exchange, hintAction, sightings, announced, status, hear }
 }
