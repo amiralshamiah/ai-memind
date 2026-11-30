@@ -1,4 +1,4 @@
-import { supabase } from './supabase'
+import { supabase, supabaseUrl } from './supabase'
 
 export class FunctionError extends Error {
   constructor(
@@ -13,7 +13,7 @@ export class FunctionError extends Error {
 /** Calls an Edge Function. Errors come back as stable codes (see src/locales/de/manage.json "errors"). */
 export async function callFunction<T>(name: string, body: unknown): Promise<T> {
   const { data } = await supabase.auth.getSession()
-  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`
+  const url = `${supabaseUrl}/functions/v1/${name}`
   let res: Response
   try {
     res = await fetch(url, {
@@ -51,7 +51,7 @@ export async function callFunctionBlob(name: string, body: unknown): Promise<Blo
   const { data } = await supabase.auth.getSession()
   let res: Response
   try {
-    res = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/${name}`, {
+    res = await fetch(`${supabaseUrl}/functions/v1/${name}`, {
       method: 'POST',
       headers: {
         ...(data.session ? { Authorization: `Bearer ${data.session.access_token}` } : {}),

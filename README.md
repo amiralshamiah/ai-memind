@@ -29,8 +29,11 @@ npm run dev                 # http://localhost:5173
 
 `npm run dev:phone` prints a `Network:` address such as `http://192.168.1.20:5173`. Open it on the phone,
 request the sign-in mail, and type the 6-digit code from the mail (Mailpit: `http://192.168.1.20:54324`).
-In development the app reaches the local backend on the computer's address by itself. The microphone and
-installing the app need HTTPS, so on the phone questions are typed in this setup.
+In development the app reaches the local backend on the computer's address by itself.
+
+Microphone and camera (Begleitmodus) need a secure page on the phone: `npm run dev:phone:https` serves
+`https://<computer>:5173` with a local certificate (created once with `openssl`, kept in `.cert/`, not
+committed) and passes the backend through the same address. Accept the certificate warning once on the phone.
 
 ### Demo logins (fictitious, local only)
 

@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { fileURLToPath, URL } from 'node:url'
+import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -57,7 +58,18 @@ export default defineConfig({
       },
     },
   },
-  server: { port: 5173, strictPort: true },
+  server: {
+    port: 5173,
+    strictPort: true,
+    // npm run dev:phone:https (scripts/dev-https.mjs): HTTPS with a local certificate, the backend proxied on
+    // the same origin, so phones allow microphone and camera in development
+    ...(process.env.MEMIND_HTTPS === '1'
+      ? {
+          https: { key: readFileSync('.cert/key.pem'), cert: readFileSync('.cert/cert.pem') },
+          proxy: Object.fromEntries(['/auth/v1', '/rest/v1', '/storage/v1', '/functions/v1'].map((p) => [p, { target: 'http://127.0.0.1:54321', changeOrigin: true }])),
+        }
+      : {}),
+  },
   preview: { port: 4173, strictPort: true },
   test: {
     environment: 'jsdom',

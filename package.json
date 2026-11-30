@@ -11,6 +11,7 @@
     "dev": "vite",
     "predev:phone": "node scripts/copy-face-models.mjs",
     "dev:phone": "vite --host",
+    "dev:phone:https": "node scripts/copy-face-models.mjs && node scripts/dev-https.mjs",
     "prebuild": "node scripts/copy-face-models.mjs",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
