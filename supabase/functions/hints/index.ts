@@ -281,6 +281,23 @@ Deno.serve(
     const provider = getProvider()
     const question = body.question
 
+    // PROTOTYP Begleitmodus: where is a thing? The newest photo that showed it answers directly,
+    // before any slower AI step (lexical sensitive-topic check only).
+    if (isWhereQuestion(question) && !matchTopicsLexically(question, c.topics, c.known).length) {
+      const since = new Date(Date.now() - 2 * 86_400_000).toISOString()
+      const { data: photos } = await ctx.admin.from('ambient_segments').select('at, objects')
+        .eq('circle_id', body.circle_id).eq('kind', 'photo').gte('at', since).not('objects', 'is', null)
+      const hit = findObject(question, ((photos ?? []) as Sighting[]).filter((p) => Array.isArray(p.objects)))
+      if (hit) {
+        const time = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date(hit.at))
+        const text = `${hit.name[0]!.toUpperCase()}${hit.name.slice(1)}: um ${time} Uhr lag es ${hit.place}.`.slice(0, 300)
+        const r = await insertRequest(ctx, {
+          circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null,
+          level: 1, max_level: 1, steps: [{ level: 1, text, item_ids: [] }], status: 'open',
+        })
+        return json(await publicView(ctx, r, { ...extra, from_protocol: true }))
+      }
+    }
     // Retrieval (§8.2): top 8 by similarity × strength, only usable memories
     const missing = c.memories.filter((m) => !m.embedding)
     if (missing.length) {
@@ -326,22 +343,6 @@ Deno.serve(
       const steps = [{ level: 1, text: qTopic.gentle_reply || DEFAULT_GENTLE_REPLY, item_ids: [qTopic.id] }]
       const r = await insertRequest(ctx, { circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null, level: 1, max_level: 1, steps, status: 'gentle', matched_topic_id: qTopic.id })
       return json(await publicView(ctx, r, extra))
-    }
-    // PROTOTYP Begleitmodus: where is a thing? The newest photo of today that showed it answers directly.
-    if (!qTopic && isWhereQuestion(question)) {
-      const since = new Date(Date.now() - 2 * 86_400_000).toISOString()
-      const { data: photos } = await ctx.admin.from('ambient_segments').select('at, objects')
-        .eq('circle_id', body.circle_id).eq('kind', 'photo').gte('at', since).not('objects', 'is', null)
-      const hit = findObject(question, ((photos ?? []) as Sighting[]).filter((p) => Array.isArray(p.objects)))
-      if (hit) {
-        const time = new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }).format(new Date(hit.at))
-        const text = `${hit.name[0]!.toUpperCase()}${hit.name.slice(1)}: um ${time} Uhr lag es ${hit.place}.`.slice(0, 300)
-        const r = await insertRequest(ctx, {
-          circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null,
-          level: 1, max_level: 1, steps: [{ level: 1, text, item_ids: [] }], status: 'open',
-        })
-        return json(await publicView(ctx, r, { ...extra, from_protocol: true }))
-      }
     }
     const candidates = ranked.filter((x) => topicOf(x.m.id)?.mode !== 'never')
     const gentleTopic = qTopic ?? candidates.map((x) => topicOf(x.m.id)).find((t) => t?.mode === 'gentle') ?? null

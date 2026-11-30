@@ -93,6 +93,8 @@ export function useCompanion(opts: {
   const [status, setStatus] = useState({ mic: 'off', camera: 'off', speech: 'off', faces: 'off' })
   const levelsRef = useRef<AudioLevels>(SILENT)
   const busy = useRef(false) // a question is being looked up
+  const pending = useRef<{ question: string; mode: 'self' | 'other'; personId?: string } | null>(null)
+  const helpRef = useRef<((q: string, m: 'self' | 'other', p?: string) => Promise<void>) | null>(null)
   const lastSeen = useRef(new Map<string, number>())
   const refs = useRef<Reference[]>([])
   const peopleRef = useRef(people)
@@ -206,7 +208,11 @@ export function useCompanion(opts: {
    */
   const help = useCallback(
     async (question: string, mode: 'self' | 'other', personId?: string) => {
-      if (busy.current) return
+      if (busy.current) {
+        // still answering the last one: keep the newest question and answer it right after
+        pending.current = { question, mode, personId }
+        return
+      }
       busy.current = true
       if (assist.current) finish('close')
       setExchange({ question, view: null, at: Date.now(), mode, revealed: false })
@@ -218,7 +224,8 @@ export function useCompanion(opts: {
       }
       let view: HintView | null
       try {
-        await callFunction('ambient', { action: 'digest', circle_id: circleId }).catch(() => undefined)
+        // the digest helps with things said earlier; never wait for it longer than 4 s
+        await Promise.race([callFunction('ambient', { action: 'digest', circle_id: circleId }).catch(() => undefined), new Promise((r) => setTimeout(r, 4000))])
         view = personId
           ? await callFunction<HintView>('hints', { action: 'person', circle_id: circleId, person_id: personId })
           : await callFunction<HintView>('hints', { action: 'ask', circle_id: circleId, question })
@@ -226,6 +233,12 @@ export function useCompanion(opts: {
         view = null
       }
       busy.current = false
+      const queued = pending.current
+      pending.current = null
+      if (queued) {
+        void helpRef.current?.(queued.question, queued.mode, queued.personId)
+        return
+      }
       if (!view || view.status !== 'open') {
         if (mode === 'other') {
           // nothing to help with: stay quiet, the conversation goes on
@@ -245,6 +258,9 @@ export function useCompanion(opts: {
     },
     [circleId, finish, later, reveal],
   )
+  useEffect(() => {
+    helpRef.current = help
+  }, [help])
 
   // the automatic clock: first hint after the hesitation, then the next ones while the patient searches
   useEffect(() => {
