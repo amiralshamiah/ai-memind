@@ -70,18 +70,18 @@
     "stage": {
       "ambient": [
         "Verbunden",
-        "MeMind ist bei dir.",
+        "Memind ist bei dir.",
         "Dein Gedächtnis. Immer an deiner Seite."
       ],
       "hearing": [
         "Signal erkannt",
         "Ich höre dir zu.",
-        "MeMind hört genau hin."
+        "Memind hört genau hin."
       ],
       "thinking": [
         "Erinnerungen verbinden",
         "Ich denke mit dir.",
-        "MeMind sucht in deinem Tag."
+        "Memind sucht in deinem Tag."
       ],
       "speaking": [
         "Automatische Antwort",
@@ -90,17 +90,17 @@
       ],
       "answer": [
         "Verbunden",
-        "MeMind ist bei dir.",
+        "Memind ist bei dir.",
         "Bereit für den nächsten Moment."
       ],
       "paused": [
         "Pausiert",
-        "MeMind macht Pause.",
+        "Memind macht Pause.",
         "Deine Begleitung ist angehalten."
       ],
       "off": [
         "Verbunden",
-        "MeMind ist bei dir.",
+        "Memind ist bei dir.",
         "Dein Gedächtnis. Immer an deiner Seite."
       ],
       "waiting": [
@@ -120,7 +120,7 @@
     "cardIdleBody": "Ich helfe, wenn du mich brauchst.",
     "fromDay": "Aus deinem Tag",
     "fromMemory": "Erinnerung",
-    "thinking": "MeMind sucht im Tagesprotokoll …",
+    "thinking": "Memind sucht im Tagesprotokoll …",
     "type": "Frage eintippen",
     "typeLabel": "Deine Frage",
     "send": "Fragen",
@@ -138,11 +138,11 @@
     "takeTime": "Lass dir Zeit. Wenn du nicht weiterweißt, helfe ich dir leise.",
     "hintOf": "Hinweis {{level}} von {{max}}",
     "cardAssist": "Leise Hilfe",
-    "nobodyYet": "Heute hat MeMind noch niemanden erkannt.",
+    "nobodyYet": "Heute hat Memind noch niemanden erkannt.",
     "rememberKicker": "Deine Erinnerungen",
     "rememberTitle": "Ich erinnere mich mit dir.",
-    "rememberSub": "MeMind begleitet dich automatisch.",
-    "rememberEmpty": "Noch keine Antworten heute. Frag einfach laut, MeMind hört zu.",
+    "rememberSub": "Memind begleitet dich automatisch.",
+    "rememberEmpty": "Noch keine Antworten heute. Frag einfach laut, Memind hört zu.",
     "automatic": "Automatisch",
     "soundOn": "Ton einschalten – einmal tippen",
     "listening": "Zuhören {{state}}",

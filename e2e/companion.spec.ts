@@ -27,7 +27,7 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await page.goto(`${C}/patient`)
     await expect(page.getByTestId('companion-bar')).toContainText('Begleitmodus läuft')
     await expect(page.getByRole('heading', { level: 1, name: 'Hallo, Peter.' })).toBeVisible()
-    await expect(page.getByTestId('companion-hero')).toContainText('MeMind ist bei dir.')
+    await expect(page.getByTestId('companion-hero')).toContainText('Memind ist bei dir.')
     await expect(page.getByTestId('companion-label')).toHaveText(/Verbunden/i)
     await expect(page.getByRole('button', { name: 'Hilf mir, mich zu erinnern' })).toHaveCount(0)
     await expect(page.getByText('Mikrofon an · Kamera an')).toBeVisible()
@@ -105,7 +105,7 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await say('wo ist meine Brille')
     await expect(page.getByTestId('companion-question')).toHaveText('wo ist meine Brille')
     await expect(page.getByTestId('companion-answer')).toContainText('Sideboard', { timeout: 20_000 })
-    // sessions end and restart in the meantime; MeMind keeps listening
+    // sessions end and restart in the meantime; Memind keeps listening
     await page.waitForTimeout(12_000)
     await say('ich habe vergessen habe ich heute gegessen oder nicht')
     await expect(page.getByTestId('companion-question')).toHaveText('ich habe vergessen habe ich heute gegessen oder nicht', { timeout: 10_000 })
@@ -129,7 +129,7 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await page.getByLabel('Deine Frage').fill('Weißt du, wer ich bin?')
     await page.getByRole('button', { name: 'Fragen', exact: true }).click()
 
-    // the question was for the patient: MeMind waits first
+    // the question was for the patient: Memind waits first
     await expect(page.getByTestId('companion-question')).toHaveAttribute('data-mode', 'other')
     await expect(page.getByTestId('companion-answer')).toHaveText(/Lass dir Zeit/)
     // no answer: the first quiet hint comes by itself, then the next one
@@ -155,7 +155,7 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await page.waitForTimeout(4000)
     await expect(page.getByTestId('companion-hint-level')).toHaveCount(0)
 
-    // the family sees what MeMind did
+    // the family sees what Memind did
     const { data } = await admin().from('ambient_segments').select('transcript').eq('circle_id', DEMO_CIRCLE).eq('kind', 'assist')
     expect((data ?? []).length).toBeGreaterThanOrEqual(2)
   })
@@ -175,7 +175,7 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await expect(page.getByTestId('protocol-page')).toBeVisible()
     await expect(page.getByTestId('protocol-list')).toContainText('Ich lege meine Brille auf das Sideboard')
     await expect(page.getByTestId('protocol-entry').filter({ hasText: 'Wo ist meine Brille' }).first()).toContainText('Frage')
-    await expect(page.getByTestId('protocol-entry').filter({ hasText: 'MeMind hat geholfen' }).first()).toBeVisible()
+    await expect(page.getByTestId('protocol-entry').filter({ hasText: 'Memind hat geholfen' }).first()).toBeVisible()
     await expect(page.getByTestId('protocol-memories')).toContainText('Julia war da')
     await expect(page.getByTestId('protocol-entry').and(page.locator('[data-kind="photo"]')).first()).toBeVisible()
   })

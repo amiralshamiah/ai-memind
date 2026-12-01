@@ -94,12 +94,12 @@ export function PatientLayout() {
     <div className={cn('patient-mode flex min-h-dvh flex-col', view.sizeClass)} data-testid="area-patient" data-stage={circle.disease_stage ?? 'well'}>
       {/* Leaving patient mode needs the PIN (§9.3). */}
       <header className="flex h-[70px] shrink-0 items-center justify-between border-b border-[var(--line)] bg-background px-5">
-        <span className="flex items-center gap-2.5 text-[27px] leading-none font-extrabold tracking-[-1.2px]" aria-label="MeMind">
+        <span className="flex items-center gap-2.5 text-[27px] leading-none font-extrabold tracking-[-1.2px]" aria-label="Memind">
           <span className="grid size-[34px] place-items-center rounded-[11px] bg-primary text-primary-foreground" aria-hidden>
             <Brain className="size-6" />
           </span>
           <span>
-            Me<b className="text-primary">Mind</b>
+            Me<b className="text-primary">mind</b>
           </span>
         </span>
         <button

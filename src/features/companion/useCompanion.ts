@@ -87,7 +87,7 @@ export function useCompanion(opts: {
   const [stage, setStage] = useState<Stage>('ambient')
   const [paused, setPaused] = useState(false)
   const [interim, setInterim] = useState('')
-  /** the last phrase heard that was not a question: shown briefly, so one can see MeMind listens */
+  /** the last phrase heard that was not a question: shown briefly, so one can see Memind listens */
   const [heard, setHeard] = useState<string | null>(null)
   const heardTimer = useRef<number | undefined>(undefined)
   const [exchange, setExchange] = useState<Exchange | null>(null)
@@ -452,7 +452,7 @@ export function useCompanion(opts: {
         r.onresult = (e) => {
           if (my !== gen) return
           lastEvent = Date.now()
-          // what MeMind says itself is not heard as the patient
+          // what Memind says itself is not heard as the patient
           if (isSpeaking()) return setInterim('')
           let partial = ''
           for (let i = e.resultIndex; i < e.results.length; i++) {

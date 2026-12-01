@@ -25,7 +25,7 @@
   color-scheme: light;
 }
 
-/* Always light (decision 2026-11-30): the phone's dark mode does not change MeMind.
+/* Always light (decision 2026-11-30): the phone's dark mode does not change Memind.
    The dark tokens below stay available for an explicit data-theme="dark" only. */
 :root[data-theme='dark'] {
   --primary: #6fcfa8;

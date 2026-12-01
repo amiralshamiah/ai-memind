@@ -34,7 +34,7 @@ export const isAudioUnlocked = () => unlocked
 
 let quietAfter = 0
 let deviceUntil = 0
-/** True while MeMind speaks (device voice or cloned voice), and one second after. */
+/** True while Memind speaks (device voice or cloned voice), and one second after. */
 export function isSpeaking() {
   const now = Date.now()
   const active = Boolean(current && !current.paused && !current.ended && current.src.startsWith('blob:')) || now < deviceUntil

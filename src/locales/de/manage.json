@@ -393,7 +393,7 @@
       "advancedDesc": "Nur der heutige Tag mit dem nächsten Besuch, wird vorgelesen."
     },
     "companionTitle": "Begleitmodus (Prototyp – nur intern)",
-    "companionBody": "Solange „Heute“ im Erinnerungsmodus offen ist, hört das Gerät mit, schreibt Gesagtes mit, macht regelmäßig ein Foto der Umgebung und erkennt vertraute Menschen. Fragt jemand die Person und sie findet die Antwort nicht, hilft MeMind leise mit Hinweisen in ihrer eigenen Stimme. Nur für interne Tests: vor einer echten Nutzung ist eine rechtliche Prüfung nötig.",
+    "companionBody": "Solange „Heute“ im Erinnerungsmodus offen ist, hört das Gerät mit, schreibt Gesagtes mit, macht regelmäßig ein Foto der Umgebung und erkennt vertraute Menschen. Fragt jemand die Person und sie findet die Antwort nicht, hilft Memind leise mit Hinweisen in ihrer eigenen Stimme. Nur für interne Tests: vor einer echten Nutzung ist eine rechtliche Prüfung nötig.",
     "companionOn": "Begleitmodus einschalten",
     "companionPhoto": "Foto der Umgebung alle",
     "companionKeep": "Tagesprotokoll aufbewahren",

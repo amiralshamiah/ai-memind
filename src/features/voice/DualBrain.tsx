@@ -1,4 +1,4 @@
-// The two brains (design v10, "brain-kit"): one transparent artwork, animated by the original MeMind v10
+// The two brains (design v10, "brain-kit"): one transparent artwork, animated by the original v10
 // canvas engine (src/features/brain/brain-motion.js, unchanged). Positions stay fixed; light, signals,
 // binary data and the electrical activity move. Mounted in an effect, phase set on every change, disposed
 // on unmount (as the design guide prescribes for React).
