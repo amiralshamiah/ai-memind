@@ -29,6 +29,8 @@ export function looksLikeQuestion(text: string): boolean {
   // requests: "sag mir …", "erzähl mir von …", "erinnere mich an …"
   if (/^(sag|sage|erzähl|erzähle|zeig|zeige|erinner|erinnere|hilf) (mir|mich|uns)\b/u.test(t)) return true
   if (/ (oder nicht|oder|nicht wahr|ne|gell)$/u.test(t)) return true
+  // feelings said aloud: Memind answers calmly
+  if (/(ich habe angst|ich hab angst|ich fühle mich (schlecht|allein|einsam|verloren|unsicher)|ich bin (so )?(traurig|einsam|allein|verwirrt|durcheinander|unruhig)|mir geht es (nicht gut|schlecht)|ich will nach hause)/u.test(t)) return true
   // a memory gap said aloud is a request for help
   if (/(ich habe|hab) (es |das )?vergessen|ich weiß (es )?nicht mehr|ich erinnere mich nicht|fällt mir nicht (mehr )?ein/u.test(t)) return true
   return false

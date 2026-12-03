@@ -1,6 +1,7 @@
 // Patient mode: hint ladder (§7.3), sensitive topics (§7.5), evening review (§7.4), grounding (§8.2).
 // Only the person's own account (patient mode runs on it). Only remember/told memories and people whose
 // consent is granted (or not required) ever reach the patient. On any AI failure: a calm fixed text, no hint.
+import { appointmentIntent, appointmentText, didText, feelingIntent, feelingText, medicationIntent, medicationText, orientationIntent, orientationText, pickQuote, relevant, relevanceScore, todayIntent, visitorsText, type Med, type MedEvent } from '../_shared/hints/daily.ts'
 import { findPerson, whoIsText } from '../_shared/hints/whoIs.ts'
 import { findObject, isWhereQuestion, type Sighting } from '../_shared/ambient/objects.ts'
 import { z } from 'zod'
@@ -283,6 +284,59 @@ Deno.serve(
     const provider = getProvider()
     const question = body.question
 
+    // Everyday questions answered directly from stored data (day/time, appointments, medication, today, feelings)
+    const direct = async (text: string, flags: Record<string, boolean> = {}) => {
+      const r = await insertRequest(ctx, {
+        circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null,
+        level: 1, max_level: 1, steps: [{ level: 1, text: text.slice(0, 300), item_ids: [] }], status: 'open',
+      })
+      return json(await publicView(ctx, r, { ...extra, from_protocol: true, ...flags }))
+    }
+    const neverTopic = matchTopicsLexically(question, c.topics, c.known).some((t) => t.mode === 'never')
+    if (!neverTopic) {
+      const orient = orientationIntent(question)
+      if (orient) return await direct(orientationText(orient), { from_daily: true })
+      if (feelingIntent(question)) {
+        const { data: own } = await ctx.admin.from('self_messages').select('title, transcript').eq('circle_id', body.circle_id).not('transcript', 'is', null).order('created_at', { ascending: false })
+        const msg = ((own ?? []) as { title: string; transcript: string }[]).find((m) => /schwer|angst|trost|traurig|mut/i.test(`${m.title} ${m.transcript}`))
+        const trusted = c.people.find((p) => p.relation_group === 'family' && p.life_status === 'living')
+        // the family sees in the protocol that the person needed comfort
+        await ctx.admin.from('ambient_segments').insert({ circle_id: body.circle_id, kind: 'assist', transcript: `Beruhigt nach: „${question.slice(0, 160)}“` })
+        return await direct(feelingText(msg?.transcript ?? null, trusted ? trusted.name.split(' ')[0]! : null), { from_daily: true, comfort: true })
+      }
+      const med = medicationIntent(question)
+      if (med) {
+        const since = new Date(Date.now() - 36 * 3_600_000).toISOString()
+        const [{ data: meds }, { data: evs }] = await Promise.all([
+          ctx.admin.from('medications').select('id, name, dose, times').eq('circle_id', body.circle_id).eq('active', true).order('created_at'),
+          ctx.admin.from('medication_events').select('medication_id, due_at, confirmed_at').eq('circle_id', body.circle_id).gte('due_at', since),
+        ])
+        return await direct(medicationText(med, (meds ?? []) as Med[], (evs ?? []) as MedEvent[]), { from_daily: true })
+      }
+      const appt = appointmentIntent(question)
+      if (appt) {
+        const { data: list } = await ctx.admin.from('appointments').select('title, kind, starts_at, notes, close_people(name)')
+          .eq('circle_id', body.circle_id).gte('starts_at', new Date(Date.now() - 3_600_000).toISOString())
+          .lte('starts_at', new Date(Date.now() + 14 * 86_400_000).toISOString()).order('starts_at')
+        const appts = ((list ?? []) as { title: string; kind: string; starts_at: string; notes: string | null; close_people: { name: string } | null }[])
+          .map((a) => ({ title: a.title, kind: a.kind, starts_at: a.starts_at, notes: a.notes, person_name: a.close_people?.name ?? null }))
+        return await direct(appointmentText(appts, appt), { from_daily: true })
+      }
+      const today = todayIntent(question)
+      if (today) {
+        const start = new Date(`${berlinDay(new Date())}T00:00:00+01:00`).toISOString()
+        if (today === 'visitors') {
+          const { data: seg } = await ctx.admin.from('ambient_segments').select('people, at').eq('circle_id', body.circle_id).eq('kind', 'presence').gte('at', start).order('at')
+          const names = ((seg ?? []) as { people: string[]; at: string }[]).flatMap((x) => x.people.map((id) => ({ id, at: x.at })))
+            .map((x) => ({ name: c.people.find((p) => p.id === x.id)?.name.split(' ')[0] ?? '', at: x.at })).filter((x) => x.name)
+          return await direct(visitorsText(names), { from_daily: true })
+        }
+        const { data: seg } = await ctx.admin.from('ambient_segments').select('transcript, at').eq('circle_id', body.circle_id).eq('kind', 'speech').eq('is_question', false).gte('at', start).order('at')
+        const items = ((seg ?? []) as { transcript: string | null; at: string }[]).filter((x) => x.transcript && x.transcript.length > 12).map((x) => ({ at: x.at, text: x.transcript! }))
+        return await direct(didText(items), { from_daily: true })
+      }
+    }
+
     // PROTOTYP Begleitmodus: where is a thing? The newest photo that showed it answers directly,
     // before any slower AI step (lexical sensitive-topic check only).
     if (isWhereQuestion(question) && !matchTopicsLexically(question, c.topics, c.known).length) {
@@ -328,7 +382,10 @@ Deno.serve(
     const qv = qEmb.vectors[0]!
     const ranked = c.memories
       .map((m) => {
-        const sim = cos(qv, parseVec(m.embedding) ?? [])
+        // meaning (embedding) plus shared words: a memory that shares words with the question is found even
+        // when the embedding is weak (local/mock embeddings, different wording)
+        const lex = relevanceScore(question, memoryText(m), m.life_area)
+        const sim = Math.max(cos(qv, parseVec(m.embedding) ?? []), lex ? MIN_SIMILARITY + 0.12 * lex : 0)
         const s = strength(m.repetitions, m.intensity ?? 0.5, days(m.last_recalled_at ?? m.created_at))
         return { m, sim, score: sim * (0.6 + 0.4 * Math.min(1, s / 3)) }
       })
@@ -359,7 +416,8 @@ Deno.serve(
       const r = await insertRequest(ctx, { circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: null, level: 1, max_level: 1, steps, status: 'gentle', matched_topic_id: qTopic.id })
       return json(await publicView(ctx, r, extra))
     }
-    const candidates = ranked.filter((x) => topicOf(x.m.id)?.mode !== 'never')
+    // only memories that really have to do with the question: "I don't know" is better than a wrong answer
+    const candidates = ranked.filter((x) => topicOf(x.m.id)?.mode !== 'never' && relevant(question, memoryText(x.m), x.m.life_area))
     const gentleTopic = qTopic ?? candidates.map((x) => topicOf(x.m.id)).find((t) => t?.mode === 'gentle') ?? null
 
     let maxLevel = MAX_LEVEL_MEMORY
@@ -390,7 +448,7 @@ Deno.serve(
     if (top.source === 'ambient' && !gentleTopic) {
       const r = await insertRequest(ctx, {
         circle_id: body.circle_id, kind: 'question', question_text: question, person_id: null, memory_id: top.id,
-        level: 1, max_level: 1, steps: [{ level: 1, text: (top.summary ?? top.title).slice(0, 300), item_ids: [top.id] }], status: 'open',
+        level: 1, max_level: 1, steps: [{ level: 1, text: pickQuote(question, top.summary ?? top.title).slice(0, 300), item_ids: [top.id] }], status: 'open',
       })
       return json(await publicView(ctx, r, { ...extra, from_protocol: true }))
     }
