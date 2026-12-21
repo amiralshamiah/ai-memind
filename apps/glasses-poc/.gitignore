@@ -1,0 +1,6 @@
+*.xcframework/
+.DS_Store
+DerivedData/
+xcuserdata/
+*.xcuserstate
+project.xcworkspace/
