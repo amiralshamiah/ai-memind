@@ -8,7 +8,7 @@ import { SILENT, computeLevels, smoothLevels, type AudioLevels } from '@/feature
 import { isSpeaking, speak, speakHint } from '@/features/hints/speech'
 import type { HintView } from '@/features/hints/types'
 import { buildReferences, descriptorsOf, matchDescriptors, type Reference } from './faces'
-import { assistStep, classifyUtterance, readingMs, shouldAnnounce, yourRelation, type Stage } from './logic'
+import { assistStep, classifyUtterance, readingMs, shouldAnnounce, type Stage } from './logic'
 
 export interface CompanionPerson {
   id: string
@@ -294,7 +294,7 @@ export function useCompanion(opts: {
       const t = text.trim()
       if (!t) return
       const kind = classifyUtterance(t, namesRef.current)
-      await saveSegment({ kind: 'speech', transcript: t, is_question: kind.endsWith('question') || kind === 'who_am_i' })
+      await saveSegment({ kind: 'speech', transcript: t, is_question: kind.endsWith('question') || kind === 'who_am_i' || kind === 'who_is_that' })
       const a = assist.current
       if (kind === 'recognised') {
         if (a) finish('remembered')
@@ -314,6 +314,12 @@ export function useCompanion(opts: {
         return
       }
       setHeard(null)
+      if (kind === 'who_is_that') {
+        // the person asked: the one recognised most recently (last 10 minutes) is meant
+        const recent = [...sightingsRef.current].reverse().find((x) => Date.now() - Date.parse(x.at) < 10 * 60_000)
+        await help(t, 'self', recent?.personId)
+        return
+      }
       if (kind === 'who_am_i') {
         const recent = [...sightingsRef.current].reverse().find((x) => Date.now() - Date.parse(x.at) < 15 * 60_000)
         await help(t, 'other', recent?.personId)
@@ -558,9 +564,9 @@ export function useCompanion(opts: {
             setSightings((list) => [...list, ...fresh.map((personId) => ({ personId, at }))])
             const p = peopleRef.current.find((x) => x.id === fresh[0])
             if (p) {
+              // silent by default: the name is shown on the screen; Memind says it only when asked
+              // ("Wer ist das?") or when the person hesitates after being asked (see hear())
               setAnnounced({ personId: p.id, at })
-              const rel = yourRelation(p.relation)
-              if (!busy.current) speak(`${p.name.split(' ')[0]} ist da.${rel ? ` ${rel}.` : ''}`)
             }
           }
         }

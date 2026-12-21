@@ -59,7 +59,7 @@ export function readingMs(text: string): number {
 // ---------------------------------------------------------------------------
 // Conversation assist: who asks whom, hesitation, recognition (all automatic).
 
-export type Utterance = 'self_question' | 'question_to_patient' | 'who_am_i' | 'filler' | 'recognised' | 'statement'
+export type Utterance = 'self_question' | 'question_to_patient' | 'who_am_i' | 'who_is_that' | 'filler' | 'recognised' | 'statement'
 
 const norm = (t: string) => t.toLowerCase().normalize('NFC').replace(/[.,!…]+/g, ' ').replace(/\s+/g, ' ').trim()
 
@@ -83,6 +83,8 @@ export function classifyUtterance(text: string, names: string[] = []): Utterance
   const t = norm(text)
   if (isRecognition(text)) return 'recognised'
   if (isFiller(text)) return 'filler'
+  // "Wer ist das?" about someone present: answered from who was just recognised (Memind stays silent until asked)
+  if (/^(und )?(wer ist (das|die|der)( da| hier| denn)?|wer ist denn das|wer ist die frau|wer ist der mann|wer steht da|kenne ich (den|die|ihn|sie|das))\??$/.test(t)) return 'who_is_that'
   if (!looksLikeQuestion(text)) return 'statement'
   if (/(weißt|erkennst|kennst) du (noch )?(wer|wie) ich (bin|heiße)|wer bin ich|kennst du mich( noch)?|erkennst du mich|weißt du (noch )?meinen namen/.test(t)) return 'who_am_i'
   const toPatient = /(^| )(du|dich|dir|dein\w*|erinnerst|weißt du|kennst du|sie noch)( |$)/.test(t) || names.some((n) => n && new RegExp(`(^| )${n.toLowerCase()}( |$)`).test(t))

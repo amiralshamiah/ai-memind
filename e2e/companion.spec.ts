@@ -118,6 +118,11 @@ test.describe.serial('Begleitmodus (prototype)', () => {
     await say('kennst du Julia')
     await expect(page.getByTestId('companion-question')).toHaveText('kennst du Julia', { timeout: 10_000 })
     await expect(page.getByTestId('companion-answer')).toContainText('Julia ist deine Tochter', { timeout: 25_000 })
+    // Julia was recognised a moment ago (silently): "Wer ist das?" starts the graded hints about her
+    await page.waitForTimeout(8_000)
+    await say('wer ist das')
+    await expect(page.getByTestId('companion-question')).toHaveText('wer ist das', { timeout: 10_000 })
+    await expect(page.getByTestId('companion-hint-level')).toHaveText(/^Hinweis \d von 4$/, { timeout: 20_000 })
   })
 
   test('someone asks the patient: time first, then quiet hints by themselves, stop on "ach ja"', async ({ page }) => {

@@ -18,6 +18,8 @@ describe('Begleitmodus rules', () => {
       expect(looksLikeQuestion(q), q).toBe(true)
       expect(serverRule(q), q).toBe(true)
     }
+    for (const q of ['wer ist das', 'Wer ist das?', 'und wer ist die da', 'wer ist die Frau', 'kenne ich den']) expect(classifyUtterance(q), q).toBe('who_is_that')
+    expect(classifyUtterance('wer ist das Kind von Julia')).not.toBe('who_is_that')
     for (const s of ['Ich habe Kuchen gebacken.', 'Ich lege die Brille auf das Sideboard', 'Das Wetter ist schön heute', 'ich bin müde']) expect(looksLikeQuestion(s), s).toBe(false)
   })
   it('says the relation in German', () => {
